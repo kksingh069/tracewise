@@ -3,8 +3,8 @@
 | Phase | What | Status |
 |---|---|---|
 | 0 | Repo, backend + frontend skeletons, database tables, deploy | Done |
-| 1 | GitHub sign-in, projects, API keys | In progress |
-| 2 | Ingest API + SDK (`trace`, `span.attempt`, batching, redaction) | |
+| 1 | GitHub sign-in, projects, API keys | Done |
+| 2 | Ingest API + SDK (`trace`, `span.attempt`, batching, redaction) | Next |
 | 3 | Traces list + trace detail with fallback timeline | |
 | 4 | Overview dashboard + cost at paid rates | |
 | 5 | Connect Career OS as the first real user | |
@@ -31,7 +31,7 @@
 - [x] CSRF origin check, zod validation, 18 tests on in-memory Postgres
 - [x] Website: sign-in button, projects screen, project settings with keys
 - [x] GitHub OAuth app (one app, two callback addresses: live + localhost) and settings in Vercel
-- [ ] Run migration 002 on Neon; sign in on the live site
+- [x] Run migration 002 on Neon; sign in on the live site
 
 ## Live addresses
 
