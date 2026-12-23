@@ -61,7 +61,9 @@ authRouter.get(
       res.cookie(config.session.cookieName, sessionToken, cookieOptions(config.session.days * 24 * 60 * 60 * 1000));
       backToWeb(res, "/app");
     } catch (err) {
-      console.error("GitHub sign-in failed:", err.message);
+      // "fetch failed" alone says nothing; the real reason (timeout, DNS, certificate…) is in err.cause.
+      const why = err.cause ? ` (${err.cause.code || ""} ${err.cause.message || ""})`.replace("( ", "(") : "";
+      console.error(`GitHub sign-in failed: ${err.message}${why}`);
       backToWeb(res, "/?error=login_failed");
     }
   }),
