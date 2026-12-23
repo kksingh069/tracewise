@@ -3,6 +3,9 @@
 //   GET  /auth/github           → sends you to GitHub
 //   GET  /auth/github/callback  → GitHub sends you back here; we sign you in
 //   POST /auth/logout           → signs you out
+//
+// Local-only shortcut: if DEV_LOGIN_AS is set in api/.env (and this is not production),
+// /auth/github signs you in as that existing user straight away, without GitHub.
 import { Router } from "express";
 import { config } from "../config.js";
 import { randomToken, safeEqual } from "../lib/crypto.js";
@@ -30,7 +33,24 @@ function backToWeb(res, path) {
   res.redirect(302, `${config.webUrl}${path}`);
 }
 
-authRouter.get("/github", (req, res) => {
+const LOOPBACK = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
+
+async function devLogin(req, res) {
+  // Extra guard: only for requests coming from this same computer.
+  if (!LOOPBACK.has(req.socket.remoteAddress)) return backToWeb(res, "/?error=login_failed");
+  const user = await users.findByLogin(config.devLoginAs);
+  if (!user) {
+    console.error(`DEV_LOGIN_AS="${config.devLoginAs}" — no such user. Sign in once on the live site first.`);
+    return backToWeb(res, "/?error=login_failed");
+  }
+  const sessionToken = await sessions.create(user.id, config.session.days);
+  res.cookie(config.session.cookieName, sessionToken, cookieOptions(config.session.days * 24 * 60 * 60 * 1000));
+  console.log(`Local sign-in as ${user.login} (DEV_LOGIN_AS)`);
+  backToWeb(res, "/app");
+}
+
+authRouter.get("/github", (req, res, next) => {
+  if (config.devLoginAs) return devLogin(req, res).catch(next);
   if (!config.github.clientId || !config.github.clientSecret) {
     return backToWeb(res, "/?error=login_not_configured");
   }

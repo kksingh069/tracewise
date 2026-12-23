@@ -16,3 +16,8 @@ export async function upsertFromGithub({ githubId, login, name, avatarUrl, email
   `;
   return user;
 }
+
+export async function findByLogin(login) {
+  const [user] = await sql`SELECT * FROM users WHERE lower(login) = lower(${login})`;
+  return user || null;
+}

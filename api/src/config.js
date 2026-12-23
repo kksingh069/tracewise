@@ -22,6 +22,10 @@ export const config = {
     // website's /api forwarding, so the login cookie is set on the website's address.
     callbackUrl: `${webUrl}/api/auth/github/callback`,
   },
+  // LOCAL ONLY: sign in as this GitHub username without contacting GitHub.
+  // For laptops whose network blocks Node from reaching github.com.
+  // Ignored on Vercel / in production, whatever the variable says.
+  devLoginAs: isProduction ? "" : (process.env.DEV_LOGIN_AS || "").trim(),
   session: {
     cookieName: "tw_session",
     days: 30,
