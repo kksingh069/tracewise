@@ -1,18 +1,90 @@
 "use client";
 
-// The frame around every project page: header, breadcrumb, and the Traces / Settings tabs.
+// The frame around every project page, as in the design:
+//   left rail (logo, Overview, Traces, Alerts, Evals, Settings, theme switch)
+//   top bar (project switcher, you, sign out)
+// On phones the rail becomes a row of tabs under the top bar.
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
-import { Activity, ChevronRight, LayoutDashboard, Settings } from "lucide-react";
+import { Bell, Check, ChevronDown, FolderKanban, House, ListChecks, LogOut, Plus, Rows3, Settings } from "lucide-react";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useSession } from "./useSession";
-import AppHeader from "./AppHeader";
+import { Logo } from "./brand";
+import ThemeToggle from "./ThemeToggle";
+import { Button } from "./ui/button";
 import { Skeleton } from "./ui/skeleton";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
 
 const ProjectContext = createContext(null);
 export const useProject = () => useContext(ProjectContext);
+
+// One rail icon. `soon` items are planned (Phase 6) and can't be clicked yet.
+function RailItem({ href, label, Icon, active, soon }) {
+  const look = cn(
+    "flex size-12 items-center justify-center rounded-full transition",
+    active ? "bg-pill text-pill-ink" : "text-muted hover:bg-card-2 hover:text-text",
+    soon && "cursor-not-allowed opacity-40 hover:bg-transparent hover:text-muted",
+  );
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        {soon ? (
+          <span role="link" aria-disabled="true" aria-label={`${label} (coming soon)`} className={look}>
+            <Icon className="size-5" aria-hidden="true" />
+          </span>
+        ) : (
+          <Link href={href} aria-label={label} aria-current={active ? "page" : undefined} className={look}>
+            <Icon className="size-5" aria-hidden="true" />
+          </Link>
+        )}
+      </TooltipTrigger>
+      <TooltipContent side="right">{soon ? `${label} · coming soon` : label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+function ProjectSwitcher({ project, projects }) {
+  const router = useRouter();
+  if (!project) return <Skeleton className="h-10 w-40 rounded-full" />;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          className="flex min-h-10 items-center gap-2 rounded-full border border-line bg-card px-3.5 text-sm transition hover:border-muted data-[state=open]:border-muted"
+        >
+          <span className="tw-live size-2 rounded-full bg-ok" aria-hidden="true" />
+          {project.name}
+          <ChevronDown className="size-3.5 text-muted" aria-hidden="true" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start">
+        <DropdownMenuLabel>Switch project</DropdownMenuLabel>
+        {(projects || [project]).map((p) => (
+          <DropdownMenuItem key={p.id} onSelect={() => router.push(`/app/projects/${p.id}`)}>
+            <FolderKanban className="text-muted" aria-hidden="true" />
+            <span className="flex-1">{p.name}</span>
+            {String(p.id) === String(project.id) && <Check className="text-accent" aria-hidden="true" />}
+          </DropdownMenuItem>
+        ))}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={() => router.push("/app")}>
+          <Plus className="text-muted" aria-hidden="true" /> All projects / new project
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
 export default function ProjectShell({ children }) {
   const { id } = useParams();
@@ -20,6 +92,7 @@ export default function ProjectShell({ children }) {
   const router = useRouter();
   const { user, signOut } = useSession();
   const [project, setProject] = useState(null);
+  const [projects, setProjects] = useState(null);
 
   const reload = useCallback(
     () =>
@@ -30,44 +103,92 @@ export default function ProjectShell({ children }) {
   );
 
   useEffect(() => {
-    if (user) reload();
+    if (!user) return;
+    reload();
+    api("/v1/projects")
+      .then((b) => setProjects(b.projects))
+      .catch(() => {}); // the switcher just shows the current project
   }, [user, reload]);
 
   const base = `/app/projects/${id}`;
-  const tabs = [
-    { href: base, label: "Overview", Icon: LayoutDashboard, active: pathname === base },
-    { href: `${base}/traces`, label: "Traces", Icon: Activity, active: pathname.startsWith(`${base}/traces`) },
+  const items = [
+    { href: base, label: "Overview", Icon: House, active: pathname === base },
+    { href: `${base}/traces`, label: "Traces", Icon: Rows3, active: pathname.startsWith(`${base}/traces`) },
+    { label: "Alerts", Icon: Bell, soon: true },
+    { label: "Evals", Icon: ListChecks, soon: true },
     { href: `${base}/settings`, label: "Settings", Icon: Settings, active: pathname.startsWith(`${base}/settings`) },
   ];
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-6 py-8">
-      <AppHeader user={user} onSignOut={signOut} />
-
-      <nav aria-label="Breadcrumb" className="tw-rise flex items-center gap-1.5 text-sm text-muted" style={{ animationDelay: "0.04s" }}>
-        <Link href="/app" className="hover:text-text">Projects</Link>
-        <ChevronRight className="size-4" aria-hidden="true" />
-        {project ? <span className="text-text">{project.name}</span> : <Skeleton className="h-4 w-24" />}
-      </nav>
-
-      <div className="tw-rise flex flex-wrap items-center gap-2" style={{ animationDelay: "0.08s" }}>
-        {tabs.map(({ href, label, Icon, active }) => (
-          <Link
-            key={href}
-            href={href}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              "inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium transition",
-              active ? "border-transparent bg-pill text-pill-ink" : "border-line bg-card text-muted hover:text-text",
-            )}
-          >
-            <Icon className="size-4" aria-hidden="true" />
-            {label}
+    <TooltipProvider>
+      <div className="flex w-full flex-1 gap-5 p-3 sm:p-5">
+        {/* Left rail (tablets and computers) */}
+        <nav
+          aria-label="Project"
+          className="tw-fade-in sticky top-5 hidden h-[calc(100vh-40px)] w-[76px] flex-none flex-col items-center gap-2 rounded-3xl border border-line bg-card py-4 md:flex"
+        >
+          <Link href="/app" aria-label="All projects" className="mb-5 transition hover:scale-105">
+            <Logo size={48} />
           </Link>
-        ))}
-      </div>
+          {items.map((item) => (
+            <RailItem key={item.label} {...item} />
+          ))}
+          <div className="flex-1" />
+          <ThemeToggle />
+        </nav>
 
-      <ProjectContext.Provider value={{ project, reload, user }}>{children}</ProjectContext.Provider>
-    </main>
+        <main className="flex min-w-0 flex-1 flex-col gap-5">
+          {/* Top bar */}
+          <header className="tw-rise flex flex-wrap items-center gap-3 px-1 pt-1">
+            <Link href="/app" aria-label="All projects" className="md:hidden">
+              <Logo size={40} />
+            </Link>
+            <ProjectSwitcher project={project} projects={projects} />
+            <div className="flex-1" />
+            <span className="md:hidden">
+              <ThemeToggle />
+            </span>
+            {user && (
+              <div className="flex items-center gap-3">
+                {user.avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={user.avatarUrl} alt="" width="40" height="40" className="size-10 rounded-full ring-2 ring-line" />
+                ) : (
+                  <span className="flex size-10 items-center justify-center rounded-full bg-pill text-sm font-semibold text-pill-ink">
+                    {user.login.slice(0, 2).toUpperCase()}
+                  </span>
+                )}
+                <span className="hidden text-sm lg:inline">{user.name || user.login}</span>
+                <Button variant="outline" size="icon" aria-label="Sign out" onClick={signOut}>
+                  <LogOut aria-hidden="true" />
+                </Button>
+              </div>
+            )}
+          </header>
+
+          {/* Tabs instead of the rail on phones */}
+          <div className="tw-rise flex gap-2 overflow-x-auto md:hidden">
+            {items
+              .filter((i) => !i.soon)
+              .map(({ href, label, Icon, active }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "inline-flex h-10 flex-none items-center gap-2 rounded-full border px-4 text-sm font-medium transition",
+                    active ? "border-transparent bg-pill text-pill-ink" : "border-line bg-card text-muted",
+                  )}
+                >
+                  <Icon className="size-4" aria-hidden="true" />
+                  {label}
+                </Link>
+              ))}
+          </div>
+
+          <ProjectContext.Provider value={{ project, reload, user }}>{children}</ProjectContext.Provider>
+        </main>
+      </div>
+    </TooltipProvider>
   );
 }

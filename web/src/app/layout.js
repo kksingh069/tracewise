@@ -9,9 +9,15 @@ export const metadata = {
   description: "Open-source tracing for apps that call AI models: prompts, responses, latency, cost and fallbacks.",
 };
 
+// Runs before the page paints: applies the saved light/dark choice (see ThemeToggle).
+const themeScript = `try{if(localStorage.getItem("tw-theme")==="light")document.documentElement.classList.add("light")}catch(e){}`;
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

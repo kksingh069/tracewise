@@ -3,6 +3,7 @@
 import { LogOut } from "lucide-react";
 import { Brand } from "./brand";
 import { Button } from "./ui/button";
+import ThemeToggle from "./ThemeToggle";
 
 // Top bar on signed-in pages: logo, who you are, sign out.
 export default function AppHeader({ user, onSignOut }) {
@@ -11,6 +12,7 @@ export default function AppHeader({ user, onSignOut }) {
       <Brand href="/app" />
       {user && (
         <div className="flex items-center gap-3">
+          <ThemeToggle />
           {user.avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={user.avatarUrl} alt="" width="36" height="36" className="size-9 rounded-full ring-2 ring-line" />
