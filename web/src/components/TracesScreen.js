@@ -150,7 +150,7 @@ export default function TracesScreen() {
       ) : (
         <>
           <div className="tw-rise flex flex-wrap items-center gap-3" style={{ animationDelay: "0.14s" }}>
-            <div role="group" aria-label="Filter by status" className="inline-flex items-center gap-1 rounded-full border border-line bg-card p-1">
+            <div role="group" aria-label="Filter by status" className="tw-edge inline-flex items-center gap-1 rounded-full border border-line bg-card p-1">
               {FILTERS.map((f) => (
                 <button
                   key={f}

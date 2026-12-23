@@ -170,7 +170,7 @@ export default function OverviewScreen() {
         <Button variant="outline" size="icon" aria-label="Refresh" onClick={() => setTick((t) => t + 1)}>
           <RefreshCw aria-hidden="true" />
         </Button>
-        <div role="group" aria-label="Time range" className="flex rounded-full border border-line bg-card p-1">
+        <div role="group" aria-label="Time range" className="tw-edge flex rounded-full border border-line bg-card p-1">
           {RANGES.map((r) => (
             <button
               key={r.id}
@@ -198,7 +198,7 @@ export default function OverviewScreen() {
             <Card className="tw-rise gap-5" style={{ animationDelay: "0.14s" }}>
               <div className="flex items-center justify-between gap-3">
                 <span className="font-medium">Reliability</span>
-                <span className="flex items-center gap-2.5 rounded-full bg-card-2 px-3 py-1.5" title="One mark per hour/day: yellow = fine, red = had errors">
+                <span className="tw-edge flex items-center gap-2.5 rounded-full border border-line bg-card-2 px-3 py-1.5" title="One mark per hour/day: yellow = fine, red = had errors">
                   <span aria-hidden="true" className="flex items-center gap-0.5">
                     {o.timeline.slice(-24).map((t, i) => (
                       <span
@@ -226,7 +226,7 @@ export default function OverviewScreen() {
                   ["Tokens", compact(s.tokensIn + s.tokensOut), "var(--accent)"],
                   ["Fallbacks", formatNumber(s.fallbacks), "var(--muted)"],
                 ].map(([label, value, mark]) => (
-                  <div key={label} className="flex flex-col gap-2.5 rounded-2xl bg-card-2 px-4 py-3.5">
+                  <div key={label} className="tw-edge flex flex-col gap-2.5 rounded-2xl border border-line bg-card-2 px-4 py-3.5">
                     <span className="flex items-center gap-2 text-[13px] text-muted">
                       <span className="h-3.5 w-[3px] rounded-sm" style={{ background: mark }} />
                       {label}
@@ -237,7 +237,7 @@ export default function OverviewScreen() {
               </div>
             </Card>
 
-            <div className="tw-rise flex flex-col gap-3.5 overflow-hidden rounded-3xl bg-accent p-6 text-accent-ink" style={{ animationDelay: "0.2s" }}>
+            <div className="tw-rise tw-edge tw-on-accent flex flex-col gap-3.5 overflow-hidden rounded-3xl bg-accent p-6 text-accent-ink" style={{ animationDelay: "0.2s" }}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex flex-col gap-1.5">
                   <span className="text-sm font-medium opacity-80">Calls over time</span>
@@ -332,13 +332,13 @@ export default function OverviewScreen() {
                 ))}
               </ul>
               <div className="mt-auto grid grid-cols-2 gap-2.5">
-                <div className="flex flex-col gap-1.5 rounded-2xl bg-card-2 px-3.5 py-3">
+                <div className="tw-edge flex flex-col gap-1.5 rounded-2xl border border-line bg-card-2 px-3.5 py-3">
                   <span className="flex items-center gap-1.5 text-xs text-muted">
                     <Timer className="size-3.5" aria-hidden="true" /> Slowest endpoint
                   </span>
                   <span className="truncate font-mono text-sm">{[...o.endpoints].sort((a, b) => b.p95Ms - a.p95Ms)[0]?.name || "—"}</span>
                 </div>
-                <div className="flex flex-col gap-1.5 rounded-2xl bg-card-2 px-3.5 py-3">
+                <div className="tw-edge flex flex-col gap-1.5 rounded-2xl border border-line bg-card-2 px-3.5 py-3">
                   <span className="flex items-center gap-1.5 text-xs text-muted">
                     <Zap className="size-3.5" aria-hidden="true" /> Error rate
                   </span>

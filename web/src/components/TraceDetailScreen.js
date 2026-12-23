@@ -29,7 +29,7 @@ const ERROR_LABELS = {
 
 function Stat({ Icon, label, children }) {
   return (
-    <div className="flex flex-col gap-2 rounded-2xl bg-card-2 p-4">
+    <div className="tw-edge flex flex-col gap-2 rounded-2xl border border-line bg-card-2 p-4">
       <span className="flex items-center gap-2 text-xs text-muted">
         <Icon className="size-3.5" aria-hidden="true" /> {label}
       </span>

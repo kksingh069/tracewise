@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 // shadcn/ui Table family.
 function Table({ className, ...props }) {
   return (
-    <div data-slot="table-container" className="relative w-full overflow-x-auto rounded-2xl border border-line">
+    <div data-slot="table-container" className="tw-edge tw-edge-inside relative w-full overflow-x-auto rounded-2xl border border-line">
       <table data-slot="table" className={cn("w-full caption-bottom text-left text-sm", className)} {...props} />
     </div>
   );

@@ -67,7 +67,7 @@ function ProjectSwitcher({ project, projects }) {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="flex min-h-10 items-center gap-2 rounded-full border border-line bg-card px-3.5 text-sm transition hover:border-muted data-[state=open]:border-muted"
+          className="tw-edge flex min-h-10 items-center gap-2 rounded-full border border-line bg-card px-3.5 text-sm transition hover:border-muted data-[state=open]:border-muted"
         >
           <span className="tw-live size-2 rounded-full bg-ok" aria-hidden="true" />
           {project.name}
@@ -134,7 +134,7 @@ export default function ProjectShell({ children }) {
         {/* Left rail (tablets and computers) */}
         <nav
           aria-label="Project"
-          className="tw-fade-in sticky top-5 hidden h-[calc(100vh-40px)] w-[76px] flex-none flex-col items-center gap-2 rounded-3xl border border-line bg-card py-4 md:flex"
+          className="tw-fade-in tw-edge tw-sheen sticky top-5 hidden h-[calc(100vh-40px)] w-[76px] flex-none flex-col items-center gap-2 rounded-3xl border border-line bg-card py-4 md:flex"
         >
           <Link href="/app" aria-label="All projects" className="mb-5 transition hover:scale-105">
             <Logo size={48} />

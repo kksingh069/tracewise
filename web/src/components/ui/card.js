@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 // shadcn/ui Card family.
 function Card({ className, ...props }) {
-  return <div data-slot="card" className={cn("tw-card flex flex-col gap-5 rounded-3xl border border-line bg-card p-6", className)} {...props} />;
+  return <div data-slot="card" className={cn("tw-card tw-edge tw-sheen flex flex-col gap-5 rounded-3xl border border-line bg-card p-6", className)} {...props} />;
 }
 
 function CardHeader({ className, ...props }) {
