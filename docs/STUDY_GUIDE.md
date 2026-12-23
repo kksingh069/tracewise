@@ -472,7 +472,7 @@ Every route that changes something adds a row: `key.created`, `key.revoked`, `me
 | **Skeleton** | A grey shimmering placeholder shown while data loads |
 | **Stored function** | A named SQL query saved inside the database, called like `SELECT * FROM overview_summary(...)` |
 | **p95** | The time 95% of calls were faster than — shows the slow tail the average hides |
-| **Slug** | A name made safe for an address: \"Career OS\" → `career-os` |
+| **Slug** | A name made safe for an address: "Career OS" → `career-os` |
 | **Role** | What someone may do in a project: owner, member or viewer |
 | **Audit log** | A permanent list of who changed what, and when |
 | **Aggregation** | Turning many rows into a few numbers (count, sum, average) |
