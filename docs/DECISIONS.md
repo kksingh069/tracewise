@@ -50,3 +50,11 @@ Short records of the important choices: what was decided, and why. Newest at the
 ## 13. shadcn/ui written into the repo
 **Decision:** UI components follow shadcn/ui (Radix underneath, Tailwind classes, `cva` variants) and live in `web/src/components/ui/` as our own files. Icons come from `lucide-react`.
 **Why:** we own the code and can theme it to the Tracewise look; Radix handles keyboard and screen-reader behaviour for dialogs and tabs.
+
+## 14. One request for the whole dashboard
+**Decision:** `GET /overview` returns every number on the page; inside, the API runs the stored functions at the same time (`Promise.all`).
+**Why:** the page appears in one go instead of seven boxes loading one by one, and each SQL function stays small and answers one question.
+
+## 15. Prices live in code, not the database
+**Decision:** model prices are a short list in `api/src/lib/pricing.js`; the cost on the dashboard is labelled an estimate.
+**Why:** prices change often and differ by provider. Free tiers cost $0, so the useful number is "what this would cost on a paid plan". Unknown models show "no price" instead of a fake $0.

@@ -6,8 +6,8 @@
 | 1 | GitHub sign-in, projects, API keys | Done |
 | 2 | Ingest API + SDK (`trace`, `span.attempt`, batching, redaction) | Done |
 | 3 | Traces list + trace detail with fallback timeline | Done |
-| 4 | Overview dashboard + cost at paid rates | Next |
-| 5 | Connect Career OS as the first real user | |
+| 4 | Overview dashboard + cost at paid rates | Done (run migration 003) |
+| 5 | Connect Career OS as the first real user | Next |
 | 6 | Email alerts; prompt versions + evals | |
 | 7 | Landing page, README polish, case study | |
 
@@ -49,6 +49,15 @@
 - [x] "Add demo traces" button (24 Career OS-style calls); confirm dialogs replace `window.confirm`
 - [x] "Connect your app" code on the settings page
 - [x] Live check: demo traces, list, filter and detail work on production
+
+## Phase 4 checklist
+
+- [x] Migration 003: five stored functions — `overview_summary`, `overview_timeline`, `overview_models`, `overview_failures`, `overview_endpoints`
+- [x] `GET /v1/projects/:id/overview?range=24h|7d|30d&tz=…` — one request for the whole dashboard, with "vs previous period"
+- [x] Cost estimate from `api/src/lib/pricing.js` (example rates, easy to edit)
+- [x] 9 tests (37 in the API now)
+- [x] Overview page from the design: reliability, calls-over-time chart with hover, endpoints, model share, cost, insights, failure ring, recent traces
+- [ ] Run `npm run migrate` on Neon (adds the functions), then check the live page
 
 ## Live addresses
 

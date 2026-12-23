@@ -2,7 +2,7 @@
 
 // Traces list: filter by status, search, open one. Loads 50 at a time.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowDown, ChevronRight, Code, LoaderCircle, RefreshCw, Search, Sparkles } from "lucide-react";
 import { api } from "@/lib/api";
@@ -36,8 +36,10 @@ export default function TracesScreen() {
   const router = useRouter();
   const { project, reload } = useProject();
   const [status, setStatus] = useState("all");
-  const [query, setQuery] = useState("");
-  const [search, setSearch] = useState("");
+  // ?q=roadmap_draft opens the list already searched (links from the Overview use this).
+  const startQuery = useSearchParams().get("q") || "";
+  const [query, setQuery] = useState(startQuery);
+  const [search, setSearch] = useState(startQuery);
   const [data, setData] = useState(null); // { traces, nextCursor, counts }
   const [loadingMore, setLoadingMore] = useState(false);
   const [seeding, setSeeding] = useState(false);

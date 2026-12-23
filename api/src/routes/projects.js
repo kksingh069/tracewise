@@ -12,15 +12,17 @@
 //   GET    /v1/projects/:id/traces             → traces, newest first (?status=&q=&before=&limit=)
 //   GET    /v1/projects/:id/traces/:traceId    → one trace with its attempts
 //   POST   /v1/projects/:id/demo-traces        → add 24 sample traces
+//   GET    /v1/projects/:id/overview           → dashboard numbers (?range=24h|7d|30d&tz=Asia/Kolkata)
 import { Router } from "express";
 import { config } from "../config.js";
 import { HttpError, route, validate } from "../lib/http.js";
-import { idParam, keyBody, projectBody, traceListQuery, uuidParam } from "../lib/schemas.js";
+import { idParam, keyBody, overviewQuery, projectBody, traceListQuery, uuidParam } from "../lib/schemas.js";
 import { requireUser, sameOrigin } from "../middleware/auth.js";
 import * as projects from "../models/projects.js";
 import * as apiKeys from "../models/apiKeys.js";
 import * as traces from "../models/traces.js";
 import { makeDemoTraces } from "../services/demoTraces.js";
+import { buildOverview } from "../services/overview.js";
 
 export const v1Router = Router();
 v1Router.use(requireUser, sameOrigin);
@@ -154,5 +156,14 @@ v1Router.post(
     }
     const result = await traces.insertBatch(project.id, makeDemoTraces(24));
     res.status(201).json(result);
+  }),
+);
+
+v1Router.get(
+  "/projects/:id/overview",
+  route(async (req, res) => {
+    const project = await myProject(req);
+    const query = validate(overviewQuery, req.query);
+    res.json(await buildOverview(project.id, query));
   }),
 );

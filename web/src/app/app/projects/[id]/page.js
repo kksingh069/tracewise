@@ -1,12 +1,12 @@
 import { Suspense } from "react";
-import TracesScreen from "@/components/TracesScreen";
+import OverviewScreen from "@/components/OverviewScreen";
 
-export const metadata = { title: "Traces — Tracewise" };
+export const metadata = { title: "Overview — Tracewise" };
 
 export default function Page() {
   return (
     <Suspense fallback={null}>
-      <TracesScreen />
+      <OverviewScreen />
     </Suspense>
   );
 }

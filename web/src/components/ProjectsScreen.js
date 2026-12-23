@@ -77,7 +77,7 @@ export default function ProjectsScreen() {
                   </span>
                 </span>
                 <span className="mt-auto inline-flex items-center gap-1.5 text-sm text-accent">
-                  Open traces <ArrowRight className="size-4 transition group-hover:translate-x-1" aria-hidden="true" />
+                  Open <ArrowRight className="size-4 transition group-hover:translate-x-1" aria-hidden="true" />
                 </span>
               </Card>
             </Link>

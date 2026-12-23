@@ -359,6 +359,67 @@ The `id` breaks ties when two traces start at the same millisecond, so nothing i
 
 ---
 
+## Part 10 — The Overview dashboard and stored functions (Phase 4)
+
+### Why stored functions here?
+
+Phase 1–3 queries fetch a few rows ("this project", "50 traces"). The dashboard is different: it must **read every trace in the last 7 days and boil them down** to a few numbers. Doing that in JavaScript means sending thousands of rows over the network first. A stored function does the counting inside Postgres, right next to the data, and sends back only the answer.
+
+They live in `api/db/migrations/003_overview.sql`, so `npm run migrate` creates them — the same way it creates tables.
+
+### The five functions — one question each
+
+| Function | Question | Answer (one row per…) |
+|---|---|---|
+| `overview_summary(project, from, to)` | How many calls, failures, how fast, how many tokens? | one row |
+| `overview_timeline(project, from, to, 'day', 'Asia/Kolkata')` | How did calls change over time? | hour or day |
+| `overview_models(project, from, to)` | Which models answered? | model |
+| `overview_failures(project, from, to)` | Which models failed, and why? | model + reason |
+| `overview_endpoints(project, from, to)` | Which features of my app make the most calls? | trace name |
+
+You can try any of them in the Neon SQL editor:
+
+```sql
+SELECT * FROM overview_summary(1, now() - interval '7 days', now());
+```
+
+### SQL words you'll see in them
+
+| Piece | Means |
+|---|---|
+| `count(*) FILTER (WHERE status = 'error')` | Count only the rows that match — several counts in one pass |
+| `percentile_cont(0.95) WITHIN GROUP (ORDER BY latency_ms)` | **p95**: 95% of calls were faster than this. Better than the average, which hides slow outliers |
+| `coalesce(x, 0)` | Use 0 when there are no rows (instead of NULL) |
+| `GROUP BY final_model` | One result row per model |
+| `generate_series(start, end, '1 day')` | Makes a row for every day, so quiet days show 0 on the chart instead of vanishing |
+| `started_at AT TIME ZONE 'Asia/Kolkata'` | Turns the stored UTC time into Indian time, so "a day" starts at your midnight |
+| `LANGUAGE sql STABLE` | Plain SQL function that only reads (never changes data) |
+
+### What the API adds on top (`api/src/services/overview.js`)
+
+1. Works out the period: "7d" → from 7 days ago until now, **and** the 7 days before that.
+2. Runs all the functions at the same time with `Promise.all`.
+3. Compares now with before: `change = (now − before) / before` → "+150%".
+4. Adds an estimated cost per model using `lib/pricing.js` (dollars per 1 million tokens).
+5. Returns one JSON object that the page draws.
+
+### The page (`web/src/components/OverviewScreen.js`)
+
+| Box | Built from |
+|---|---|
+| Reliability (calls, success, p95, tokens, fallbacks, health marks) | `summary` + last 24 `timeline` rows |
+| Calls over time (orange chart, hover to inspect) | `timeline`, drawn as SVG in `overview/charts.js` |
+| Endpoints strip (click one → Traces searched for it) | `endpoints` |
+| Share of calls by model | `models` |
+| Cost estimate | `models[].costUsd` |
+| Insights (plain sentences) | worked out in the browser from `failures` and `summary` |
+| Why models failed (ring) | `failures` grouped by reason |
+| Recent traces | the 6 newest traces |
+
+The chart is plain SVG, with no chart library: each point is `x = position in time`, `y = calls`, joined by a smooth curve.
+
+---
+
 ## Glossary
 
 | Word | Meaning |
@@ -379,6 +440,9 @@ The `id` breaks ties when two traces start at the same millisecond, so nothing i
 | **Cursor** | A bookmark ("after this row") used to fetch the next page |
 | **Redaction** | Masking private data before it is stored or sent |
 | **Skeleton** | A grey shimmering placeholder shown while data loads |
+| **Stored function** | A named SQL query saved inside the database, called like `SELECT * FROM overview_summary(...)` |
+| **p95** | The time 95% of calls were faster than — shows the slow tail the average hides |
+| **Aggregation** | Turning many rows into a few numbers (count, sum, average) |
 | **Cold start** | The extra wait when a sleeping function has to start up |
 | **OAuth** | A way to sign in with another service (GitHub) without sharing your password with us |
 | **Session** | The server remembering you between requests, via a cookie |

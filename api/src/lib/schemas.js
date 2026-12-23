@@ -22,3 +22,24 @@ export const traceListQuery = z.object({
 });
 
 export const uuidParam = z.uuid();
+
+// Overview: which period, and the viewer's time zone (so "a day" is their day).
+export const RANGES = {
+  "24h": { ms: 24 * 3600_000, step: "hour" },
+  "7d": { ms: 7 * 86400_000, step: "day" },
+  "30d": { ms: 30 * 86400_000, step: "day" },
+};
+
+const isTimeZone = (tz) => {
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+export const overviewQuery = z.object({
+  range: z.enum(Object.keys(RANGES)).default("7d"),
+  tz: z.string().max(64).refine(isTimeZone, "is not a time zone").default("UTC"),
+});

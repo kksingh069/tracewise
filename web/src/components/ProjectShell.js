@@ -35,7 +35,8 @@ export default function ProjectShell({ children }) {
 
   const base = `/app/projects/${id}`;
   const tabs = [
-    { href: base, label: "Traces", Icon: Activity, active: pathname === base || pathname.startsWith(`${base}/traces`) },
+    { href: base, label: "Overview", Icon: LayoutDashboard, active: pathname === base },
+    { href: `${base}/traces`, label: "Traces", Icon: Activity, active: pathname.startsWith(`${base}/traces`) },
     { href: `${base}/settings`, label: "Settings", Icon: Settings, active: pathname.startsWith(`${base}/settings`) },
   ];
 
@@ -64,10 +65,6 @@ export default function ProjectShell({ children }) {
             {label}
           </Link>
         ))}
-        <span className="inline-flex h-10 items-center gap-2 rounded-full border border-dashed border-line px-4 text-sm text-muted" title="Coming in Phase 4">
-          <LayoutDashboard className="size-4" aria-hidden="true" />
-          Overview · soon
-        </span>
       </div>
 
       <ProjectContext.Provider value={{ project, reload, user }}>{children}</ProjectContext.Provider>
