@@ -33,3 +33,8 @@ export function createApp() {
   app.use(errorHandler);
   return app;
 }
+
+// Vercel looks for src/app.js and runs its default export,
+// so we export a ready-made app here as well.
+const app = createApp();
+export default app;
