@@ -30,7 +30,7 @@
 - [x] API keys: create (shown once, hashed), list, revoke (max 10 active)
 - [x] CSRF origin check, zod validation, 18 tests on in-memory Postgres
 - [x] Website: sign-in button, projects screen, project settings with keys
-- [ ] GitHub OAuth apps (local + live) and settings in Vercel
+- [x] GitHub OAuth app (one app, two callback addresses: live + localhost) and settings in Vercel
 - [ ] Run migration 002 on Neon; sign in on the live site
 
 ## Live addresses
