@@ -160,6 +160,36 @@ Never build SQL by gluing strings: `` `... WHERE name = '${name}'` `` ❌
 
 ---
 
+## Part 7 — Git, GitHub and deploying
+
+### Git and GitHub
+- **Git** saves snapshots of your code on your computer. Each snapshot is a **commit**, with a message saying what changed.
+- **GitHub** keeps a copy online. Sending commits there is a **push**; getting new ones is a **pull**.
+- Everyday loop: `git add .` → `git commit -m "what changed"` → `git push`. To get changes made elsewhere: `git pull`.
+- `.gitignore` lists what Git must never save. `.env` is on it, so secrets never reach GitHub.
+
+### Vercel: from GitHub to a live website
+1. Vercel watches the GitHub repo. **Every push to `main` starts a new deploy** of both projects.
+2. One repo, **two Vercel projects**, each with its own **Root Directory**:
+   - `tracewise-api` → `api/` → Express runs as a **serverless function** (it starts when a request comes in, sleeps when idle).
+   - `tracewise-web` → `web/` → Next.js builds the pages.
+3. Vercel never sees your `.env` file. Settings are added in **Project → Settings → Environment Variables**:
+
+| Project | Setting | Why |
+|---|---|---|
+| tracewise-api | `DATABASE_URL` (Secret) | So the live API can reach Neon |
+| tracewise-api | `WEB_ORIGIN` | Which website may call the API (CORS) |
+| tracewise-web | `NEXT_PUBLIC_API_URL` | Where the website finds the API |
+
+4. **A changed setting only applies to the next deploy.** After editing one, redeploy (or push any commit).
+
+### Things we ran into
+- **Vercel picked the wrong start file.** It looks for `src/app.js` before `src/index.js`, and needs a **default export** that is the app. Fixed by exporting the ready app from `src/app.js`.
+- **The first request after a quiet period is slow** (a "cold start"): the function has to wake up. Later requests are fast.
+- **`NEXT_PUBLIC_` settings are baked into the website when it builds**, and anyone can read them in the browser. Never put a secret in a `NEXT_PUBLIC_` setting.
+
+---
+
 ## Glossary
 
 | Word | Meaning |
@@ -173,3 +203,6 @@ Never build SQL by gluing strings: `` `... WHERE name = '${name}'` `` ❌
 | **Hash** | A one-way scramble; you can check a key against it but can't get the key back |
 | **Environment variable** | A setting given to the app from outside the code (`DATABASE_URL`) |
 | **Deploy** | Put the app on a public server so others can use it |
+| **Serverless function** | Code the host runs only when a request arrives; no server to keep running |
+| **Cold start** | The extra wait when a sleeping function has to start up |
+| **Commit / push / pull** | Save a snapshot / send it to GitHub / get new snapshots from GitHub |
