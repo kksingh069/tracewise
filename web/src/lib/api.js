@@ -22,3 +22,7 @@ export async function api(path, options = {}) {
 // Where "Sign in with GitHub" goes. A normal link, not fetch: the browser must
 // actually travel to GitHub and back.
 export const SIGN_IN_URL = `${API_BASE}/auth/github`;
+
+// Sign-in link that brings you back to `next` (e.g. an invite page) afterwards.
+export const signInUrl = (next) =>
+  next && next.startsWith("/") && !next.startsWith("//") ? `${SIGN_IN_URL}?next=${encodeURIComponent(next)}` : SIGN_IN_URL;

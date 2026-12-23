@@ -58,3 +58,15 @@ Short records of the important choices: what was decided, and why. Newest at the
 ## 15. Prices live in code, not the database
 **Decision:** model prices are a short list in `api/src/lib/pricing.js`; the cost on the dashboard is labelled an estimate.
 **Why:** prices change often and differ by provider. Free tiers cost $0, so the useful number is "what this would cost on a paid plan". Unknown models show "no price" instead of a fake $0.
+
+## 16. Project names in addresses (slugs)
+**Decision:** pages live at `/career-os/traces`. The slug is made from the name once and never changes on rename; the API accepts the number or the slug.
+**Why:** readable, shareable links like real products. Keeping it fixed means links people saved keep working.
+
+## 17. Roles per project, not companies
+**Decision:** each project has members with one role: owner, member or viewer. No separate "organisation" layer yet.
+**Why:** covers the real need (share a project with a teammate, give read-only access) with one small table. An organisation layer can be added later if needed.
+
+## 18. Invite links instead of emails
+**Decision:** owners create a single-use link (7 days) and send it themselves.
+**Why:** no email service, account or API key needed, and it works over WhatsApp, Slack or email alike. The link's secret is hashed like API keys.

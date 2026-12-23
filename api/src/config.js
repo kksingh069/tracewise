@@ -33,6 +33,7 @@ export const config = {
   limits: {
     projectsPerUser: 3,
     activeKeysPerProject: 10,
+    membersPerProject: 10,
     tracesPerMonth: 10_000,
     demoTracesMax: 200, // demo button works until a project has this many traces
   },

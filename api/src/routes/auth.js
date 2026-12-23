@@ -18,6 +18,13 @@ import { sameOrigin } from "../middleware/auth.js";
 export const authRouter = Router();
 
 const STATE_COOKIE = "tw_oauth_state";
+const NEXT_COOKIE = "tw_next";
+
+// Where to go after signing in, e.g. "/invite/twinv_…". Only paths on our own site,
+// never "//evil.com" or "https://…", so the link can't send people elsewhere.
+function safeNext(value) {
+  return typeof value === "string" && /^\/(?!\/)[A-Za-z0-9_\-/]{0,200}$/.test(value) ? value : "/app";
+}
 
 function cookieOptions(maxAgeMs) {
   return {
@@ -46,11 +53,12 @@ async function devLogin(req, res) {
   const sessionToken = await sessions.create(user.id, config.session.days);
   res.cookie(config.session.cookieName, sessionToken, cookieOptions(config.session.days * 24 * 60 * 60 * 1000));
   console.log(`Local sign-in as ${user.login} (DEV_LOGIN_AS)`);
-  backToWeb(res, "/app");
+  backToWeb(res, safeNext(req.query.next));
 }
 
 authRouter.get("/github", (req, res, next) => {
   if (config.devLoginAs) return devLogin(req, res).catch(next);
+  res.cookie(NEXT_COOKIE, safeNext(req.query.next), cookieOptions(10 * 60 * 1000));
   if (!config.github.clientId || !config.github.clientSecret) {
     return backToWeb(res, "/?error=login_not_configured");
   }
@@ -79,7 +87,9 @@ authRouter.get(
       const user = await users.upsertFromGithub(profile);
       const sessionToken = await sessions.create(user.id, config.session.days);
       res.cookie(config.session.cookieName, sessionToken, cookieOptions(config.session.days * 24 * 60 * 60 * 1000));
-      backToWeb(res, "/app");
+      const next = safeNext(readCookie(req, NEXT_COOKIE));
+      res.clearCookie(NEXT_COOKIE, { path: "/" });
+      backToWeb(res, next);
     } catch (err) {
       // "fetch failed" alone says nothing; the real reason (timeout, DNS, certificate…) is in err.cause.
       const why = err.cause ? ` (${err.cause.code || ""} ${err.cause.message || ""})`.replace("( ", "(") : "";

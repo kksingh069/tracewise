@@ -86,7 +86,7 @@ test("bad input is rejected with a clear message", async () => {
   const res = await call("POST", "/v1/projects", { body: { name: "" } });
   assert.equal(res.status, 400);
   assert.match((await res.json()).error.message, /name/);
-  const bad = await call("GET", "/v1/projects/abc/keys");
+  const bad = await call("GET", "/v1/projects/Not_A_Slug!/keys"); // capitals and symbols aren't allowed
   assert.equal(bad.status, 400);
 });
 

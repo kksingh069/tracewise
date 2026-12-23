@@ -43,3 +43,10 @@ export const overviewQuery = z.object({
   range: z.enum(Object.keys(RANGES)).default("7d"),
   tz: z.string().max(64).refine(isTimeZone, "is not a time zone").default("UTC"),
 });
+
+// A project in an address: its number (12) or its slug ("career-os").
+export const projectRef = z.string().regex(/^(\d{1,15}|[a-z0-9]+(-[a-z0-9]+)*)$/, "is not a project").max(48);
+
+export const roleBody = z.object({ role: z.enum(["member", "viewer"]) });
+
+export const inviteToken = z.string().regex(/^twinv_[A-Za-z0-9_-]{20,64}$/, "is not an invite link");

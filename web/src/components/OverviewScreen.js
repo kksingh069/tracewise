@@ -1,13 +1,13 @@
 "use client";
 
-// "/app/projects/[id]": the Overview dashboard.
+// "/<project>" (e.g. /career-os): the Overview dashboard.
 // One request (GET /v1/projects/:id/overview) brings every number on this page.
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight, ChevronRight, Code, Coins, LoaderCircle, RefreshCw, Sparkles, Timer, Zap } from "lucide-react";
 import { api } from "@/lib/api";
 import { cn, formatMs, formatNumber } from "@/lib/utils";
-import { useProject } from "./ProjectShell";
+import { can, useProject } from "./ProjectShell";
 import { StatusBadge } from "./traceStatus";
 import { ErrorNote } from "./brand";
 import { Button } from "./ui/button";
@@ -93,11 +93,11 @@ function Empty({ project, onSeed, seeding }) {
         <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted">The dashboard fills in as your app sends traces. Add demo traces to see it working now.</p>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button onClick={onSeed} disabled={seeding}>
+        <Button onClick={onSeed} disabled={seeding || !can(project, "member")}>
           {seeding ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <Sparkles aria-hidden="true" />} Add demo traces
         </Button>
         <Button variant="outline" asChild>
-          <Link href={`/app/projects/${project.id}/settings`}>
+          <Link href={`/${project.slug}/settings`}>
             <Code aria-hidden="true" /> Connect your app
           </Link>
         </Button>
@@ -160,7 +160,7 @@ export default function OverviewScreen() {
   const rangeName = RANGES.find((r) => r.id === range).name;
   const o = data?.range === range ? data : null; // ignore numbers from the previous range while loading
   const s = o?.summary;
-  const base = project ? `/app/projects/${project.id}` : "";
+  const base = project ? `/${project.slug}` : "";
 
   return (
     <section className="flex flex-col gap-5">

@@ -1,12 +1,12 @@
 "use client";
 
-// "/app/projects/[id]/settings": API keys, how to connect your app, rename, delete.
+// "/<project>/settings": API keys, how to connect your app, rename, delete.
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Ban, Check, Code, Copy, KeyRound, Plus, Save, ShieldCheck, Trash2, TriangleAlert } from "lucide-react";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/utils";
-import { useProject } from "./ProjectShell";
+import { can, useProject } from "./ProjectShell";
 import ConfirmButton from "./ConfirmButton";
 import { ErrorNote } from "./brand";
 import { Badge } from "./ui/badge";
@@ -102,6 +102,8 @@ export default function ProjectSettingsScreen() {
     });
 
   if (!project) return <Skeleton className="h-64 rounded-3xl" />;
+  const canKeys = can(project, "member");
+  const isOwner = can(project, "owner");
   const name = draftName ?? project.name;
 
   return (
@@ -132,6 +134,8 @@ export default function ProjectSettingsScreen() {
           </div>
         )}
 
+        {!canKeys && <p className="rounded-2xl bg-card-2 px-4 py-3 text-sm text-muted">You&apos;re a viewer, so you can see keys but not create or revoke them.</p>}
+        {canKeys && (
         <form onSubmit={createKey} className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="flex flex-1 flex-col gap-2">
             <Label htmlFor="key-name">Key name</Label>
@@ -141,6 +145,7 @@ export default function ProjectSettingsScreen() {
             <Plus aria-hidden="true" /> Create key
           </Button>
         </form>
+        )}
 
         {keys === null ? (
           <Skeleton className="h-24" />
@@ -170,7 +175,7 @@ export default function ProjectSettingsScreen() {
                     {k.revoked_at ? <Badge variant="destructive"><Ban aria-hidden="true" /> Revoked</Badge> : <span className="font-mono text-muted">{formatDate(k.last_used_at)}</span>}
                   </TableCell>
                   <TableCell className="text-right">
-                    {!k.revoked_at && (
+                    {!k.revoked_at && canKeys && (
                       <ConfirmButton
                         title={`Revoke "${k.name}"?`}
                         description="Apps using this key will stop sending traces straight away. You can't turn a revoked key back on."
@@ -208,6 +213,7 @@ export default function ProjectSettingsScreen() {
         <pre className="overflow-x-auto rounded-2xl bg-card-2 p-4 font-mono text-[13px] leading-relaxed">{SNIPPET}</pre>
       </Card>
 
+      {isOwner && (
       <Card className="tw-rise" style={{ animationDelay: "0.2s" }}>
         <form onSubmit={rename} className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="flex flex-1 flex-col gap-2">
@@ -219,7 +225,9 @@ export default function ProjectSettingsScreen() {
           </Button>
         </form>
       </Card>
+      )}
 
+      {isOwner && (
       <Card className="tw-rise flex-row flex-wrap items-center border-bad/60" style={{ animationDelay: "0.25s" }}>
         <TriangleAlert className="size-5 text-bad-text" aria-hidden="true" />
         <div className="flex flex-1 flex-col gap-1">
@@ -237,6 +245,7 @@ export default function ProjectSettingsScreen() {
           </Button>
         </ConfirmButton>
       </Card>
+      )}
     </section>
   );
 }

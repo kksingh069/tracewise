@@ -3,7 +3,8 @@
 // "/app": your projects, and a form to create one.
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Activity, ArrowRight, FolderKanban, KeyRound, LoaderCircle, Plus } from "lucide-react";
+import { Activity, ArrowRight, FolderKanban, KeyRound, LoaderCircle, Plus, Users } from "lucide-react";
+import { RoleBadge } from "./TeamScreen";
 import { api } from "@/lib/api";
 import { formatNumber } from "@/lib/utils";
 import { useSession } from "./useSession";
@@ -43,7 +44,7 @@ export default function ProjectsScreen() {
     }
   }
 
-  const full = projects && projects.length >= LIMIT;
+  const full = projects && projects.filter((p) => p.role === "owner").length >= LIMIT;
 
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-6 py-10">
@@ -62,10 +63,13 @@ export default function ProjectsScreen() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {projects.map((p, i) => (
-            <Link key={p.id} href={`/app/projects/${p.id}`} className="group tw-rise" style={{ animationDelay: `${0.1 + i * 0.06}s` }}>
+            <Link key={p.id} href={`/${p.slug}`} className="group tw-rise" style={{ animationDelay: `${0.1 + i * 0.06}s` }}>
               <Card className="h-full gap-4 transition group-hover:-translate-y-0.5 group-hover:border-accent/60">
-                <span className="flex size-10 items-center justify-center rounded-2xl bg-accent/15 text-accent">
-                  <FolderKanban className="size-5" aria-hidden="true" />
+                <span className="flex items-start justify-between">
+                  <span className="flex size-10 items-center justify-center rounded-2xl bg-accent/15 text-accent">
+                    <FolderKanban className="size-5" aria-hidden="true" />
+                  </span>
+                  <RoleBadge role={p.role} />
                 </span>
                 <span className="text-lg font-medium">{p.name}</span>
                 <span className="flex flex-col gap-1.5 font-mono text-xs text-muted">
@@ -74,6 +78,9 @@ export default function ProjectsScreen() {
                   </span>
                   <span className="flex items-center gap-2">
                     <KeyRound className="size-3.5" aria-hidden="true" /> {p.active_keys} active key{p.active_keys === 1 ? "" : "s"}
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <Users className="size-3.5" aria-hidden="true" /> {p.member_count} {p.member_count === 1 ? "person" : "people"} · /{p.slug}
                   </span>
                 </span>
                 <span className="mt-auto inline-flex items-center gap-1.5 text-sm text-accent">

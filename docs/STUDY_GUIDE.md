@@ -420,6 +420,36 @@ The chart is plain SVG, with no chart library: each point is `x = position in ti
 
 ---
 
+## Part 11 — Teams, roles, invite links and the audit log (Phase 5)
+
+### Slugs: `/career-os/traces`
+A **slug** is a name made safe for an address: lowercase, letters and numbers, dashes between words. `"Career OS!"` → `career-os`. If it's taken, the next one is `career-os-2`. Words the site already uses (`app`, `invite`, `api`…) are skipped. The API accepts either `/v1/projects/1` or `/v1/projects/career-os`.
+
+### Three new tables
+
+| Table | One row means |
+|---|---|
+| `project_members` | "this person is in this project with this role" |
+| `invites` | "an invite link for this project, for this role" (only the hash of the link's secret) |
+| `audit_log` | "this person did this thing, at this time" |
+
+### Roles, checked on every request
+`myProject(req, "member")` in `routes/projects.js` does it in one place:
+1. Find the project **through `project_members`**. Not a member → **404**, so outsiders can't even tell it exists.
+2. Compare your role with what the action needs: viewer (1) < member (2) < owner (3). Too low → **403** with a clear message.
+
+The website hides buttons you can't use (`can(project, "member")`), but the API checks again. Never trust the browser alone.
+
+### How an invite link works
+1. The owner clicks **Create invite link** → the API makes `twinv_<random>`, stores only its SHA-256 hash, and returns the link once.
+2. The teammate opens `/invite/twinv_…`. If not signed in, they sign in with GitHub and come back to the same page (`?next=` → the `tw_next` cookie). Only addresses on our own site are allowed there, so the link can't send people elsewhere.
+3. **Join** runs one SQL statement that marks the link used *and* adds the member. Doing both together means two people can't use one link at the same moment.
+
+### The audit log
+Every route that changes something adds a row: `key.created`, `key.revoked`, `member.joined`, `member.role_changed`, `invite.created`… The Activity page turns each one into a sentence like "Ravi revoked API key Production".
+
+---
+
 ## Glossary
 
 | Word | Meaning |
@@ -442,6 +472,9 @@ The chart is plain SVG, with no chart library: each point is `x = position in ti
 | **Skeleton** | A grey shimmering placeholder shown while data loads |
 | **Stored function** | A named SQL query saved inside the database, called like `SELECT * FROM overview_summary(...)` |
 | **p95** | The time 95% of calls were faster than — shows the slow tail the average hides |
+| **Slug** | A name made safe for an address: \"Career OS\" → `career-os` |
+| **Role** | What someone may do in a project: owner, member or viewer |
+| **Audit log** | A permanent list of who changed what, and when |
 | **Aggregation** | Turning many rows into a few numbers (count, sum, average) |
 | **Cold start** | The extra wait when a sleeping function has to start up |
 | **OAuth** | A way to sign in with another service (GitHub) without sharing your password with us |

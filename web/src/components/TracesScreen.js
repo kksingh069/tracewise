@@ -7,7 +7,7 @@ import Link from "next/link";
 import { ArrowDown, ChevronRight, Code, LoaderCircle, RefreshCw, Search, Sparkles } from "lucide-react";
 import { api } from "@/lib/api";
 import { cn, formatMs, formatNumber, formatTime } from "@/lib/utils";
-import { useProject } from "./ProjectShell";
+import { can, useProject } from "./ProjectShell";
 import { STATUS, StatusBadge } from "./traceStatus";
 import { ErrorNote } from "./brand";
 import { Button } from "./ui/button";
@@ -115,7 +115,7 @@ export default function TracesScreen() {
           <Button variant="outline" size="sm" onClick={() => load().catch((e) => setError(e.message))}>
             <RefreshCw aria-hidden="true" /> Refresh
           </Button>
-          {!empty && (
+          {!empty && can(project, "member") && (
             <Button variant="outline" size="sm" onClick={seed} disabled={seeding}>
               {seeding ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <Sparkles aria-hidden="true" />} Add demo traces
             </Button>
@@ -137,11 +137,11 @@ export default function TracesScreen() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button onClick={seed} disabled={seeding}>
+            <Button onClick={seed} disabled={seeding || !can(project, "member")}>
               {seeding ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <Sparkles aria-hidden="true" />} Add demo traces
             </Button>
             <Button variant="outline" asChild>
-              <Link href={`/app/projects/${project.id}/settings`}>
+              <Link href={`/${project.slug}/settings`}>
                 <Code aria-hidden="true" /> Connect your app
               </Link>
             </Button>
@@ -200,7 +200,7 @@ export default function TracesScreen() {
                     </TableRow>
                   )}
                   {data.traces.map((t) => {
-                    const href = `/app/projects/${project.id}/traces/${t.id}`;
+                    const href = `/${project.slug}/traces/${t.id}`;
                     return (
                       <TableRow key={t.id} className="group cursor-pointer" onClick={() => router.push(href)}>
                         <TableCell className="font-mono text-xs text-muted">{formatTime(t.started_at)}</TableCell>

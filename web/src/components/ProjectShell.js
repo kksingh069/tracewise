@@ -7,7 +7,8 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
-import { Bell, Check, ChevronDown, FolderKanban, House, ListChecks, LogOut, Plus, Rows3, Settings } from "lucide-react";
+import { Bell, Check, ChevronDown, FolderKanban, History, House, ListChecks, LogOut, Plus, Rows3, Settings, Users } from "lucide-react";
+import { RoleBadge } from "./TeamScreen";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useSession } from "./useSession";
@@ -27,6 +28,11 @@ import {
 
 const ProjectContext = createContext(null);
 export const useProject = () => useContext(ProjectContext);
+
+// can(project, "member") → true for members and owners. Hides buttons you aren't allowed to use
+// (the API checks again, so this is only for a tidy screen).
+const RANK = { viewer: 1, member: 2, owner: 3 };
+export const can = (project, need) => Boolean(project) && RANK[project.role] >= RANK[need];
 
 // One rail icon. `soon` items are planned (Phase 6) and can't be clicked yet.
 function RailItem({ href, label, Icon, active, soon }) {
@@ -71,9 +77,10 @@ function ProjectSwitcher({ project, projects }) {
       <DropdownMenuContent align="start">
         <DropdownMenuLabel>Switch project</DropdownMenuLabel>
         {(projects || [project]).map((p) => (
-          <DropdownMenuItem key={p.id} onSelect={() => router.push(`/app/projects/${p.id}`)}>
+          <DropdownMenuItem key={p.id} onSelect={() => router.push(`/${p.slug}`)}>
             <FolderKanban className="text-muted" aria-hidden="true" />
             <span className="flex-1">{p.name}</span>
+            {p.role !== "owner" && <span className="text-xs text-muted">{p.role}</span>}
             {String(p.id) === String(project.id) && <Check className="text-accent" aria-hidden="true" />}
           </DropdownMenuItem>
         ))}
@@ -87,7 +94,7 @@ function ProjectSwitcher({ project, projects }) {
 }
 
 export default function ProjectShell({ children }) {
-  const { id } = useParams();
+  const { project: slug } = useParams(); // "career-os" from /career-os/traces
   const pathname = usePathname();
   const router = useRouter();
   const { user, signOut } = useSession();
@@ -96,10 +103,10 @@ export default function ProjectShell({ children }) {
 
   const reload = useCallback(
     () =>
-      api(`/v1/projects/${id}`)
+      api(`/v1/projects/${slug}`)
         .then((b) => setProject(b.project))
         .catch((e) => e.status === 404 && router.replace("/app")),
-    [id, router],
+    [slug, router],
   );
 
   useEffect(() => {
@@ -110,10 +117,12 @@ export default function ProjectShell({ children }) {
       .catch(() => {}); // the switcher just shows the current project
   }, [user, reload]);
 
-  const base = `/app/projects/${id}`;
+  const base = `/${slug}`;
   const items = [
     { href: base, label: "Overview", Icon: House, active: pathname === base },
     { href: `${base}/traces`, label: "Traces", Icon: Rows3, active: pathname.startsWith(`${base}/traces`) },
+    { href: `${base}/team`, label: "Team", Icon: Users, active: pathname.startsWith(`${base}/team`) },
+    { href: `${base}/activity`, label: "Activity", Icon: History, active: pathname.startsWith(`${base}/activity`) },
     { label: "Alerts", Icon: Bell, soon: true },
     { label: "Evals", Icon: ListChecks, soon: true },
     { href: `${base}/settings`, label: "Settings", Icon: Settings, active: pathname.startsWith(`${base}/settings`) },
@@ -144,6 +153,7 @@ export default function ProjectShell({ children }) {
               <Logo size={40} />
             </Link>
             <ProjectSwitcher project={project} projects={projects} />
+            {project && project.role !== "owner" && <RoleBadge role={project.role} />}
             <div className="flex-1" />
             <span className="md:hidden">
               <ThemeToggle />

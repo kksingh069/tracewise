@@ -115,7 +115,7 @@ export default function TraceDetailScreen() {
       .catch((e) => setError(e.message));
   }, [project, traceId]);
 
-  const back = project ? `/app/projects/${project.id}/traces` : "/app";
+  const back = project ? `/${project.slug}/traces` : "/app";
 
   if (error) return <ErrorNote>{error}</ErrorNote>;
   if (!trace) {

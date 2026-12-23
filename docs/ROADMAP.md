@@ -7,9 +7,12 @@
 | 2 | Ingest API + SDK (`trace`, `span.attempt`, batching, redaction) | Done |
 | 3 | Traces list + trace detail with fallback timeline | Done |
 | 4 | Overview dashboard + cost at paid rates | Done |
-| 5 | Connect Career OS as the first real user | Next |
-| 6 | Email alerts; prompt versions + evals | |
-| 7 | Landing page, README polish, case study | |
+| 5 | Name addresses, teams & roles, audit log | Done (run migration 004) |
+| 6 | Alerts (Slack/Discord webhook) + budgets | Next |
+| 7 | Users & sessions view, search filters, CSV export | |
+| 8 | Prompt versions & evals, retention cleanup | |
+| 9 | Public docs page, connect Career OS | |
+| 10 | Landing page, README polish, case study | |
 
 ## Phase 0 checklist
 
@@ -58,6 +61,16 @@
 - [x] 9 tests (37 in the API now)
 - [x] Overview page from the design: reliability, calls-over-time chart with hover, endpoints, model share, cost, insights, failure ring, recent traces
 - [x] Run `npm run migrate` on Neon (adds the functions), then check the live page
+
+## Phase 5 checklist
+
+- [x] Migration 004: project slugs, `project_members` (owner/member/viewer), `invites`, `audit_log`
+- [x] Pages at `/career-os`, `/career-os/traces`…; old `/app/projects/1/…` links forward automatically
+- [x] Invite links: single-use, 7 days, stored hashed, shown once
+- [x] Roles checked on every API route; buttons hidden when you can't use them
+- [x] Team page, Activity page, invite page; sign-in returns you to the invite
+- [x] 8 new tests (46 in the API)
+- [ ] Run `npm run migrate` on Neon, then check the live site
 
 ## Live addresses
 
