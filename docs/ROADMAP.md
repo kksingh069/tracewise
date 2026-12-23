@@ -4,9 +4,9 @@
 |---|---|---|
 | 0 | Repo, backend + frontend skeletons, database tables, deploy | Done |
 | 1 | GitHub sign-in, projects, API keys | Done |
-| 2 | Ingest API + SDK (`trace`, `span.attempt`, batching, redaction) | Next |
-| 3 | Traces list + trace detail with fallback timeline | |
-| 4 | Overview dashboard + cost at paid rates | |
+| 2 | Ingest API + SDK (`trace`, `span.attempt`, batching, redaction) | Done |
+| 3 | Traces list + trace detail with fallback timeline | Done |
+| 4 | Overview dashboard + cost at paid rates | Next |
 | 5 | Connect Career OS as the first real user | |
 | 6 | Email alerts; prompt versions + evals | |
 | 7 | Landing page, README polish, case study | |
@@ -32,6 +32,23 @@
 - [x] Website: sign-in button, projects screen, project settings with keys
 - [x] GitHub OAuth app (one app, two callback addresses: live + localhost) and settings in Vercel
 - [x] Run migration 002 on Neon; sign in on the live site
+
+## Phase 2 checklist
+
+- [x] `POST /v1/ingest/traces`: API-key auth, 1–100 traces per batch, attempts saved in the same statement
+- [x] Safe retries (same trace id twice is stored once), 10,000 traces/month limit, prompts over 32,000 characters trimmed
+- [x] `packages/sdk` (`tracewise-js`): no dependencies, background batching, retries, never throws, masks emails/phones/keys
+- [x] 10 API tests + 9 SDK tests
+
+## Phase 3 checklist
+
+- [x] UI kit: shadcn/ui components (button, card, input, badge, table, tabs, alert dialog, skeleton) + lucide icons
+- [x] Project frame: breadcrumb and Traces / Settings tabs
+- [x] Traces list: status filter with counts, search, "Load more" (keyset pagination), loading skeletons
+- [x] Trace detail: summary, fallback timeline, prompt/response, metadata, raw JSON
+- [x] "Add demo traces" button (24 Career OS-style calls); confirm dialogs replace `window.confirm`
+- [x] "Connect your app" code on the settings page
+- [x] Live check: demo traces, list, filter and detail work on production
 
 ## Live addresses
 

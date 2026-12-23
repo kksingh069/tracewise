@@ -284,6 +284,81 @@ From the browser, all of these start with `/api` (e.g. `/api/v1/projects`).
 
 ---
 
+## Part 9 — Traces: sending, storing and showing them (Phases 2 + 3)
+
+### The journey of one trace
+
+```
+Your app (Career OS)                 Tracewise API                     Neon database
+────────────────────                 ─────────────                     ─────────────
+tw.trace("roadmap_draft", ...)
+  span.attempt("gemini-3.8")  ✗ 429
+  span.attempt("gemini-3.7")  ✓
+→ trace goes into a queue
+  (every 2 s or 50 traces) ──POST /v1/ingest/traces──►  check API key (hash)
+                              Authorization: Bearer      check monthly limit
+                              tw_live_…                  validate with zod
+                                                         ONE SQL statement ──► traces + attempts rows
+                              ◄── 202 {accepted: 1} ──
+```
+
+Then the website reads it back: `GET /v1/projects/1/traces` (the list) and `GET /v1/projects/1/traces/<id>` (one trace with its attempts).
+
+### The SDK (`packages/sdk`)
+
+- **`trace(name, fn)`** times your whole function and records what it returned or threw.
+- **`span.attempt(model, call)`** wraps *one* model call. If it fails, the failure is saved (429 → `rate_limit`, 5xx → `server_error`, timeout…) and the error is thrown again, so your own fallback loop still works.
+- **Status is worked out for you:** it threw → `error`; a model failed but a later one answered → `fallback`; otherwise `success`.
+- **Queue + batches:** traces wait in memory and go out together, so your user never waits for Tracewise.
+- **Never breaks your app:** network error, 429 or 5xx → retry twice (0.5 s, then 1 s), then give up quietly. 400/401 → give up at once (retrying won't fix a bad key).
+- **Redaction:** before anything leaves your app, emails → `[email]`, phone numbers → `[phone]`, API keys → `[secret]`. Dates like 2026-12-23 are left alone (a test caught that).
+- **Serverless:** Vercel can freeze your function right after it responds, so call `await tw.flush()` before returning.
+
+### Ingest: saving 100 traces in one statement
+
+Sending 100 traces with one `INSERT` each would be 100+ trips to the database. Instead `models/traces.js` sends one statement:
+
+1. The whole batch goes in as one JSON parameter (still parameterised, so no SQL injection).
+2. `jsonb_to_recordset` turns that JSON into rows Postgres can read like a table.
+3. `INSERT … ON CONFLICT (id) DO NOTHING RETURNING id` saves the traces. A trace id we already have is skipped, so if the SDK retries after a timeout, nothing is stored twice (**idempotent**).
+4. A second `INSERT` in the same statement (a **data-modifying CTE**, `WITH … AS (INSERT …)`) saves the attempts — but only for traces that were really inserted.
+
+### Keyset pagination ("Load more")
+
+Page 1 asks for the newest 50. The API also returns a **cursor**: the time and id of the 50th trace, e.g. `2026-12-23T10:00:00Z|95590248-…`. "Load more" sends it back as `?before=…`, and the query says *"give me traces older than this one"*:
+
+```sql
+WHERE project_id = $1
+  AND (started_at, id) < ($2, $3)   -- strictly before the cursor
+ORDER BY started_at DESC, id DESC
+LIMIT 51                            -- one extra tells us if there's another page
+```
+
+The `id` breaks ties when two traces start at the same millisecond, so nothing is skipped or repeated — a test checks exactly that.
+
+### The website pieces
+
+| File | What it is |
+|---|---|
+| `components/ui/*` | shadcn/ui building blocks: Button, Card, Input, Badge, Table, Tabs, AlertDialog, Skeleton |
+| `lib/utils.js` | `cn()` merges Tailwind classes; small formatters for dates, ms and numbers |
+| `app/app/projects/[id]/layout.js` | Frame shared by every project page (header, breadcrumb, tabs) — `ProjectShell` loads the project once |
+| `TracesScreen.js` | The list: filters, search (waits 300 ms after you stop typing), table, Load more, demo button |
+| `TraceDetailScreen.js` | One trace: stats, the timeline (red = time lost on failed models), prompt/response tabs |
+| `ConfirmButton.js` | "Are you sure?" dialog for revoke and delete |
+
+### New API routes
+
+| Method + path | Does |
+|---|---|
+| `POST /v1/ingest/traces` | Your app sends traces (API key, not cookie) |
+| `GET /v1/projects/:id` | One project |
+| `GET /v1/projects/:id/traces` | List (`status`, `q`, `before`, `limit`) |
+| `GET /v1/projects/:id/traces/:traceId` | One trace with attempts |
+| `POST /v1/projects/:id/demo-traces` | Add 24 demo traces (until the project has 200) |
+
+---
+
 ## Glossary
 
 | Word | Meaning |
@@ -298,6 +373,12 @@ From the browser, all of these start with `/api` (e.g. `/api/v1/projects`).
 | **Environment variable** | A setting given to the app from outside the code (`DATABASE_URL`) |
 | **Deploy** | Put the app on a public server so others can use it |
 | **Serverless function** | Code the host runs only when a request arrives; no server to keep running |
+| **SDK** | A small library other apps install to talk to your service |
+| **Batch** | Many items sent in one request instead of one request each |
+| **Idempotent** | Doing it twice has the same result as doing it once |
+| **Cursor** | A bookmark ("after this row") used to fetch the next page |
+| **Redaction** | Masking private data before it is stored or sent |
+| **Skeleton** | A grey shimmering placeholder shown while data loads |
 | **Cold start** | The extra wait when a sleeping function has to start up |
 | **OAuth** | A way to sign in with another service (GitHub) without sharing your password with us |
 | **Session** | The server remembering you between requests, via a cookie |

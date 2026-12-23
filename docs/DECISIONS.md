@@ -38,3 +38,15 @@ Short records of the important choices: what was decided, and why. Newest at the
 ## 10. Mixed SQL: plain queries + stored functions
 **Decision:** simple reads and writes are plain parameterised queries in `api/src/models/`. Heavy dashboard aggregations (calls per day, error rates, p95 latency) are PostgreSQL functions created by migration files.
 **Why:** simple queries stay easy to read and change in JavaScript; grouping many rows is faster inside the database, next to the data. Both live in the repo, so the whole database can be rebuilt with `npm run migrate`.
+
+## 11. Keyset pagination for traces
+**Decision:** "Load more" asks for traces *before* the last one shown, using its `(started_at, id)` pair as a cursor, instead of `OFFSET`.
+**Why:** `OFFSET 5000` makes Postgres read and throw away 5,000 rows, and new traces arriving shift every page so rows repeat or get skipped. A cursor uses the index directly and stays correct while data arrives.
+
+## 12. The SDK never breaks the app it watches
+**Decision:** `tracewise-js` queues traces and sends them in the background; if Tracewise is down it retries twice, then drops them silently. Errors from the user's own code are re-thrown unchanged.
+**Why:** a monitoring tool that can crash or slow the thing it monitors is worse than no monitoring.
+
+## 13. shadcn/ui written into the repo
+**Decision:** UI components follow shadcn/ui (Radix underneath, Tailwind classes, `cva` variants) and live in `web/src/components/ui/` as our own files. Icons come from `lucide-react`.
+**Why:** we own the code and can theme it to the Tracewise look; Radix handles keyboard and screen-reader behaviour for dialogs and tabs.
