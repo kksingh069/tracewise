@@ -8,13 +8,19 @@
 //   GET    /v1/projects/:id/keys               → keys (without the secret)
 //   POST   /v1/projects/:id/keys   {name}      → new key — the full key is returned ONCE
 //   DELETE /v1/projects/:id/keys/:keyId        → revoke
+//   GET    /v1/projects/:id                    → one project
+//   GET    /v1/projects/:id/traces             → traces, newest first (?status=&q=&before=&limit=)
+//   GET    /v1/projects/:id/traces/:traceId    → one trace with its attempts
+//   POST   /v1/projects/:id/demo-traces        → add 24 sample traces
 import { Router } from "express";
 import { config } from "../config.js";
 import { HttpError, route, validate } from "../lib/http.js";
-import { idParam, keyBody, projectBody } from "../lib/schemas.js";
+import { idParam, keyBody, projectBody, traceListQuery, uuidParam } from "../lib/schemas.js";
 import { requireUser, sameOrigin } from "../middleware/auth.js";
 import * as projects from "../models/projects.js";
 import * as apiKeys from "../models/apiKeys.js";
+import * as traces from "../models/traces.js";
+import { makeDemoTraces } from "../services/demoTraces.js";
 
 export const v1Router = Router();
 v1Router.use(requireUser, sameOrigin);
@@ -99,5 +105,54 @@ v1Router.delete(
     const record = await apiKeys.revoke(project.id, keyId);
     if (!record) throw new HttpError(404, "key_not_found", "That key does not exist or is already revoked.");
     res.json({ record });
+  }),
+);
+
+v1Router.get(
+  "/projects/:id",
+  route(async (req, res) => {
+    const project = await myProject(req);
+    res.json({ project: { ...project, trace_count: await traces.countForProject(project.id) } });
+  }),
+);
+
+v1Router.get(
+  "/projects/:id/traces",
+  route(async (req, res) => {
+    const project = await myProject(req);
+    const query = validate(traceListQuery, req.query);
+    const [at, id] = query.before ? query.before.split("|") : [];
+    const page = await traces.listPage(project.id, {
+      status: query.status === "all" ? null : query.status,
+      q: query.q || null,
+      before: query.before ? { at, id } : null,
+      limit: query.limit,
+    });
+    // Counts only on the first page: they're for the filter tabs.
+    const counts = query.before ? undefined : await traces.statusCounts(project.id);
+    res.json({ ...page, counts });
+  }),
+);
+
+v1Router.get(
+  "/projects/:id/traces/:traceId",
+  route(async (req, res) => {
+    const project = await myProject(req);
+    const traceId = validate(uuidParam, req.params.traceId);
+    const trace = await traces.findWithAttempts(project.id, traceId);
+    if (!trace) throw new HttpError(404, "trace_not_found", "That trace does not exist.");
+    res.json({ trace });
+  }),
+);
+
+v1Router.post(
+  "/projects/:id/demo-traces",
+  route(async (req, res) => {
+    const project = await myProject(req);
+    if ((await traces.countForProject(project.id)) >= config.limits.demoTracesMax) {
+      throw new HttpError(409, "demo_limit", "This project already has plenty of traces.");
+    }
+    const result = await traces.insertBatch(project.id, makeDemoTraces(24));
+    res.status(201).json(result);
   }),
 );

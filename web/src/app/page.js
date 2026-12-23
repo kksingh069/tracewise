@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import ApiStatus from "@/components/ApiStatus";
 import SignInNotice from "@/components/SignInNotice";
-import { Brand, Card, GitHubIcon } from "@/components/ui";
+import { ArrowRight } from "lucide-react";
+import { Brand, GitHubIcon } from "@/components/brand";
+import { Card } from "@/components/ui/card";
 import { SIGN_IN_URL } from "@/lib/api";
 
 // Home page: sign in, plus the live system status from Phase 0.
@@ -27,10 +29,11 @@ export default function Home() {
           {/* A plain link: the browser travels to GitHub and back. */}
           <a
             href={SIGN_IN_URL}
-            className="inline-flex min-h-12 items-center gap-3 rounded-full bg-pill px-6 text-[15px] font-medium text-pill-ink transition active:scale-[0.97]"
+            className="group inline-flex min-h-12 items-center gap-3 rounded-full bg-pill px-6 text-[15px] font-medium text-pill-ink transition active:scale-[0.97]"
           >
             <GitHubIcon />
             Sign in with GitHub
+            <ArrowRight className="size-4 transition group-hover:translate-x-1" aria-hidden="true" />
           </a>
           <Suspense fallback={null}>
             <SignInNotice />

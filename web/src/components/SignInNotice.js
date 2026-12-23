@@ -2,7 +2,7 @@
 
 // Shows why sign-in failed, when the API sends someone back with ?error=...
 import { useSearchParams } from "next/navigation";
-import { ErrorNote } from "./ui";
+import { ErrorNote } from "./brand";
 
 const MESSAGES = {
   github_denied: "Sign-in was cancelled on GitHub.",

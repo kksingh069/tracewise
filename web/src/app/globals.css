@@ -78,3 +78,18 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---- Motion for dialogs, loaders and lists ---- */
+@keyframes tw-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tw-pop { from { opacity: 0; transform: translate(-50%, -48%) scale(0.96); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+@keyframes tw-shimmer-move { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes tw-grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+.tw-fade-in { animation: tw-fade 0.2s ease both; }
+.tw-pop-in { animation: tw-pop 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.tw-grow-x { transform-origin: left center; animation: tw-grow-x 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.tw-shimmer {
+  background-image: linear-gradient(90deg, var(--card-2) 0%, var(--line) 50%, var(--card-2) 100%);
+  background-size: 200% 100%;
+  animation: tw-shimmer-move 1.6s linear infinite;
+}

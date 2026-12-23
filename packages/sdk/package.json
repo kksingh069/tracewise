@@ -1,0 +1,27 @@
+{
+  "name": "tracewise-js",
+  "version": "0.1.0",
+  "description": "Send every AI call — prompt, response, latency, tokens and fallbacks — to Tracewise.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": ["llm", "observability", "tracing", "ai", "gemini", "openai"],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kksingh069/tracewise.git",
+    "directory": "packages/sdk"
+  }
+}

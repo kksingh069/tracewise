@@ -1,43 +1,65 @@
 "use client";
 
-// "/app/projects/[id]": rename the project, manage its API keys, delete it.
+// "/app/projects/[id]/settings": API keys, how to connect your app, rename, delete.
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { Ban, Check, Code, Copy, KeyRound, Plus, Save, ShieldCheck, Trash2, TriangleAlert } from "lucide-react";
 import { api } from "@/lib/api";
-import { useSession } from "./useSession";
-import AppHeader from "./AppHeader";
-import { Button, Card, ErrorNote, TextInput } from "./ui";
+import { formatDate } from "@/lib/utils";
+import { useProject } from "./ProjectShell";
+import ConfirmButton from "./ConfirmButton";
+import { ErrorNote } from "./brand";
+import { Badge } from "./ui/badge";
+import { Button } from "./ui/button";
+import { Card, CardDescription, CardHeader, CardTitle } from "./ui/card";
+import { Input, Label } from "./ui/input";
+import { Skeleton } from "./ui/skeleton";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
 
-function date(value) {
-  return value ? new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "—";
+const SNIPPET = `import { createTracewise } from "tracewise-js";
+
+const tw = createTracewise({ apiKey: process.env.TRACEWISE_API_KEY });
+
+const answer = await tw.trace("roadmap_draft", async (span) => {
+  span.setInput({ prompt });
+  for (const model of ["gemini-3.8-flash", "gemini-3.7-flash"]) {
+    try {
+      return await span.attempt(model, () => callModel(model, prompt), { provider: "gemini" });
+    } catch {} // try the next model
+  }
+  throw new Error("All models failed");
+});
+
+await tw.flush(); // on serverless (Vercel), before you respond`;
+
+function useCopy() {
+  const [copied, setCopied] = useState(null);
+  return [
+    copied,
+    async (text, which = true) => {
+      await navigator.clipboard.writeText(text);
+      setCopied(which);
+      setTimeout(() => setCopied(null), 1500);
+    },
+  ];
 }
 
 export default function ProjectSettingsScreen() {
-  const { id } = useParams();
   const router = useRouter();
-  const { user, signOut } = useSession();
-  const [project, setProject] = useState(null);
-  const [name, setName] = useState("");
-  const [keys, setKeys] = useState([]);
+  const { project, reload } = useProject();
+  const [draftName, setName] = useState(null); // null = not edited yet
+  const [keys, setKeys] = useState(null);
   const [keyName, setKeyName] = useState("");
   const [newKey, setNewKey] = useState(null); // the full key, shown once
-  const [copied, setCopied] = useState(false);
+  const [copied, copy] = useCopy();
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!user) return;
-    // There's no "get one project" route yet, so we find it in the list.
-    api("/v1/projects")
-      .then(({ projects }) => {
-        const p = projects.find((x) => String(x.id) === String(id));
-        if (!p) return router.replace("/app");
-        setProject(p);
-        setName(p.name);
-        return api(`/v1/projects/${id}/keys`).then((b) => setKeys(b.keys));
-      })
+    if (!project) return;
+    api(`/v1/projects/${project.id}/keys`)
+      .then((b) => setKeys(b.keys))
       .catch((e) => setError(e.message));
-  }, [user, id, router]);
+  }, [project]);
 
   async function run(fn) {
     setError("");
@@ -50,15 +72,18 @@ export default function ProjectSettingsScreen() {
 
   const rename = (e) => {
     e.preventDefault();
-    run(async () => setProject((await api(`/v1/projects/${id}`, { method: "PATCH", body: { name } })).project));
+    run(async () => {
+      await api(`/v1/projects/${project.id}`, { method: "PATCH", body: { name: draftName ?? project.name } });
+      await reload();
+      setName(null);
+    });
   };
 
   const createKey = (e) => {
     e.preventDefault();
     run(async () => {
-      const { key, record } = await api(`/v1/projects/${id}/keys`, { method: "POST", body: { name: keyName } });
+      const { key, record } = await api(`/v1/projects/${project.id}/keys`, { method: "POST", body: { name: keyName } });
       setNewKey(key);
-      setCopied(false);
       setKeys((list) => [record, ...list]);
       setKeyName("");
     });
@@ -66,103 +91,152 @@ export default function ProjectSettingsScreen() {
 
   const revoke = (keyId) =>
     run(async () => {
-      if (!window.confirm("Revoke this key? Apps using it will stop sending traces.")) return;
-      const { record } = await api(`/v1/projects/${id}/keys/${keyId}`, { method: "DELETE" });
+      const { record } = await api(`/v1/projects/${project.id}/keys/${keyId}`, { method: "DELETE" });
       setKeys((list) => list.map((k) => (k.id === keyId ? record : k)));
     });
 
   const remove = () =>
     run(async () => {
-      if (!window.confirm(`Delete "${project.name}"? Its keys and traces are deleted too. This can't be undone.`)) return;
-      await api(`/v1/projects/${id}`, { method: "DELETE" });
+      await api(`/v1/projects/${project.id}`, { method: "DELETE" });
       router.replace("/app");
     });
 
-  async function copy() {
-    await navigator.clipboard.writeText(newKey);
-    setCopied(true);
-  }
+  if (!project) return <Skeleton className="h-64 rounded-3xl" />;
+  const name = draftName ?? project.name;
 
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-6 py-10">
-      <AppHeader user={user} onSignOut={signOut} />
-      <Link href="/app" className="-mb-4 text-sm text-muted">← All projects</Link>
+    <section className="flex flex-col gap-5">
+      <ErrorNote>{error}</ErrorNote>
 
-      {!project ? (
-        <p className="text-muted">Loading…</p>
-      ) : (
-        <>
-          <h1 className="tw-rise text-4xl font-semibold tracking-[-0.03em]">{project.name}</h1>
-          <ErrorNote>{error}</ErrorNote>
+      <Card className="tw-rise" style={{ animationDelay: "0.1s" }}>
+        <CardHeader>
+          <div>
+            <CardTitle className="flex items-center gap-2">
+              <KeyRound className="size-5 text-accent" aria-hidden="true" /> API keys
+            </CardTitle>
+            <CardDescription>Your app sends traces with one of these keys. Tracewise only stores a scrambled (hashed) copy.</CardDescription>
+          </div>
+        </CardHeader>
 
-          <Card className="tw-rise flex flex-col gap-5" style={{ animationDelay: "0.05s" }}>
-            <div className="flex flex-col gap-1">
-              <h2 className="text-lg font-medium">API keys</h2>
-              <p className="text-sm text-muted">Your app sends traces with one of these keys. We only store a scrambled (hashed) copy.</p>
+        {newKey && (
+          <div className="tw-fade-in flex flex-wrap items-center gap-4 rounded-2xl border border-accent bg-accent/10 p-4">
+            <ShieldCheck className="size-5 shrink-0 text-accent" aria-hidden="true" />
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className="text-sm font-medium">Copy this key now. It won&apos;t be shown again.</span>
+              <code className="font-mono text-sm break-all text-accent">{newKey}</code>
             </div>
+            <Button onClick={() => copy(newKey, "key")}>
+              {copied === "key" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+              {copied === "key" ? "Copied" : "Copy"}
+            </Button>
+          </div>
+        )}
 
-            {newKey && (
-              <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-accent bg-accent/10 p-4">
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span className="text-sm font-medium">Copy this key now. It won&apos;t be shown again.</span>
-                  <code className="break-all font-mono text-sm text-accent">{newKey}</code>
-                </div>
-                <Button onClick={copy}>{copied ? "Copied ✓" : "Copy"}</Button>
-              </div>
-            )}
+        <form onSubmit={createKey} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="flex flex-1 flex-col gap-2">
+            <Label htmlFor="key-name">Key name</Label>
+            <Input id="key-name" placeholder="e.g. Production" value={keyName} maxLength={40} onChange={(e) => setKeyName(e.target.value)} />
+          </div>
+          <Button type="submit" disabled={!keyName.trim()}>
+            <Plus aria-hidden="true" /> Create key
+          </Button>
+        </form>
 
-            <form onSubmit={createKey} className="flex flex-col gap-3 sm:flex-row sm:items-end">
-              <TextInput label="Key name" placeholder="e.g. Production" value={keyName} maxLength={40} onChange={(e) => setKeyName(e.target.value)} className="flex-1" />
-              <Button type="submit" variant="primary" disabled={!keyName.trim()}>Create key</Button>
-            </form>
+        {keys === null ? (
+          <Skeleton className="h-24" />
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Name</TableHead>
+                <TableHead>Key</TableHead>
+                <TableHead>Created</TableHead>
+                <TableHead>Last used</TableHead>
+                <TableHead className="text-right"><span className="sr-only">Actions</span></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {keys.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={5} className="py-6 text-center text-muted">No keys yet.</TableCell>
+                </TableRow>
+              )}
+              {keys.map((k) => (
+                <TableRow key={k.id}>
+                  <TableCell className="font-medium">{k.name}</TableCell>
+                  <TableCell className="font-mono text-muted">tw_live_••••{k.key_last4}</TableCell>
+                  <TableCell className="font-mono">{formatDate(k.created_at)}</TableCell>
+                  <TableCell>
+                    {k.revoked_at ? <Badge variant="destructive"><Ban aria-hidden="true" /> Revoked</Badge> : <span className="font-mono text-muted">{formatDate(k.last_used_at)}</span>}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    {!k.revoked_at && (
+                      <ConfirmButton
+                        title={`Revoke "${k.name}"?`}
+                        description="Apps using this key will stop sending traces straight away. You can't turn a revoked key back on."
+                        confirmLabel="Revoke key"
+                        onConfirm={() => revoke(k.id)}
+                      >
+                        <Button variant="destructive" size="sm">
+                          <Ban aria-hidden="true" /> Revoke
+                        </Button>
+                      </ConfirmButton>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </Card>
 
-            <div className="overflow-x-auto rounded-2xl border border-line">
-              <table className="w-full text-left text-sm">
-                <thead className="text-xs text-muted">
-                  <tr>
-                    <th scope="col" className="px-4 py-3 font-medium">Name</th>
-                    <th scope="col" className="px-4 py-3 font-medium">Key</th>
-                    <th scope="col" className="px-4 py-3 font-medium">Created</th>
-                    <th scope="col" className="px-4 py-3 font-medium">Last used</th>
-                    <th scope="col" className="px-4 py-3 text-right font-medium"><span className="sr-only">Actions</span></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {keys.length === 0 && (
-                    <tr><td colSpan={5} className="border-t border-line px-4 py-6 text-center text-muted">No keys yet.</td></tr>
-                  )}
-                  {keys.map((k) => (
-                    <tr key={k.id} className="border-t border-line">
-                      <td className="px-4 py-3 font-medium">{k.name}</td>
-                      <td className="px-4 py-3 font-mono text-muted">tw_live_••••{k.key_last4}</td>
-                      <td className="px-4 py-3 font-mono">{date(k.created_at)}</td>
-                      <td className="px-4 py-3 text-muted">{k.revoked_at ? <span className="rounded-full bg-bad/15 px-2 py-0.5 text-xs text-bad-text">Revoked</span> : date(k.last_used_at)}</td>
-                      <td className="px-4 py-3 text-right">
-                        {!k.revoked_at && <Button variant="danger" className="min-h-9 px-4" onClick={() => revoke(k.id)}>Revoke</Button>}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Card>
+      <Card className="tw-rise" style={{ animationDelay: "0.15s" }}>
+        <CardHeader>
+          <div>
+            <CardTitle className="flex items-center gap-2">
+              <Code className="size-5 text-accent" aria-hidden="true" /> Connect your app
+            </CardTitle>
+            <CardDescription>
+              Add the <code className="font-mono">tracewise-js</code> SDK (in the repo&apos;s <code className="font-mono">packages/sdk</code>), put your key in{" "}
+              <code className="font-mono">TRACEWISE_API_KEY</code>, and wrap each AI call. Wrap every model you try, so fallbacks show up.
+            </CardDescription>
+          </div>
+          <Button variant="outline" size="sm" onClick={() => copy(SNIPPET, "code")}>
+            {copied === "code" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />} {copied === "code" ? "Copied" : "Copy code"}
+          </Button>
+        </CardHeader>
+        <pre className="overflow-x-auto rounded-2xl bg-card-2 p-4 font-mono text-[13px] leading-relaxed">{SNIPPET}</pre>
+      </Card>
 
-          <Card className="tw-rise" style={{ animationDelay: "0.1s" }}>
-            <form onSubmit={rename} className="flex flex-col gap-3 sm:flex-row sm:items-end">
-              <TextInput label="Project name" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} className="flex-1" />
-              <Button type="submit" disabled={!name.trim() || name.trim() === project.name}>Save name</Button>
-            </form>
-          </Card>
+      <Card className="tw-rise" style={{ animationDelay: "0.2s" }}>
+        <form onSubmit={rename} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="flex flex-1 flex-col gap-2">
+            <Label htmlFor="project-name">Project name</Label>
+            <Input id="project-name" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
+          </div>
+          <Button type="submit" variant="secondary" disabled={!name.trim() || name.trim() === project.name}>
+            <Save aria-hidden="true" /> Save name
+          </Button>
+        </form>
+      </Card>
 
-          <Card className="tw-rise flex flex-wrap items-center gap-4 border-bad/60" style={{ animationDelay: "0.15s" }}>
-            <div className="flex flex-1 flex-col gap-1">
-              <span className="font-medium text-bad-text">Delete project</span>
-              <span className="text-sm text-muted">Deletes all its keys and traces. This can&apos;t be undone.</span>
-            </div>
-            <Button variant="danger" onClick={remove}>Delete…</Button>
-          </Card>
-        </>
-      )}
-    </main>
+      <Card className="tw-rise flex-row flex-wrap items-center border-bad/60" style={{ animationDelay: "0.25s" }}>
+        <TriangleAlert className="size-5 text-bad-text" aria-hidden="true" />
+        <div className="flex flex-1 flex-col gap-1">
+          <span className="font-medium text-bad-text">Delete project</span>
+          <span className="text-sm text-muted">Deletes all its keys and traces. This can&apos;t be undone.</span>
+        </div>
+        <ConfirmButton
+          title={`Delete "${project.name}"?`}
+          description="All its API keys and traces are deleted too. This can't be undone."
+          confirmLabel="Delete project"
+          onConfirm={remove}
+        >
+          <Button variant="destructive">
+            <Trash2 aria-hidden="true" /> Delete…
+          </Button>
+        </ConfirmButton>
+      </Card>
+    </section>
   );
 }

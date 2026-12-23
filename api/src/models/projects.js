@@ -6,7 +6,8 @@ export async function listForUser(userId) {
   return sql`
     SELECT p.id, p.name, p.retention_days, p.created_at,
            (SELECT count(*)::int FROM api_keys k
-             WHERE k.project_id = p.id AND k.revoked_at IS NULL) AS active_keys
+             WHERE k.project_id = p.id AND k.revoked_at IS NULL) AS active_keys,
+           (SELECT count(*)::int FROM traces t WHERE t.project_id = p.id) AS trace_count
     FROM projects p
     WHERE p.owner_id = ${userId}
     ORDER BY p.created_at ASC
@@ -33,7 +34,7 @@ export async function create(userId, name) {
     VALUES (${userId}, ${name})
     RETURNING id, name, retention_days, created_at
   `;
-  return { ...project, active_keys: 0 };
+  return { ...project, active_keys: 0, trace_count: 0 };
 }
 
 export async function rename(userId, projectId, name) {

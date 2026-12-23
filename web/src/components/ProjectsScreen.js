@@ -3,10 +3,16 @@
 // "/app": your projects, and a form to create one.
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { Activity, ArrowRight, FolderKanban, KeyRound, LoaderCircle, Plus } from "lucide-react";
 import { api } from "@/lib/api";
+import { formatNumber } from "@/lib/utils";
 import { useSession } from "./useSession";
 import AppHeader from "./AppHeader";
-import { Button, Card, ErrorNote, TextInput } from "./ui";
+import { ErrorNote } from "./brand";
+import { Button } from "./ui/button";
+import { Card } from "./ui/card";
+import { Input, Label } from "./ui/input";
+import { Skeleton } from "./ui/skeleton";
 
 const LIMIT = 3;
 
@@ -40,7 +46,7 @@ export default function ProjectsScreen() {
   const full = projects && projects.length >= LIMIT;
 
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-6 py-10">
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-6 py-10">
       <AppHeader user={user} onSignOut={signOut} />
 
       <section className="tw-rise flex flex-col gap-2" style={{ animationDelay: "0.05s" }}>
@@ -49,45 +55,52 @@ export default function ProjectsScreen() {
       </section>
 
       {projects === null ? (
-        <p className="text-muted">Loading…</p>
-      ) : (
         <div className="grid gap-4 sm:grid-cols-2">
+          <Skeleton className="h-40 rounded-3xl" />
+          <Skeleton className="h-40 rounded-3xl" />
+        </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {projects.map((p, i) => (
-            <Link key={p.id} href={`/app/projects/${p.id}`} className="tw-rise" style={{ animationDelay: `${0.1 + i * 0.06}s` }}>
-              <Card className="flex h-full flex-col gap-3">
-                <span className="text-lg font-medium">{p.name}</span>
-                <span className="font-mono text-xs text-muted">
-                  {p.active_keys} active key{p.active_keys === 1 ? "" : "s"} · keeps traces {p.retention_days} days
+            <Link key={p.id} href={`/app/projects/${p.id}`} className="group tw-rise" style={{ animationDelay: `${0.1 + i * 0.06}s` }}>
+              <Card className="h-full gap-4 transition group-hover:-translate-y-0.5 group-hover:border-accent/60">
+                <span className="flex size-10 items-center justify-center rounded-2xl bg-accent/15 text-accent">
+                  <FolderKanban className="size-5" aria-hidden="true" />
                 </span>
-                <span className="mt-auto text-sm text-accent">Open settings →</span>
+                <span className="text-lg font-medium">{p.name}</span>
+                <span className="flex flex-col gap-1.5 font-mono text-xs text-muted">
+                  <span className="flex items-center gap-2">
+                    <Activity className="size-3.5" aria-hidden="true" /> {formatNumber(p.trace_count ?? 0)} traces
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <KeyRound className="size-3.5" aria-hidden="true" /> {p.active_keys} active key{p.active_keys === 1 ? "" : "s"}
+                  </span>
+                </span>
+                <span className="mt-auto inline-flex items-center gap-1.5 text-sm text-accent">
+                  Open traces <ArrowRight className="size-4 transition group-hover:translate-x-1" aria-hidden="true" />
+                </span>
               </Card>
             </Link>
           ))}
           {projects.length === 0 && (
-            <Card className="tw-rise sm:col-span-2 text-muted">No projects yet. Create your first one below.</Card>
+            <Card className="tw-rise text-muted sm:col-span-2 lg:col-span-3">No projects yet. Create your first one below.</Card>
           )}
         </div>
       )}
 
       <Card className="tw-rise" style={{ animationDelay: "0.2s" }}>
         <form onSubmit={create} className="flex flex-col gap-4 sm:flex-row sm:items-end">
-          <TextInput
-            label="New project"
-            placeholder="e.g. Career OS"
-            value={name}
-            maxLength={60}
-            onChange={(e) => setName(e.target.value)}
-            className="flex-1"
-            disabled={full}
-          />
-          <Button type="submit" variant="primary" disabled={busy || !name.trim() || full}>
+          <div className="flex flex-1 flex-col gap-2">
+            <Label htmlFor="new-project">New project</Label>
+            <Input id="new-project" placeholder="e.g. Career OS" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} disabled={full} />
+          </div>
+          <Button type="submit" disabled={busy || !name.trim() || full}>
+            {busy ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <Plus aria-hidden="true" />}
             {busy ? "Creating…" : "Create project"}
           </Button>
         </form>
-        {full && <p className="mt-3 text-sm text-muted">You&apos;ve reached the free plan&apos;s {LIMIT} projects.</p>}
-        <div className="mt-3">
-          <ErrorNote>{error}</ErrorNote>
-        </div>
+        {full && <p className="text-sm text-muted">You&apos;ve reached the free plan&apos;s {LIMIT} projects.</p>}
+        <ErrorNote>{error}</ErrorNote>
       </Card>
     </main>
   );
