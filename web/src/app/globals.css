@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+/* Tracewise theme — same colours as the design canvas.
+   Dark is the default; add class "light" on <html> for the light theme. */
+:root {
+  --bg: #070707;
+  --card: #121212;
+  --card-2: #1b1b1b;
+  --line: #242424;
+  --text: #f3f3f1;
+  --muted: #8f8f8a;
+  --accent: #ff6a2b;
+  --accent-ink: #170800;
+  --pill: #f3f3f1;
+  --pill-ink: #0a0a0a;
+  --ok: #3ddc97;
+  --ok-text: #5be3a8;
+  --bad: #ff5c5c;
+  --bad-text: #ff8a85;
+  --yellow: #ffd23f;
+}
+.light {
+  --bg: #ecece8;
+  --card: #ffffff;
+  --card-2: #f3f3ef;
+  --line: #e2e2dc;
+  --text: #0e0e0c;
+  --muted: #5e5e58;
+  --pill: #0e0e0c;
+  --pill-ink: #ffffff;
+  --ok: #14a06a;
+  --ok-text: #0e7a50;
+  --bad: #e04343;
+  --bad-text: #b92e2e;
+  --yellow: #f5be12;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-card-2: var(--card-2);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-pill: var(--pill);
+  --color-pill-ink: var(--pill-ink);
+  --color-ok: var(--ok);
+  --color-ok-text: var(--ok-text);
+  --color-bad: var(--bad);
+  --color-bad-text: var(--bad-text);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+/* ---- Motion (shared by every page) ---- */
+@keyframes tw-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes tw-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.75); } }
+
+.tw-rise { animation: tw-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.tw-live { animation: tw-pulse 1.6s ease-in-out infinite; }
+.tw-card { transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s ease, border-color 0.35s ease; }
+.tw-card:hover { transform: translateY(-3px); box-shadow: 0 22px 44px -28px rgba(0, 0, 0, 0.65); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+  }
+}

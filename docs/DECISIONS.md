@@ -1,0 +1,40 @@
+# Decisions
+
+Short records of the important choices: what was decided, and why. Newest at the bottom.
+
+## 1. JavaScript, not TypeScript
+**Why:** faster to write and easier to explain line by line in interviews. Input is still validated at every API boundary, which is where most type bugs would come from.
+
+## 2. Plain SQL, no ORM
+**Decision:** queries are written by hand with Neon's `sql` tagged template, one model file per table.
+**Why:** every query is visible and easy to tune; no ORM to learn or fight. The tagged template sends values as parameters, so it's safe from SQL injection.
+**Trade-off:** no auto-generated types or migrations — migrations are hand-written numbered `.sql` files.
+
+## 3. Separate backend and frontend
+**Decision:** `api/` (Express) and `web/` (Next.js) are two apps.
+**Why:** the SDK talks to the API from other people's servers, so the API must stand alone. It also keeps each app small and shows a clean split between backend and frontend.
+
+## 4. Neon + Vercel, both free
+**Why:** Neon's free Postgres and Vercel's free Hobby plan cost nothing and don't sleep. Render's free tier was rejected: it spins down after 15 minutes and takes about a minute to wake.
+**Detail:** the API runs in Vercel's Singapore region (`sin1`), the same area as the Neon database.
+
+## 5. API keys are stored hashed
+**Why:** if the database leaks, the keys can't be used. The full key is shown once when created.
+
+## 6. Fallbacks are recorded as attempts
+**Why:** wrapping only the outer call hides the 429 before the success. Each model tried is wrapped in `span.attempt()`, so the dashboard can show the real timeline. The SDK docs must say this clearly.
+
+## 7. The SDK never hurts the host app
+**Decision:** non-blocking, batched sends with a short timeout; on failure, retry a little, then drop.
+**Why:** an observability tool must never make the app it watches slower or broken.
+
+## 8. Redaction happens in the SDK
+**Why:** emails, phone numbers and secrets are masked before they leave the user's app, so Tracewise never stores them.
+
+## 9. Free plan limits from day one
+**Decision:** 10,000 traces a month per project, 3 projects, 30-day retention by default.
+**Why:** free hosting has limits too; designing them early avoids promising "free forever".
+
+## 10. Mixed SQL: plain queries + stored functions
+**Decision:** simple reads and writes are plain parameterised queries in `api/src/models/`. Heavy dashboard aggregations (calls per day, error rates, p95 latency) are PostgreSQL functions created by migration files.
+**Why:** simple queries stay easy to read and change in JavaScript; grouping many rows is faster inside the database, next to the data. Both live in the repo, so the whole database can be rebuilt with `npm run migrate`.
