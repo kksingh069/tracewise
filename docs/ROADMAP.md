@@ -6,7 +6,7 @@
 | 1 | GitHub sign-in, projects, API keys | Done |
 | 2 | Ingest API + SDK (`trace`, `span.attempt`, batching, redaction) | Done |
 | 3 | Traces list + trace detail with fallback timeline | Done |
-| 4 | Overview dashboard + cost at paid rates | Done (run migration 003) |
+| 4 | Overview dashboard + cost at paid rates | Done |
 | 5 | Connect Career OS as the first real user | Next |
 | 6 | Email alerts; prompt versions + evals | |
 | 7 | Landing page, README polish, case study | |
@@ -57,7 +57,7 @@
 - [x] Cost estimate from `api/src/lib/pricing.js` (example rates, easy to edit)
 - [x] 9 tests (37 in the API now)
 - [x] Overview page from the design: reliability, calls-over-time chart with hover, endpoints, model share, cost, insights, failure ring, recent traces
-- [ ] Run `npm run migrate` on Neon (adds the functions), then check the live page
+- [x] Run `npm run migrate` on Neon (adds the functions), then check the live page
 
 ## Live addresses
 
