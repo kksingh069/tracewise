@@ -190,6 +190,100 @@ Never build SQL by gluing strings: `` `... WHERE name = '${name}'` `` ❌
 
 ---
 
+## Part 8 — Sign in, sessions, projects and API keys (Phase 1)
+
+### How "Sign in with GitHub" works (OAuth)
+OAuth lets people sign in with GitHub without ever giving us their GitHub password.
+
+```
+You            Website (/api)        Our API                 GitHub
+ │ click button ─▶│ forwards ─────────▶│ make random "state",   │
+ │                │                    │ save it in a cookie    │
+ │◀───────────────┴─── redirect ───────┘ ──────────────────────▶│ "Allow Tracewise?"
+ │ click Allow ────────────────────────────────────────────────▶│
+ │◀── redirect to /api/auth/github/callback?code=…&state=… ─────┘
+ │ ──────────────▶│ forwards ─────────▶│ 1. state matches cookie?
+ │                │                    │ 2. swap code → token (uses the client SECRET, server-to-server)
+ │                │                    │ 3. read your GitHub profile once, save/update you in `users`
+ │                │                    │ 4. start a session, set the `tw_session` cookie
+ │◀───────────────┴─── redirect to /app┘
+```
+
+- **Client ID**: public, identifies our app to GitHub.
+- **Client secret**: private, proves the request comes from our server. It lives only in `.env` / Vercel, never in the browser.
+- **`code`**: one-time, short-lived. Useless without the secret.
+- **`state`**: a random value we set before leaving and check on return. It stops another site from starting a fake sign-in for you.
+- We **don't store** the GitHub token. We use it once to read your profile, then forget it.
+
+Files: `api/src/routes/auth.js`, `api/src/services/github.js`.
+
+### Sessions: how the API remembers you
+1. After sign-in we create a long random token (`randomToken()` in `api/src/lib/crypto.js`).
+2. The browser gets it in a cookie called `tw_session`.
+3. The `sessions` table stores only its **SHA-256 hash** plus an expiry date (30 days).
+4. On every request, `loadUser` (in `api/src/middleware/auth.js`) hashes the cookie's token and looks it up → `req.user`.
+5. Sign out = delete that row. Even if someone had copied the cookie, it stops working.
+
+**Cookie settings and why:**
+
+| Setting | Meaning |
+|---|---|
+| `HttpOnly` | Page JavaScript can't read it, so injected scripts can't steal it |
+| `Secure` (live only) | Only sent over HTTPS |
+| `SameSite=Lax` | Not sent on requests other websites start in the background |
+| `Path=/`, `Max-Age` 30 days | Sent to the whole site, expires after 30 days |
+
+### Why the website forwards `/api/...` (rewrites)
+The website (`tracewise-web.vercel.app`) and API (`tracewise-api-ten.vercel.app`) are **different sites**. Browsers block cookies between different sites ("third-party cookies").
+
+So in `web/next.config.mjs` the website forwards every `/api/...` request to the API. The browser only talks to the website, and the cookie belongs to the website. This is a **reverse proxy**.
+
+### CSRF: blocking changes from other websites
+**CSRF** = a bad website tricks your browser into sending a request to ours, with your cookie attached.
+
+Our defence (`sameOrigin` in `api/src/middleware/auth.js`): every change (`POST`, `PATCH`, `DELETE`) must carry an `Origin` header that matches our website. Browsers always send `Origin` on these requests and websites can't fake it. `SameSite=Lax` cookies add a second layer.
+
+### Projects: only ever *your* rows
+Every SQL query includes `owner_id = ${userId}`. Asking for someone else's project returns **404**, not 403, so we don't even confirm it exists.
+
+Free plan limits live in `api/src/config.js`: 3 projects per user, 10 active keys per project.
+
+### API keys: shown once, stored hashed
+- Format: `tw_live_` + 43 random characters.
+- We store `sha256(key)` and the last 4 characters (to show `tw_live_••••abcd`).
+- The full key is returned **once**, with `Cache-Control: no-store`, so nothing keeps a copy.
+- **Revoke** sets `revoked_at`; the row stays for history, and the key stops working.
+- In Phase 2 the SDK sends the key, and `findProjectByKey()` hashes it and finds the project.
+
+### Input validation (zod)
+`api/src/lib/schemas.js` describes valid input, e.g. a project name is text, trimmed, 1 to 60 characters. `validate()` turns bad input into a clear `400` error before any SQL runs.
+
+### Our first stored function
+`002_sessions.sql` creates `delete_expired_sessions()`. It deletes old sessions and returns how many it removed:
+```sql
+SELECT delete_expired_sessions();
+```
+
+### Tests with a real Postgres in memory
+`api/test/phase1.test.js` runs the migrations on **PGlite**, a real PostgreSQL that lives in memory, then calls the routes. 18 tests prove things like: no cookie → 401, another site → 403, 4th project → 409, keys never stored in plain text, a revoked key stops working, someone else's project → 404.
+
+### API routes so far
+
+| Method + path | Does |
+|---|---|
+| `GET /auth/github` | Start sign-in |
+| `GET /auth/github/callback` | Finish sign-in |
+| `POST /auth/logout` | Sign out |
+| `GET /v1/me` | Who am I? |
+| `GET/POST /v1/projects` | List / create projects |
+| `PATCH/DELETE /v1/projects/:id` | Rename / delete |
+| `GET/POST /v1/projects/:id/keys` | List / create keys |
+| `DELETE /v1/projects/:id/keys/:keyId` | Revoke a key |
+
+From the browser, all of these start with `/api` (e.g. `/api/v1/projects`).
+
+---
+
 ## Glossary
 
 | Word | Meaning |
@@ -205,4 +299,8 @@ Never build SQL by gluing strings: `` `... WHERE name = '${name}'` `` ❌
 | **Deploy** | Put the app on a public server so others can use it |
 | **Serverless function** | Code the host runs only when a request arrives; no server to keep running |
 | **Cold start** | The extra wait when a sleeping function has to start up |
+| **OAuth** | A way to sign in with another service (GitHub) without sharing your password with us |
+| **Session** | The server remembering you between requests, via a cookie |
+| **CSRF** | A trick where another site makes your browser send a request with your cookie |
+| **Reverse proxy / rewrite** | Forwarding a request from one address to another behind the scenes |
 | **Commit / push / pull** | Save a snapshot / send it to GitHub / get new snapshots from GitHub |

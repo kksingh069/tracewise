@@ -2,7 +2,11 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+import { config } from "./config.js";
 import { healthRouter } from "./routes/health.js";
+import { authRouter } from "./routes/auth.js";
+import { v1Router } from "./routes/projects.js";
+import { loadUser } from "./middleware/auth.js";
 import { notFound, errorHandler } from "./middleware/errors.js";
 
 export function createApp() {
@@ -13,11 +17,7 @@ export function createApp() {
 
   // Only the Tracewise web app may call this API from a browser.
   // (The SDK calls from servers, which don't use CORS.)
-  const allowed = (process.env.WEB_ORIGIN || "http://localhost:3000")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-  app.use(cors({ origin: allowed, credentials: true }));
+  app.use(cors({ origin: config.webOrigins, credentials: true }));
 
   // Traces can carry long prompts, but nothing should be huge.
   app.use(express.json({ limit: "1mb" }));
@@ -28,6 +28,8 @@ export function createApp() {
   });
 
   app.use("/health", healthRouter);
+  app.use("/auth", authRouter);
+  app.use("/v1", loadUser, v1Router);
 
   app.use(notFound);
   app.use(errorHandler);

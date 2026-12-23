@@ -22,6 +22,17 @@
 - [x] Push to GitHub
 - [x] Deploy `api/` and `web/` to Vercel
 
+## Phase 1 checklist
+
+- [x] `sessions` table + `delete_expired_sessions()` function (migration 002)
+- [x] GitHub sign-in (OAuth), sign out, `/v1/me`
+- [x] Projects: create, list, rename, delete (max 3)
+- [x] API keys: create (shown once, hashed), list, revoke (max 10 active)
+- [x] CSRF origin check, zod validation, 18 tests on in-memory Postgres
+- [x] Website: sign-in button, projects screen, project settings with keys
+- [ ] GitHub OAuth apps (local + live) and settings in Vercel
+- [ ] Run migration 002 on Neon; sign in on the live site
+
 ## Live addresses
 
 | App | Address |

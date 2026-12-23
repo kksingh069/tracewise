@@ -1,36 +1,47 @@
+import { Suspense } from "react";
 import ApiStatus from "@/components/ApiStatus";
+import SignInNotice from "@/components/SignInNotice";
+import { Brand, Card, GitHubIcon } from "@/components/ui";
+import { SIGN_IN_URL } from "@/lib/api";
 
-// Phase 0 home: proves the web app, API and database are wired together.
-// The real landing page from the design replaces this in Phase 7.
+// Home page: sign in, plus the live system status from Phase 0.
+// The full landing page from the design replaces this in Phase 7.
 export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-10 px-6 py-16">
-      <header className="tw-rise flex items-center gap-3">
-        <span className="flex size-10 items-center justify-center rounded-full bg-accent text-accent-ink">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M3 13h4l3-8 4 14 3-6h4" />
-          </svg>
-        </span>
-        <span className="text-lg font-semibold tracking-tight">Tracewise</span>
+      <header className="tw-rise">
+        <Brand />
       </header>
 
-      <section className="tw-rise flex flex-col gap-4" style={{ animationDelay: "0.05s" }}>
-        <span className="font-mono text-xs uppercase tracking-[0.08em] text-muted">Phase 0 · setup</span>
+      <section className="tw-rise flex flex-col gap-6" style={{ animationDelay: "0.05s" }}>
         <h1 className="text-5xl font-semibold leading-[0.95] tracking-[-0.04em] sm:text-6xl">
           Every AI call,
           <br />
-          in{" "}
-          <span className="inline-block -rotate-2 rounded-full bg-accent px-5 pb-2 text-accent-ink">plain</span> sight.
+          in <span className="inline-block -rotate-2 rounded-full bg-accent px-5 pb-2 text-accent-ink">plain</span> sight.
         </h1>
         <p className="max-w-xl text-lg leading-relaxed text-muted">
-          The pieces are connected. Next we add GitHub sign-in, projects and API keys.
+          Tracewise records each prompt, response, model, latency and cost, so you can find slow calls and catch
+          silent failures.
         </p>
+        <div className="flex flex-col items-start gap-3">
+          {/* A plain link: the browser travels to GitHub and back. */}
+          <a
+            href={SIGN_IN_URL}
+            className="inline-flex min-h-12 items-center gap-3 rounded-full bg-pill px-6 text-[15px] font-medium text-pill-ink transition active:scale-[0.97]"
+          >
+            <GitHubIcon />
+            Sign in with GitHub
+          </a>
+          <Suspense fallback={null}>
+            <SignInNotice />
+          </Suspense>
+        </div>
       </section>
 
-      <section className="tw-card rounded-3xl border border-line bg-card p-6">
+      <Card className="tw-rise" style={{ animationDelay: "0.12s" }}>
         <h2 className="mb-4 text-base font-medium">System status</h2>
         <ApiStatus />
-      </section>
+      </Card>
     </main>
   );
 }

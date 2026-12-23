@@ -1,0 +1,33 @@
+// All settings read from environment variables, in one place.
+
+const isProduction = Boolean(process.env.VERCEL) || process.env.NODE_ENV === "production";
+
+// The website's address. Login redirects and the OAuth callback use it.
+const webUrl = (process.env.WEB_URL || "http://localhost:3000").replace(/\/$/, "");
+
+// Websites allowed to call the API from a browser (CORS) and to make changes (CSRF check).
+const webOrigins = (process.env.WEB_ORIGIN || webUrl)
+  .split(",")
+  .map((s) => s.trim().replace(/\/$/, ""))
+  .filter(Boolean);
+
+export const config = {
+  isProduction,
+  webUrl,
+  webOrigins,
+  github: {
+    clientId: process.env.GITHUB_CLIENT_ID || "",
+    clientSecret: process.env.GITHUB_CLIENT_SECRET || "",
+    // GitHub sends people back here after they approve. It goes through the
+    // website's /api forwarding, so the login cookie is set on the website's address.
+    callbackUrl: `${webUrl}/api/auth/github/callback`,
+  },
+  session: {
+    cookieName: "tw_session",
+    days: 30,
+  },
+  limits: {
+    projectsPerUser: 3,
+    activeKeysPerProject: 10,
+  },
+};

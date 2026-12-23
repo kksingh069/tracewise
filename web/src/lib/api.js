@@ -1,17 +1,24 @@
-// Where the backend lives. Set NEXT_PUBLIC_API_URL in .env.local (and in Vercel).
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/$/, "");
+// Calls the backend through this website's /api/... forwarding (see next.config.mjs).
+// Same address as the page, so the session cookie is sent automatically.
+export const API_BASE = "/api";
 
-// Small fetch helper: JSON in, JSON out, a clear error when something fails.
 export async function api(path, options = {}) {
-  const res = await fetch(`${API_URL}${path}`, {
+  const res = await fetch(`${API_BASE}${path}`, {
     ...options,
     headers: { "content-type": "application/json", ...(options.headers || {}) },
-    credentials: "include",
+    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+    credentials: "same-origin",
+    cache: "no-store",
   });
+  if (res.status === 204) return null;
   const body = await res.json().catch(() => null);
   if (!res.ok) {
     const message = body?.error?.message || `Request failed (${res.status})`;
-    throw Object.assign(new Error(message), { status: res.status, body });
+    throw Object.assign(new Error(message), { status: res.status, code: body?.error?.code });
   }
   return body;
 }
+
+// Where "Sign in with GitHub" goes. A normal link, not fetch: the browser must
+// actually travel to GitHub and back.
+export const SIGN_IN_URL = `${API_BASE}/auth/github`;

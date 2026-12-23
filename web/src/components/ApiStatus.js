@@ -2,7 +2,7 @@
 
 // Asks the backend's /health route if it is up, and shows the answer.
 import { useEffect, useState } from "react";
-import { api, API_URL } from "@/lib/api";
+import { api } from "@/lib/api";
 
 const LABELS = {
   loading: { text: "Checking…", tone: "muted" },
@@ -57,7 +57,7 @@ export default function ApiStatus() {
   return (
     <div className="flex flex-col gap-3">
       <Row name="Web app" detail="Next.js · this page" state="connected" delay={0.15} />
-      <Row name="API" detail={`${API_URL}/health`} state={health.api} delay={0.23} />
+      <Row name="API" detail="/api/health → backend" state={health.api} delay={0.23} />
       <Row
         name="Database"
         detail={health.ms != null ? `Neon Postgres · ${health.ms} ms` : "Neon Postgres"}

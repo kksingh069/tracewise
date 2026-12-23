@@ -10,7 +10,7 @@ import { neon } from "@neondatabase/serverless";
 let client = null;
 
 export function hasDatabase() {
-  return Boolean(process.env.DATABASE_URL);
+  return Boolean(process.env.DATABASE_URL) || client !== null;
 }
 
 function getClient() {
@@ -25,4 +25,9 @@ function getClient() {
 
 export function sql(strings, ...values) {
   return getClient()(strings, ...values);
+}
+
+// Tests swap in an in-memory Postgres here, so they run without Neon.
+export function setClientForTests(fn) {
+  client = fn;
 }
