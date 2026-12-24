@@ -512,7 +512,7 @@ export default function AlertsScreen() {
                         <look.Icon className="size-4" aria-hidden="true" />
                       </span>
                       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <span className="text-sm">{e.title.replace(/^\S+\s/, "")}</span>
+                        <span className="text-sm">{e.title.replace(/^(?:\p{Extended_Pictographic}\s|[A-Z][\w %]{1,30} · )/u, "")}</span>
                         <span className="font-mono text-xs text-muted">
                           {formatTime(e.created_at)} ·{" "}
                           {e.delivered ? <span className="text-ok-text">sent</span> : <span>{e.delivery_error === "No webhook set" ? "shown here only" : `not sent: ${e.delivery_error}`}</span>}

@@ -121,7 +121,7 @@ test("webhook: owner saves it, it's shown masked, the test message arrives", asy
 
   const t = await call("POST", "/v1/projects/career-os/webhook/test");
   assert.equal(t.status, 200);
-  assert.match(received[0].text, /Test from Tracewise/);
+  assert.match(received[0].text, /\*Test\* · Alerts for Career OS will arrive here/);
   const page = await call("GET", "/v1/projects/career-os/alerts");
   assert.equal(JSON.stringify(page.body).includes("/services/T/B"), false, "the full address is never sent to the browser");
 });
@@ -143,7 +143,7 @@ test("a rule fires once, stays quiet while firing, and resolves once", async () 
   assert.equal(body.rules[0].status, "firing");
   assert.equal(body.rules[0].last_value, 40);
   assert.equal(received.length, 1);
-  assert.match(received[0].text, /🔴 Too many errors: Error rate is 40% over the last 1 hour \(limit 20%\)/);
+  assert.match(received[0].text, /\*Firing\* · Too many errors: Error rate is 40% over the last 1 hour \(limit 20%\)/);
   assert.match(received[0].text, /localhost:3000\/career-os\/alerts/);
 
   // Still bad → no second message.
@@ -157,7 +157,7 @@ test("a rule fires once, stays quiet while firing, and resolves once", async () 
   ({ body } = await call("GET", "/v1/projects/career-os/alerts"));
   assert.equal(body.rules[0].status, "ok");
   assert.equal(received.length, 2);
-  assert.match(received[1].text, /🟢 Resolved: Too many errors/);
+  assert.match(received[1].text, /\*Resolved\* · Too many errors/);
   assert.deepEqual(body.events.filter((e) => e.kind !== "test").map((e) => e.kind), ["resolved", "fired"]);
   assert.equal(body.events[0].delivered, true);
 });
@@ -201,11 +201,11 @@ test("budget: warns once at 80%, once at 100%", async () => {
   received = [];
   await ingest(["success", "success", "success"], 100_000); // $0.84 → 84%
   assert.equal(received.length, 1);
-  assert.match(received[0].text, /🟠 Career OS has used 84% of its monthly budget: \$0\.84 of \$1\.00/);
+  assert.match(received[0].text, /\*Budget 80%\* · Career OS has used 84% of its monthly budget: \$0\.84 of \$1\.00/);
 
   await ingest(["success"], 100_000); // $1.12 → over 100%
   assert.equal(received.length, 2);
-  assert.match(received[1].text, /🔴 Career OS has used its whole monthly budget/);
+  assert.match(received[1].text, /\*Budget used up\* · Career OS has used its whole monthly budget/);
 
   await ingest(["success"], 100_000);
   assert.equal(received.length, 2, "no more budget messages this month");

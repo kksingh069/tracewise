@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Bell, FlaskConical, KeyRound, Rows3, ShieldCheck, Users } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Bell, CircleCheck, FlaskConical, KeyRound, Rows3, ShieldCheck, TriangleAlert, Users } from "lucide-react";
 import { Brand, GitHubIcon } from "@/components/brand";
 import SignInButton from "@/components/SignInButton";
 import SignInNotice from "@/components/SignInNotice";
@@ -74,10 +74,20 @@ function AlertVisual() {
         <span className="flex size-8 flex-none items-center justify-center rounded-lg bg-accent text-accent-ink">
           <Bell className="size-4" aria-hidden="true" />
         </span>
-        <div className="flex min-w-0 flex-col gap-1 text-[13px]">
-          <span className="font-semibold">🔴 Many fallbacks · Career OS</span>
+        <div className="flex min-w-0 flex-col gap-1.5 text-[13px]">
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1 rounded-md border border-bad/40 bg-bad/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-bad-text uppercase">
+              <TriangleAlert className="size-3" aria-hidden="true" /> Firing
+            </span>
+            <span className="font-semibold">Many fallbacks · Career OS</span>
+          </span>
           <span className="text-muted">Fallback rate is <strong className="text-text">22%</strong> over the last hour (limit 20%).</span>
-          <span className="text-[11px] text-ok-text">✅ Back to normal at 3:02 PM</span>
+          <span className="mt-1 flex flex-wrap items-center gap-2 border-t border-line pt-2 text-[11px] text-muted">
+            <span className="inline-flex items-center gap-1 rounded-md border border-ok/40 bg-ok/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-ok-text uppercase">
+              <CircleCheck className="size-3" aria-hidden="true" /> Resolved
+            </span>
+            back to 14% at 3:02 PM
+          </span>
         </div>
       </div>
       <span className="text-[11px] text-muted">One message when it breaks, one when it&apos;s fixed. No spam.</span>

@@ -59,9 +59,14 @@ export function maskWebhook(raw) {
 
 // Posts one message. Slack wants { text }, Discord wants { content }.
 // Never throws: returns { delivered, error } so a broken webhook can't break the check.
+// Titles start with a label like "Firing · …". Slack and Discord show it in bold
+// (Slack uses *bold*, Discord **bold**), so no emoji is needed.
 export async function notify(webhookUrl, text) {
   if (!webhookUrl) return { delivered: false, error: "No webhook set" };
-  const body = new URL(webhookUrl).hostname.includes("discord") ? { content: text } : { text };
+  const discord = new URL(webhookUrl).hostname.includes("discord");
+  const bold = discord ? "**" : "*";
+  const styled = text.replace(/^([A-Z][\w %]{1,30}) · /, `${bold}$1${bold} · `);
+  const body = discord ? { content: styled } : { text: styled };
   try {
     const res = await fetch(webhookUrl, {
       method: "POST",
@@ -119,8 +124,8 @@ export async function checkRules(project, { force = false, now = new Date() } = 
     const label = METRICS[rule.metric].label;
     const title =
       next === "firing"
-        ? `🔴 ${rule.name}: ${label} is ${formatValue(rule.metric, value)} over the last ${windowName(rule.window_minutes)} (limit ${formatValue(rule.metric, rule.threshold)})`
-        : `🟢 Resolved: ${rule.name}. ${label} is back to ${formatValue(rule.metric, value)}`;
+        ? `Firing · ${rule.name}: ${label} is ${formatValue(rule.metric, value)} over the last ${windowName(rule.window_minutes)} (limit ${formatValue(rule.metric, rule.threshold)})`
+        : `Resolved · ${rule.name}. ${label} is back to ${formatValue(rule.metric, value)}`;
     const sent = await notify(webhook_url, `${title}\n${project.name} · ${link(project.slug)}`);
     await alerts.addEvent(project.id, {
       ruleId: rule.id,
@@ -152,8 +157,8 @@ export async function checkBudget(project, { now = new Date() } = {}) {
   if (level > alreadySent && (await alerts.raiseBudgetLevel(project.id, month, level))) {
     const title =
       level === 100
-        ? `🔴 ${project.name} has used its whole monthly budget: $${spent.toFixed(2)} of $${s.budget_usd.toFixed(2)}`
-        : `🟠 ${project.name} has used ${Math.floor(pct)}% of its monthly budget: $${spent.toFixed(2)} of $${s.budget_usd.toFixed(2)}`;
+        ? `Budget used up · ${project.name} has used its whole monthly budget: $${spent.toFixed(2)} of $${s.budget_usd.toFixed(2)}`
+        : `Budget ${level}% · ${project.name} has used ${Math.floor(pct)}% of its monthly budget: $${spent.toFixed(2)} of $${s.budget_usd.toFixed(2)}`;
     const sent = await notify(s.webhook_url, `${title}\n${link(project.slug)}`);
     await alerts.addEvent(project.id, {
       kind: level === 100 ? "budget_100" : "budget_80",

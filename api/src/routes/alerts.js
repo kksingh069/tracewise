@@ -131,7 +131,7 @@ alertsRouter.post(
     const project = await myProject(req, "owner");
     const { webhook_url } = await alerts.settings(project.id);
     if (!webhook_url) throw new HttpError(409, "no_webhook", "Save a webhook address first.");
-    const title = `👋 Test from Tracewise: alerts for ${project.name} will arrive here.`;
+    const title = `Test · Alerts for ${project.name} will arrive here.`;
     const sent = await notify(webhook_url, title);
     await alerts.addEvent(project.id, { kind: "test", title, delivered: sent.delivered, deliveryError: sent.error });
     if (!sent.delivered) throw new HttpError(502, "webhook_failed", `${sent.error}. Check the address in Slack or Discord.`);
