@@ -12,7 +12,7 @@
 | 7 | Users & sessions view, search filters, CSV export | Done |
 | 8 | Open to everyone: Google sign-in, landing page, docs, getting-started guide, npm-ready SDK | Done (run migration 007, set up Google) |
 | 9 | Prompt versions, Prompt Lab, evals, retention cleanup | Done |
-| 10 | Connect Career OS, publish the SDK on npm | Next |
+| 10 | Connect Career OS, publish the SDK on npm | In progress |
 | 11 | README polish, case study, Python SDK | |
 
 ## Phase 0 checklist
@@ -120,6 +120,14 @@
 - [x] 11 new tests with a stand-in for Google (80 in the API)
 - [ ] Run `npm run migrate` on Neon (006, 007 and 008)
 - [ ] Add a free `GEMINI_API_KEY` in Vercel → tracewise-api
+
+## Phase 10 checklist: real data from Career OS
+
+- [x] Career OS: `withModel()` records every model tried in Tracewise (fallbacks, tokens, user id, prompt version `planner v1`)
+- [x] Traces are sent after the response with Next.js `after()`, so users never wait for them
+- [x] No more made-up data: the demo-traces button is gone, and old example traces can be removed
+- [ ] Create an API key in Tracewise → Career OS → Settings, add it to Career OS in Vercel as `TRACEWISE_API_KEY`
+- [ ] Publish the SDK (`npm publish` in packages/sdk), then swap Career OS's copy for the package
 
 ## Live addresses
 
