@@ -148,16 +148,16 @@ function RoleMatrix({ myRole }) {
                     {ORDER.map((r, i) => {
                       const yes = i >= need;
                       return (
-                        <td key={r} className={cn("px-1 py-3 text-center transition-colors", i === mine && "bg-accent/10")}>
+                        <td key={r} className={cn("px-1 py-3 text-center align-middle transition-colors", i === mine && "bg-accent/10")}>
                           {yes ? (
                             <span
-                              className={cn("tw-pop-in inline-flex size-6 items-center justify-center rounded-full", i === need ? "bg-accent text-accent-ink" : "bg-accent/15 text-accent")}
+                              className={cn("tw-pop-in mx-auto flex size-6 items-center justify-center rounded-full", i === need ? "bg-accent text-accent-ink" : "bg-accent/15 text-accent")}
                               style={{ animationDelay: `${delay + i * 0.05}s` }}
                             >
                               <Check className="size-3.5" strokeWidth={3} aria-label="Yes" />
                             </span>
                           ) : (
-                            <Minus className="mx-auto size-4 text-line" aria-label="No" />
+                            <Minus className="mx-auto size-4 text-muted/40" aria-label="No" />
                           )}
                         </td>
                       );
