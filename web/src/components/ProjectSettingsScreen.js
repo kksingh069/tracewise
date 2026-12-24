@@ -1,9 +1,9 @@
 "use client";
 
-// "/<project>/settings": API keys, how to connect your app, rename, delete.
+// "/<project>/settings": API keys, how to connect your app, how long to keep traces, rename, delete.
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Ban, Check, Code, Copy, KeyRound, Plus, Save, ShieldCheck, Trash2, TriangleAlert } from "lucide-react";
+import { Ban, Check, Code, Copy, Hourglass, KeyRound, Plus, Save, ShieldCheck, Trash2, TriangleAlert } from "lucide-react";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/utils";
 import { can, useProject } from "./ProjectShell";
@@ -12,6 +12,7 @@ import { ErrorNote } from "./brand";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "./ui/card";
+import { Segmented } from "./ui/controls";
 import { Input, Label } from "./ui/input";
 import { Skeleton } from "./ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
@@ -42,6 +43,73 @@ function useCopy() {
       setTimeout(() => setCopied(null), 1500);
     },
   ];
+}
+
+// How long traces are kept. The daily job deletes anything older.
+function Retention({ project, isOwner, onSaved }) {
+  const [days, setDays] = useState(null); // null = not changed yet
+  const [error, setError] = useState("");
+  const current = project.retention_days;
+  const chosen = days ?? current;
+  const save = async () => {
+    setError("");
+    try {
+      await api(`/v1/projects/${project.id}/retention`, { method: "PUT", body: { days: chosen } });
+      await onSaved();
+      setDays(null);
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+  const shorter = chosen < current;
+  const button = (
+    <Button variant={chosen === current ? "secondary" : "default"} disabled={chosen === current} onClick={shorter ? undefined : save}>
+      <Save aria-hidden="true" /> Save
+    </Button>
+  );
+  return (
+    <Card className="tw-rise gap-4" style={{ animationDelay: "0.18s" }}>
+      <CardHeader>
+        <div>
+          <CardTitle className="flex items-center gap-2">
+            <Hourglass className="size-5 text-accent" aria-hidden="true" /> Keep traces for
+          </CardTitle>
+          <CardDescription>
+            Older traces, Lab runs and eval runs are deleted every night. Shorter keeps less of your users&apos; data around; longer lets you compare
+            further back.
+          </CardDescription>
+        </div>
+      </CardHeader>
+      <div className="flex flex-wrap items-center gap-3">
+        <Segmented
+          label="Keep traces for"
+          disabled={!isOwner}
+          value={chosen}
+          onChange={setDays}
+          options={[
+            { value: 7, label: "7 days" },
+            { value: 30, label: "30 days" },
+            { value: 90, label: "90 days" },
+          ]}
+        />
+        {isOwner &&
+          (shorter ? (
+            <ConfirmButton
+              title={`Keep traces for only ${chosen} days?`}
+              description={`Tonight, traces older than ${chosen} days are deleted for good. This can't be undone.`}
+              confirmLabel={`Keep ${chosen} days`}
+              onConfirm={save}
+            >
+              {button}
+            </ConfirmButton>
+          ) : (
+            button
+          ))}
+        {!isOwner && <span className="text-xs text-muted">Only the owner can change this.</span>}
+      </div>
+      <ErrorNote>{error}</ErrorNote>
+    </Card>
+  );
 }
 
 export default function ProjectSettingsScreen() {
@@ -212,6 +280,8 @@ export default function ProjectSettingsScreen() {
         </CardHeader>
         <pre className="overflow-x-auto rounded-2xl bg-card-2 p-4 font-mono text-[13px] leading-relaxed">{SNIPPET}</pre>
       </Card>
+
+      <Retention project={project} isOwner={isOwner} onSaved={reload} />
 
       {isOwner && (
       <Card className="tw-rise" style={{ animationDelay: "0.2s" }}>
