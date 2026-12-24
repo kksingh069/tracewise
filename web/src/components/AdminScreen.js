@@ -188,7 +188,7 @@ function PeopleTable({ users, me }) {
                   <Avatar u={u} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">
-                      {u.name || u.login} {u.id === me && <span className="text-xs text-accent">(you)</span>}
+                      {u.name || u.login} {String(u.id) === String(me) && <span className="text-xs text-accent">(you)</span>}
                     </span>
                     <span className="block truncate text-xs text-muted">{u.email || `@${u.login}`}</span>
                   </span>
@@ -229,7 +229,7 @@ function PeopleTable({ users, me }) {
                       <Avatar u={u} />
                       <span className="min-w-0">
                         <span className="block truncate font-medium">
-                          {u.name || u.login} {u.id === me && <span className="text-xs text-accent">(you)</span>}
+                          {u.name || u.login} {String(u.id) === String(me) && <span className="text-xs text-accent">(you)</span>}
                         </span>
                         <span className="block truncate text-xs text-muted">{u.email || `@${u.login}`}</span>
                       </span>
