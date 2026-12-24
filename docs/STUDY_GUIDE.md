@@ -642,3 +642,15 @@ Each project picks 7, 30 or 90 days. Every night `/cron/daily` checks alerts, th
 | **CSRF** | A trick where another site makes your browser send a request with your cookie |
 | **Reverse proxy / rewrite** | Forwarding a request from one address to another behind the scenes |
 | **Commit / push / pull** | Save a snapshot / send it to GitHub / get new snapshots from GitHub |
+
+## Part 16 — Ready to show: Python SDK, case study, README (Phase 11)
+
+**Python SDK.** It does the same job as the JavaScript one. `with tw.trace("name") as span:` starts a record, `span.attempt(model, fn)` wraps each model you try, and a background thread sends the records in batches, so your code never waits. It uses only Python's standard library, so installing it pulls in nothing else.
+
+**A flaky test we fixed.** One test queued 130 traces and expected them in two requests (100 + 30). Sometimes the background thread woke up at 50 queued traces and sent some early, so the test got 56 + 74 instead. Nothing was wrong with the SDK; the test just raced the thread. The fix gives that test a very large `max_batch`, so only `flush()` sends. Lesson: a test that touches threads or timers must control them, or it will fail now and then.
+
+**Case study page.** A recruiter or engineer reads it in a couple of minutes: what problem, how the parts connect, which choices were made and why, and the hard parts (sending from serverless functions, cursor paging, blocking unsafe webhook addresses, CSV formula injection, making sure one alert fires only once).
+
+**README.** The first thing people see on GitHub. It now shows real screenshots, labelled as sample data because they come from a local test run, a diagram GitHub draws from text (mermaid), and step-by-step setup.
+
+**In one line:** Phase 11 didn't add features; it made Tracewise easy to understand, try and trust.

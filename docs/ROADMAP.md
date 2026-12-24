@@ -13,7 +13,7 @@
 | 8 | Open to everyone: Google sign-in, landing page, docs, getting-started guide, npm-ready SDK | Done (run migration 007, set up Google) |
 | 9 | Prompt versions, Prompt Lab, evals, retention cleanup | Done |
 | 10 | Connect Career OS, publish the SDK on npm | In progress |
-| 11 | README polish, case study, Python SDK | |
+| 11 | README polish, case study, Python SDK | Done |
 
 ## Phase 0 checklist
 
@@ -128,6 +128,14 @@
 - [x] No more made-up data: the demo-traces button is gone, and old example traces can be removed
 - [ ] Create an API key in Tracewise → Career OS → Settings, add it to Career OS in Vercel as `TRACEWISE_API_KEY`
 - [ ] Publish the SDK (`npm publish` in packages/sdk), then swap Career OS's copy for the package
+
+## Phase 11 checklist: ready to show
+
+- [x] Python SDK (`packages/sdk-python`): same features as the JavaScript one, no dependencies, 11 tests
+- [x] Case study page at `/case-study`: the problem, the design, six decisions, the hard parts
+- [x] README: screenshots (sample data, labelled), architecture diagram, how to add it, how to run it yourself, test counts
+- [x] Checked live on desktop and phone
+- [ ] Optional: publish the Python SDK on PyPI and the JavaScript SDK on npm
 
 ## Live addresses
 
