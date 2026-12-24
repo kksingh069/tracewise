@@ -8,6 +8,7 @@ import { authRouter } from "./routes/auth.js";
 import { v1Router } from "./routes/projects.js";
 import { ingestRouter } from "./routes/ingest.js";
 import { teamsRouter } from "./routes/teams.js";
+import { alertsRouter, cronRouter } from "./routes/alerts.js";
 import { loadUser } from "./middleware/auth.js";
 import { notFound, errorHandler } from "./middleware/errors.js";
 
@@ -33,7 +34,8 @@ export function createApp() {
   app.use("/auth", authRouter);
   // SDK traffic (API key). Mounted before the signed-in routes, so it never needs a cookie.
   app.use("/v1/ingest", ingestRouter);
-  app.use("/v1", loadUser, v1Router, teamsRouter);
+  app.use("/v1", loadUser, v1Router, teamsRouter, alertsRouter);
+  app.use("/cron", cronRouter);
 
   app.use(notFound);
   app.use(errorHandler);

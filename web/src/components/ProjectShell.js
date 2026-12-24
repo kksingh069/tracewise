@@ -35,7 +35,7 @@ const RANK = { viewer: 1, member: 2, owner: 3 };
 export const can = (project, need) => Boolean(project) && RANK[project.role] >= RANK[need];
 
 // One rail icon. `soon` items are planned (Phase 6) and can't be clicked yet.
-function RailItem({ href, label, Icon, active, soon }) {
+function RailItem({ href, label, Icon, active, soon, dot }) {
   const look = cn(
     "flex size-12 items-center justify-center rounded-full transition",
     active ? "bg-pill text-pill-ink" : "text-muted hover:bg-card-2 hover:text-text",
@@ -49,12 +49,13 @@ function RailItem({ href, label, Icon, active, soon }) {
             <Icon className="size-5" aria-hidden="true" />
           </span>
         ) : (
-          <Link href={href} aria-label={label} aria-current={active ? "page" : undefined} className={look}>
+          <Link href={href} aria-label={dot ? `${label} (${dot} firing)` : label} aria-current={active ? "page" : undefined} className={cn(look, "relative")}>
             <Icon className="size-5" aria-hidden="true" />
+            {dot > 0 && <span className="tw-live absolute top-3 right-3 size-2 rounded-full border-2 border-card bg-accent" aria-hidden="true" />}
           </Link>
         )}
       </TooltipTrigger>
-      <TooltipContent side="right">{soon ? `${label} · coming soon` : label}</TooltipContent>
+      <TooltipContent side="right">{soon ? `${label} · coming soon` : dot ? `${label} · ${dot} firing` : label}</TooltipContent>
     </Tooltip>
   );
 }
@@ -123,7 +124,7 @@ export default function ProjectShell({ children }) {
     { href: `${base}/traces`, label: "Traces", Icon: Rows3, active: pathname.startsWith(`${base}/traces`) },
     { href: `${base}/team`, label: "Team", Icon: Users, active: pathname.startsWith(`${base}/team`) },
     { href: `${base}/activity`, label: "Activity", Icon: History, active: pathname.startsWith(`${base}/activity`) },
-    { label: "Alerts", Icon: Bell, soon: true },
+    { href: `${base}/alerts`, label: "Alerts", Icon: Bell, active: pathname.startsWith(`${base}/alerts`), dot: project?.firing_alerts || 0 },
     { label: "Evals", Icon: ListChecks, soon: true },
     { href: `${base}/settings`, label: "Settings", Icon: Settings, active: pathname.startsWith(`${base}/settings`) },
   ];

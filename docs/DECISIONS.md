@@ -70,3 +70,15 @@ Short records of the important choices: what was decided, and why. Newest at the
 ## 18. Invite links instead of emails
 **Decision:** owners create a single-use link (7 days) and send it themselves.
 **Why:** no email service, account or API key needed, and it works over WhatsApp, Slack or email alike. The link's secret is hashed like API keys.
+
+## 19. Alerts are checked when traces arrive
+**Decision:** after each ingest the API checks that project's rules (at most once a minute per rule), plus "Check now" and one daily scheduled check.
+**Why:** Vercel's free plan runs scheduled jobs only once a day. Checking on new data costs nothing extra and reacts within a minute. A quiet app gets no new data, so the daily check covers budgets and recoveries.
+
+## 20. Notify on change, not on every check
+**Decision:** each rule stores `ok` or `firing`; a message goes out only when that changes.
+**Why:** a rule that stays broken for an hour should send one message, not sixty.
+
+## 21. Only Slack and Discord webhooks
+**Decision:** the webhook address must be `https://hooks.slack.com/…` or `https://discord.com/api/webhooks/…`, and redirects are refused.
+**Why:** otherwise anyone with owner access could make our server send requests to any address, including private ones (SSRF). Email needs a paid-or-account service; webhooks are free.

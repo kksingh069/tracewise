@@ -28,6 +28,7 @@ import * as projects from "../models/projects.js";
 import * as apiKeys from "../models/apiKeys.js";
 import * as traces from "../models/traces.js";
 import * as audit from "../models/audit.js";
+import * as alerts from "../models/alerts.js";
 import { makeDemoTraces } from "../services/demoTraces.js";
 import { buildOverview } from "../services/overview.js";
 
@@ -78,7 +79,8 @@ v1Router.get(
   "/projects/:ref",
   route(async (req, res) => {
     const project = await myProject(req);
-    res.json({ project: { ...project, trace_count: await traces.countForProject(project.id) } });
+    const [traceCount, firing] = await Promise.all([traces.countForProject(project.id), alerts.countFiring(project.id)]);
+    res.json({ project: { ...project, trace_count: traceCount, firing_alerts: firing } });
   }),
 );
 

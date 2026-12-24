@@ -30,10 +30,17 @@ export const config = {
     cookieName: "tw_session",
     days: 30,
   },
+  // Vercel's daily scheduled check sends this secret, so nobody else can trigger it.
+  cronSecret: process.env.CRON_SECRET || "",
+  webhooks: {
+    allowedHosts: ["hooks.slack.com", "discord.com", "discordapp.com"],
+    allowHttp: false, // tests switch this on for a local stand-in server
+  },
   limits: {
     projectsPerUser: 3,
     activeKeysPerProject: 10,
     membersPerProject: 10,
+    alertRulesPerProject: 10,
     tracesPerMonth: 10_000,
     demoTracesMax: 200, // demo button works until a project has this many traces
   },

@@ -450,6 +450,38 @@ Every route that changes something adds a row: `key.created`, `key.revoked`, `me
 
 ---
 
+## Part 12 — Alerts and budgets (Phase 6)
+
+### A rule, in plain words
+"Tell me when the **error rate** over the **last 1 hour** goes **above 5%**, but only if there were **at least 10 calls**." That's one row in `alert_rules`: `metric`, `window_minutes`, `threshold`, `min_calls`.
+
+### When rules are checked
+| Trigger | Why |
+|---|---|
+| Your app sends traces (`POST /v1/ingest/traces`) | New data → check right away |
+| **Check now** on the Alerts page | When you want to see it immediately |
+| Vercel's scheduler, daily at 9:00 IST (`GET /cron/alerts`) | Quiet days, budgets, recoveries |
+
+### "At most once a minute": `claim_due_alert_rules()`
+If 50 batches arrive in one minute, we don't want 50 checks. The stored function does one `UPDATE … WHERE last_checked_at < now() - interval '1 minute' RETURNING *`: it **claims** the due rules and stamps them in a single step. Two requests at the same moment can't both claim the same rule, so nobody gets a message twice.
+
+### One message when it breaks, one when it's fixed
+Each rule remembers `status` = `ok` or `firing`:
+```
+was ok,     now above limit → "firing"  + 🔴 message
+was firing, still above     → stay quiet
+was firing, now below       → "ok"      + 🟢 "Resolved" message
+```
+Each message is saved in `alert_events` with whether the webhook accepted it.
+
+### Budget
+Each check adds up this month's estimated cost. At 80% → 🟠 warning; at 100% → 🔴 warning. `budget_level` (0 → 80 → 100) records what was already sent, so each goes out once a month, and a new month starts again from 0.
+
+### Webhooks (where messages go)
+A webhook is a secret address that posts into a Slack or Discord channel. Tracewise only accepts real Slack/Discord addresses (otherwise our server could be tricked into calling private addresses — an attack called **SSRF**), refuses redirects, gives up after 5 seconds, and only ever shows the address masked: `hooks.slack.com/…/x7Qa`.
+
+---
+
 ## Glossary
 
 | Word | Meaning |
@@ -475,6 +507,9 @@ Every route that changes something adds a row: `key.created`, `key.revoked`, `me
 | **Slug** | A name made safe for an address: "Career OS" → `career-os` |
 | **Role** | What someone may do in a project: owner, member or viewer |
 | **Audit log** | A permanent list of who changed what, and when |
+| **Webhook** | A secret address that posts a message into a chat channel when called |
+| **SSRF** | Tricking a server into making requests to addresses it shouldn't reach |
+| **Cron** | A job that runs on a schedule, like "every day at 9:00" |
 | **Aggregation** | Turning many rows into a few numbers (count, sum, average) |
 | **Cold start** | The extra wait when a sleeping function has to start up |
 | **OAuth** | A way to sign in with another service (GitHub) without sharing your password with us |

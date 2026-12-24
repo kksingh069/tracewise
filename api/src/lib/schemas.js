@@ -50,3 +50,18 @@ export const projectRef = z.string().regex(/^(\d{1,15}|[a-z0-9]+(-[a-z0-9]+)*)$/
 export const roleBody = z.object({ role: z.enum(["member", "viewer"]) });
 
 export const inviteToken = z.string().regex(/^twinv_[A-Za-z0-9_-]{20,64}$/, "is not an invite link");
+
+// An alert rule as the website sends it. Thresholds: % for rates, ms for p95, a count, or dollars.
+export const alertRuleBody = z.object({
+  name: z.string().trim().min(1).max(60),
+  metric: z.enum(["error_rate", "fallback_rate", "p95_ms", "calls", "cost_usd"]),
+  threshold: z.number().min(0).max(10_000_000),
+  windowMinutes: z.union([z.literal(15), z.literal(60), z.literal(1440)]),
+  minCalls: z.number().int().min(0).max(10_000).default(5),
+});
+
+export const enabledBody = z.object({ enabled: z.boolean() });
+
+// null clears the budget / webhook.
+export const budgetBody = z.object({ budgetUsd: z.number().positive().max(100_000).nullable() });
+export const webhookBody = z.object({ url: z.string().trim().max(500).nullable() });

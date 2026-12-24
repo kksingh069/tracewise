@@ -2,7 +2,7 @@
 
 // "/<project>/activity": the audit log — who did what, newest first.
 import { useEffect, useState } from "react";
-import { Ban, FolderPlus, History, KeyRound, Link2, LogIn, LogOut, Pencil, ShieldCheck, Sparkles, UserMinus, X } from "lucide-react";
+import { Ban, Bell, BellOff, Coins, FolderPlus, History, KeyRound, Link2, LogIn, LogOut, Pencil, ShieldCheck, Sparkles, Trash2, UserMinus, Webhook, X } from "lucide-react";
 import { api } from "@/lib/api";
 import { formatTime } from "@/lib/utils";
 import { useProject } from "./ProjectShell";
@@ -24,6 +24,14 @@ const EVENTS = {
   "member.role_changed": { Icon: ShieldCheck, tone: "accent", text: (d, who) => <>changed {who(d.userId)} from <b>{d.from}</b> to <b>{d.to}</b></> },
   "member.removed": { Icon: UserMinus, tone: "bad", text: (d, who) => <>removed {who(d.userId)} from the project</> },
   "member.left": { Icon: LogOut, tone: "muted", text: () => <>left the project</> },
+  "alert.created": { Icon: Bell, tone: "accent", text: (d) => <>created the alert rule <b>{d.name}</b></> },
+  "alert.enabled": { Icon: Bell, tone: "ok", text: (d) => <>turned on the alert rule <b>{d.name}</b></> },
+  "alert.disabled": { Icon: BellOff, tone: "muted", text: (d) => <>turned off the alert rule <b>{d.name}</b></> },
+  "alert.deleted": { Icon: Trash2, tone: "bad", text: (d) => <>deleted the alert rule <b>{d.name}</b></> },
+  "budget.set": { Icon: Coins, tone: "accent", text: (d) => <>set the monthly budget to <b>${d.usd}</b></> },
+  "budget.cleared": { Icon: Coins, tone: "muted", text: () => <>removed the monthly budget</> },
+  "webhook.set": { Icon: Webhook, tone: "accent", text: (d) => <>sent alerts to <code>{d.where}</code></> },
+  "webhook.cleared": { Icon: Webhook, tone: "muted", text: () => <>removed the alert webhook</> },
   "demo.added": { Icon: Sparkles, tone: "accent", text: (d) => <>added <b>{d.traces}</b> demo traces</> },
 };
 
