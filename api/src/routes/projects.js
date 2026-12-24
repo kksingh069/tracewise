@@ -3,7 +3,7 @@
 //
 // Who may do what:
 //   viewer → read everything                       (GET routes)
-//   member → + create/revoke API keys, add demo data
+//   member → + create/revoke API keys, remove example data
 //   owner  → + rename, delete, manage members      (see routes/teams.js)
 //
 //   GET    /v1/me                               → who am I?
@@ -17,7 +17,7 @@
 //   DELETE /v1/projects/:ref/keys/:keyId        → revoke                 (member)
 //   GET    /v1/projects/:ref/traces             → traces, newest first (filters: see traceFilters)
 //   GET    /v1/projects/:ref/traces/:traceId    → one trace with its attempts
-//   POST   /v1/projects/:ref/demo-traces        → add 24 sample traces   (member)
+//   DELETE /v1/projects/:ref/demo-traces        → remove old example traces (member)
 //   GET    /v1/projects/:ref/overview           → dashboard numbers (?range=24h|7d|30d&tz=Asia/Kolkata)
 import { Router } from "express";
 import { config } from "../config.js";
@@ -29,7 +29,6 @@ import * as apiKeys from "../models/apiKeys.js";
 import * as traces from "../models/traces.js";
 import * as audit from "../models/audit.js";
 import * as alerts from "../models/alerts.js";
-import { makeDemoTraces } from "../services/demoTraces.js";
 import { buildOverview } from "../services/overview.js";
 
 export const v1Router = Router();
@@ -79,8 +78,12 @@ v1Router.get(
   "/projects/:ref",
   route(async (req, res) => {
     const project = await myProject(req);
-    const [traceCount, firing] = await Promise.all([traces.countForProject(project.id), alerts.countFiring(project.id)]);
-    res.json({ project: { ...project, trace_count: traceCount, firing_alerts: firing } });
+    const [traceCount, firing, demoCount] = await Promise.all([
+      traces.countForProject(project.id),
+      alerts.countFiring(project.id),
+      traces.countDemo(project.id),
+    ]);
+    res.json({ project: { ...project, trace_count: traceCount, firing_alerts: firing, demo_count: demoCount } });
   }),
 );
 
@@ -163,16 +166,15 @@ v1Router.get(
   }),
 );
 
-v1Router.post(
+// Older projects may still hold example traces (tagged demo=true) from the
+// "add demo traces" button that used to exist. This deletes only those.
+v1Router.delete(
   "/projects/:ref/demo-traces",
   route(async (req, res) => {
     const project = await myProject(req, "member");
-    if ((await traces.countForProject(project.id)) >= config.limits.demoTracesMax) {
-      throw new HttpError(409, "demo_limit", "This project already has plenty of traces.");
-    }
-    const result = await traces.insertBatch(project.id, makeDemoTraces(24));
-    await audit.record(project.id, req.user.id, "demo.added", { traces: result.accepted });
-    res.status(201).json(result);
+    const deleted = await traces.deleteDemo(project.id);
+    await audit.record(project.id, req.user.id, "demo.removed", { traces: deleted });
+    res.json({ deleted });
   }),
 );
 

@@ -78,6 +78,17 @@ export async function countThisMonth(projectId) {
   return row.n;
 }
 
+// Example traces from the old demo button carry the tag demo=true.
+export async function countDemo(projectId) {
+  const [row] = await sql`SELECT count(*)::int AS n FROM traces WHERE project_id = ${projectId} AND tags ->> 'demo' = 'true'`;
+  return row.n;
+}
+
+export async function deleteDemo(projectId) {
+  const rows = await sql`DELETE FROM traces WHERE project_id = ${projectId} AND tags ->> 'demo' = 'true' RETURNING id`;
+  return rows.length;
+}
+
 export async function countForProject(projectId) {
   const [row] = await sql`SELECT count(*)::int AS n FROM traces WHERE project_id = ${projectId}`;
   return row.n;

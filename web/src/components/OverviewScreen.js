@@ -105,7 +105,6 @@ export default function OverviewScreen() {
   const [range, setRange] = useState("7d");
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
-  const [seeding, setSeeding] = useState(false);
   const [tick, setTick] = useState(0); // bump to refetch
 
   useEffect(() => {
@@ -120,19 +119,6 @@ export default function OverviewScreen() {
       cancelled = true;
     };
   }, [project, range, tick]);
-
-  async function seed() {
-    setSeeding(true);
-    try {
-      await api(`/v1/projects/${project.id}/demo-traces`, { method: "POST" });
-      await reload();
-      setTick((t) => t + 1);
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setSeeding(false);
-    }
-  }
 
   const rangeName = RANGES.find((r) => r.id === range).name;
   const o = data?.range === range ? data : null; // ignore numbers from the previous range while loading
@@ -169,8 +155,6 @@ export default function OverviewScreen() {
       ) : project.trace_count === 0 ? (
         <GettingStarted
           project={project}
-          onSeed={seed}
-          seeding={seeding}
           onFirstTrace={async () => {
             await reload();
             setTick((t) => t + 1);

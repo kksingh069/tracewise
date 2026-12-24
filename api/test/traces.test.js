@@ -145,13 +145,20 @@ test("pages never skip or repeat a trace", async () => {
   assert.equal(seen.size, total);
 });
 
-test("demo button adds 24 realistic traces", async () => {
-  const me = (await (await get("/v1/projects")).json()).projects[0];
-  const res = await fetch(`${base}/v1/projects/${me.id}/demo-traces`, { method: "POST", headers: { cookie, origin: "http://localhost:3000" } });
-  assert.equal(res.status, 201);
-  assert.equal((await res.json()).accepted, 24);
-  const { counts } = await (await get(`/v1/projects/${me.id}/traces`)).json();
-  assert.ok(counts.fallback > 0 && counts.success > 0);
+test("old example traces can be removed, and only those", async () => {
+  const before = (await (await get(`/v1/projects/${projectId}`)).json()).project;
+  await ingest([trace({ tags: { demo: true } }), trace({ tags: { demo: true } }), trace({ tags: { plan: "pro" } })]);
+  const withDemo = (await (await get(`/v1/projects/${projectId}`)).json()).project;
+  assert.equal(withDemo.demo_count, 2);
+  const res = await fetch(`${base}/v1/projects/${projectId}/demo-traces`, { method: "DELETE", headers: { cookie, origin: "http://localhost:3000" } });
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).deleted, 2);
+  const after = (await (await get(`/v1/projects/${projectId}`)).json()).project;
+  assert.equal(after.demo_count, 0);
+  assert.equal(after.trace_count, before.trace_count + 1); // the real one stays
+  // The old "add demo traces" route is gone.
+  const add = await fetch(`${base}/v1/projects/${projectId}/demo-traces`, { method: "POST", headers: { cookie, origin: "http://localhost:3000" } });
+  assert.equal(add.status, 404);
 });
 
 test("a bad trace id or cursor is a 400, not a crash", async () => {

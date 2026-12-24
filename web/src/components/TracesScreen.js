@@ -63,7 +63,6 @@ export default function TracesScreen() {
   }, [filterQuery, pathname, router]);
   const [data, setData] = useState(null); // { traces, nextCursor, counts }
   const [loadingMore, setLoadingMore] = useState(false);
-  const [seeding, setSeeding] = useState(false);
   const [error, setError] = useState("");
   const typing = useRef(null);
 
@@ -109,19 +108,6 @@ export default function TracesScreen() {
     setLoadingMore(false);
   }
 
-  async function seed() {
-    setSeeding(true);
-    setError("");
-    try {
-      await api(`/v1/projects/${project.id}/demo-traces`, { method: "POST" });
-      await Promise.all([load(), reload()]);
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setSeeding(false);
-    }
-  }
-
   const counts = data?.counts;
   const empty = project?.trace_count === 0; // nothing at all yet (not just nothing matching the filters)
   const exportHref = project ? `${API_BASE}/v1/projects/${project.id}/exports/traces.csv?${filterQuery()}` : "#";
@@ -137,11 +123,6 @@ export default function TracesScreen() {
           <Button variant="outline" size="sm" onClick={() => load().catch((e) => setError(e.message))}>
             <RefreshCw aria-hidden="true" /> Refresh
           </Button>
-          {!empty && can(project, "member") && (
-            <Button variant="outline" size="sm" onClick={seed} disabled={seeding}>
-              {seeding ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <Sparkles aria-hidden="true" />} Add demo traces
-            </Button>
-          )}
         </div>
       </div>
 
@@ -155,14 +136,11 @@ export default function TracesScreen() {
           <div>
             <h2 className="text-xl font-semibold">No traces yet</h2>
             <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted">
-              Connect your app with an API key, or add 24 demo traces shaped like Career OS calls (including fallbacks) to see how it works.
+              Traces appear here as soon as your app sends its first AI call with an API key. Nothing is made up: every row is a real call.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button onClick={seed} disabled={seeding || !can(project, "member")}>
-              {seeding ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <Sparkles aria-hidden="true" />} Add demo traces
-            </Button>
-            <Button variant="outline" asChild>
+            <Button asChild>
               <Link href={`/${project.slug}/settings`}>
                 <Code aria-hidden="true" /> Connect your app
               </Link>

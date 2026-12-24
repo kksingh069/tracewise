@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { useSession } from "./useSession";
 import { Logo } from "./brand";
 import ThemeToggle from "./ThemeToggle";
+import ExampleDataNotice from "./ExampleDataNotice";
 import { Button } from "./ui/button";
 import { Skeleton } from "./ui/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
@@ -220,6 +221,7 @@ export default function ProjectShell({ children }) {
               })}
           </div>
 
+          <ExampleDataNotice project={project} canRemove={can(project, "member")} onRemoved={reload} />
           <ProjectContext.Provider value={{ project, reload, user }}>{children}</ProjectContext.Provider>
         </main>
       </div>

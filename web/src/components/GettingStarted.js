@@ -65,7 +65,7 @@ function Step({ n, done, active, title, children }) {
   );
 }
 
-export default function GettingStarted({ project, onSeed, seeding, onFirstTrace }) {
+export default function GettingStarted({ project, onFirstTrace }) {
   const [keys, setKeys] = useState(null);
   const [newKey, setNewKey] = useState(null);
   const [lang, setLang] = useState("js");
@@ -187,11 +187,6 @@ export default function GettingStarted({ project, onSeed, seeding, onFirstTrace 
               </span>
               Waiting for your first trace… this page opens the dashboard when it arrives.
             </span>
-            {canEdit && (
-              <Button variant="ghost" size="sm" onClick={onSeed} disabled={seeding}>
-                {seeding ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <Sparkles aria-hidden="true" />} Or try with demo traces
-              </Button>
-            )}
           </div>
         </Step>
       </ol>

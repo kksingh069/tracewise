@@ -82,7 +82,7 @@ const PERMISSIONS = [
       { what: "Add, edit and pause alert rules", from: "member" },
       { what: "Set the monthly budget", from: "member" },
       { what: "Run the Prompt Lab, build and run evals", from: "member" },
-      { what: "Load example traces", from: "member" },
+      { what: "Remove old example data", from: "member" },
     ],
   },
   {

@@ -67,7 +67,6 @@ export const config = {
     membersPerProject: 10,
     alertRulesPerProject: 10,
     tracesPerMonth: 10_000,
-    demoTracesMax: 200, // demo button works until a project has this many traces
     labRunsPerDay: 20, // per project; each run is a few model calls on the shared key
     evalSetsPerProject: 10,
     evalRunsPerDay: 10,
