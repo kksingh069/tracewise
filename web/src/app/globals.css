@@ -145,3 +145,20 @@ body {
 /* Lets a row scroll sideways on phones without showing a scrollbar. */
 .tw-no-scrollbar { scrollbar-width: none; }
 .tw-no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ---- Landing page motion ---- */
+@keyframes tw-word { from { opacity: 0; transform: translateY(60%) rotate(4deg); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes tw-pill { 0% { opacity: 0; transform: translateY(60%) rotate(8deg) scale(0.8); } 100% { opacity: 1; transform: rotate(-2deg); } }
+@keyframes tw-float-y { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+@keyframes tw-marquee-x { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.tw-word { display: inline-block; animation: tw-word 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.tw-word-pill { padding: 0 0.22em 0.08em; border-radius: 999px; background: var(--accent); color: var(--accent-ink); animation-name: tw-pill; }
+.tw-float { animation: tw-float-y 6s ease-in-out infinite; }
+.tw-marquee { animation: tw-marquee-x 38s linear infinite; }
+/* Sections rise in as they scroll into view (browsers that support scroll-driven animation). */
+@supports (animation-timeline: view()) {
+  .tw-reveal { animation: tw-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tw-word, .tw-float, .tw-marquee, .tw-reveal { animation: none !important; }
+}

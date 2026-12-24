@@ -22,6 +22,17 @@ export const config = {
     // website's /api forwarding, so the login cookie is set on the website's address.
     callbackUrl: `${webUrl}/api/auth/github/callback`,
   },
+  google: {
+    clientId: process.env.GOOGLE_CLIENT_ID || "",
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
+    callbackUrl: `${webUrl}/api/auth/google/callback`,
+    // Google's addresses (tests point these at a local stand-in).
+    endpoints: {
+      authorize: "https://accounts.google.com/o/oauth2/v2/auth",
+      token: "https://oauth2.googleapis.com/token",
+      userinfo: "https://openidconnect.googleapis.com/v1/userinfo",
+    },
+  },
   // LOCAL ONLY: sign in as this GitHub username without contacting GitHub.
   // For laptops whose network blocks Node from reaching github.com.
   // Ignored on Vercel / in production, whatever the variable says.

@@ -6,8 +6,9 @@ import { ErrorNote } from "./brand";
 
 const MESSAGES = {
   github_denied: "Sign-in was cancelled on GitHub.",
+  google_denied: "Sign-in was cancelled on Google.",
   login_expired: "That sign-in link expired. Please try again.",
-  login_failed: "GitHub sign-in didn't work. Please try again.",
+  login_failed: "Sign-in didn't work. Please try again.",
   login_not_configured: "Sign-in isn't set up on this server yet.",
 };
 

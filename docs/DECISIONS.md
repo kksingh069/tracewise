@@ -94,3 +94,15 @@ Short records of the important choices: what was decided, and why. Newest at the
 ## 24. CSV is written as it's read
 **Decision:** the export reads 100 rows at a time and writes each batch straight out, up to 10,000 rows. Cells starting with `= + - @` get a `'` in front.
 **Why:** memory stays small on a serverless function, and a trace containing `=HYPERLINK(...)` can't run as a formula when someone opens the file in Excel ("CSV injection").
+
+## 25. Google sign-in, linked by verified email
+**Decision:** Google joins GitHub as a way in. If a Google or GitHub account's **verified** email matches an existing user, it's added to that account instead of making a second one.
+**Why:** many people don't have GitHub. Linking only on verified emails stops someone from typing your email into a provider and getting your projects.
+
+## 26. PKCE for Google
+**Decision:** the Google sign-in uses PKCE: a random secret stays in our cookie, Google only sees its hash until the code swap.
+**Why:** even if the one-time code were intercepted on the way back, it can't be used without that secret. It's Google's recommended setting.
+
+## 27. The landing page says only what's true
+**Decision:** features that aren't built yet (evals) aren't on the landing page; the product picture is labelled "Example dashboard".
+**Why:** it's a portfolio piece read by recruiters — every claim should hold up when they click around.

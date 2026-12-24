@@ -1,7 +1,7 @@
 {
   "name": "tracewise-js",
   "version": "0.1.0",
-  "description": "Send every AI call — prompt, response, latency, tokens and fallbacks — to Tracewise.",
+  "description": "Record every AI call \u2014 prompt, response, latency, tokens and fallbacks between models \u2014 in Tracewise. Zero dependencies.",
   "type": "module",
   "main": "src/index.js",
   "exports": {
@@ -9,19 +9,41 @@
   },
   "files": [
     "src",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "engines": {
     "node": ">=18"
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "prepublishOnly": "node --test"
   },
-  "keywords": ["llm", "observability", "tracing", "ai", "gemini", "openai"],
+  "keywords": [
+    "llm",
+    "observability",
+    "tracing",
+    "ai",
+    "gemini",
+    "openai",
+    "groq",
+    "langchain",
+    "fallback",
+    "monitoring"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/kksingh069/tracewise.git",
     "directory": "packages/sdk"
+  },
+  "homepage": "https://tracewise-web.vercel.app/docs",
+  "bugs": {
+    "url": "https://github.com/kksingh069/tracewise/issues"
+  },
+  "author": "Krishna Kant Singh",
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
   }
 }

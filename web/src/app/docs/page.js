@@ -1,0 +1,322 @@
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { Brand } from "@/components/brand";
+import ThemeToggle from "@/components/ThemeToggle";
+
+// "/docs": the public documentation. Everything a new user needs to connect an app.
+
+export const metadata = {
+  title: "Docs — Tracewise",
+  description: "Connect any app to Tracewise in a few minutes: the JavaScript SDK, the HTTP API, alerts, teams and limits.",
+};
+
+const API = "https://tracewise-api-ten.vercel.app";
+
+const SECTIONS = [
+  ["start", "Quick start"],
+  ["sdk", "JavaScript SDK"],
+  ["users", "Users & tags"],
+  ["serverless", "Serverless apps"],
+  ["http", "HTTP API (any language)"],
+  ["status", "What the statuses mean"],
+  ["alerts", "Alerts & budgets"],
+  ["teams", "Teams & roles"],
+  ["privacy", "Privacy & data"],
+  ["limits", "Free plan limits"],
+  ["faq", "Questions"],
+];
+
+function Code({ children, title }) {
+  return (
+    <figure className="tw-edge my-4 overflow-hidden rounded-2xl border border-line bg-card-2">
+      {title && <figcaption className="border-b border-line px-4 py-2 font-mono text-xs text-muted">{title}</figcaption>}
+      <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed">{children}</pre>
+    </figure>
+  );
+}
+
+function H2({ id, children }) {
+  return (
+    <h2 id={id} className="mt-14 scroll-mt-8 text-2xl font-semibold tracking-[-0.02em] first:mt-0">
+      <a href={`#${id}`} className="hover:text-accent">
+        {children}
+      </a>
+    </h2>
+  );
+}
+
+const P = ({ children }) => <p className="mt-3 leading-relaxed text-muted [&_code]:font-mono [&_code]:text-[13px] [&_code]:text-text [&_strong]:font-medium [&_strong]:text-text">{children}</p>;
+
+function Table({ head, rows }) {
+  return (
+    <div className="tw-edge tw-edge-inside my-4 overflow-x-auto rounded-2xl border border-line">
+      <table className="w-full text-left text-sm">
+        <thead className="bg-card-2 text-xs text-muted">
+          <tr>
+            {head.map((h) => (
+              <th key={h} className="px-4 py-2.5 font-medium">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i} className="border-t border-line align-top">
+              {r.map((c, j) => (
+                <td key={j} className={j === 0 ? "px-4 py-2.5 font-mono text-[13px] whitespace-nowrap" : "px-4 py-2.5 text-muted"}>
+                  {c}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export default function DocsPage() {
+  return (
+    <div className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-10">
+      <header className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-5">
+          <Brand />
+          <span className="rounded-full bg-card-2 px-3 py-1 font-mono text-xs text-muted">Docs</span>
+        </div>
+        <div className="flex items-center gap-3">
+          <Link href="/" className="hidden items-center gap-1.5 text-sm text-muted hover:text-text sm:inline-flex">
+            <ArrowLeft className="size-4" aria-hidden="true" /> Home
+          </Link>
+          <ThemeToggle />
+        </div>
+      </header>
+
+      <div className="mt-12 grid gap-12 lg:grid-cols-[220px_minmax(0,1fr)]">
+        <nav aria-label="On this page" className="lg:sticky lg:top-8 lg:self-start">
+          <ul className="tw-no-scrollbar flex gap-2 overflow-x-auto lg:flex-col lg:gap-1">
+            {SECTIONS.map(([id, label]) => (
+              <li key={id} className="flex-none">
+                <a href={`#${id}`} className="block rounded-full px-3 py-1.5 text-sm whitespace-nowrap text-muted transition hover:bg-card-2 hover:text-text lg:rounded-xl">
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <article className="tw-rise min-w-0 max-w-3xl">
+          <h1 className="text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">Connect your app</h1>
+          <P>
+            Tracewise works with <strong>any app, in any language, hosted anywhere</strong>: Vercel, AWS, your own server. Your code can live on
+            GitHub, Bitbucket, GitLab or nowhere at all; Tracewise never reads it. Your app sends traces to Tracewise with an API key, and that&apos;s the
+            whole connection.
+          </P>
+
+          <H2 id="start">Quick start</H2>
+          <ol className="mt-4 flex list-decimal flex-col gap-3 pl-5 text-muted marker:font-mono marker:text-accent [&_code]:font-mono [&_code]:text-[13px] [&_code]:text-text">
+            <li>
+              <Link href="/" className="text-accent">Sign in</Link> with GitHub or Google.
+            </li>
+            <li>Create a project and name it after your app.</li>
+            <li>
+              Open <strong className="font-medium text-text">Settings → API keys → Create key</strong>. Copy the key now: it starts with <code>tw_live_</code> and is
+              shown once.
+            </li>
+            <li>
+              Put it in your app&apos;s environment as <code>TRACEWISE_API_KEY</code> (never in your code or in git).
+            </li>
+            <li>Install the SDK and wrap your AI calls (below). The first trace shows up on the Overview within seconds.</li>
+          </ol>
+
+          <H2 id="sdk">JavaScript SDK</H2>
+          <P>
+            Works in Node.js 18+ (Next.js, Express, workers). No dependencies. It sends traces in the background in batches, retries when the network
+            hiccups, and <strong>never breaks your app</strong>: if Tracewise is down, traces are dropped and your code carries on.
+          </P>
+          <Code title="Terminal">npm install tracewise-js</Code>
+          <Code title="Wrap a call — and every model you try">{`import { createTracewise } from "tracewise-js";
+
+const tw = createTracewise({ apiKey: process.env.TRACEWISE_API_KEY });
+
+const plan = await tw.trace("roadmap_draft", async (span) => {
+  span.setInput({ prompt });
+  span.setPromptVersion("planner v2");
+
+  for (const model of ["gemini-3.8-flash", "gemini-3.7-flash"]) {
+    try {
+      return await span.attempt(model, () => callModel(model, prompt), {
+        provider: "gemini",
+        tokens: (res) => ({ input: res.usage?.input, output: res.usage?.output }),
+      });
+    } catch {
+      // this model failed — the loop tries the next one
+    }
+  }
+  throw new Error("All models failed");
+});`}</Code>
+          <P>
+            <strong>Wrap each model you try</strong> with <code>span.attempt()</code>. Then a call that failed on one model and succeeded on the next shows up as a{" "}
+            <em>fallback</em>, with the time lost on the first model, instead of looking like a plain success.
+          </P>
+          <Table
+            head={["Option", "Default", "What it does"]}
+            rows={[
+              ["apiKey", "—", "Your project's key. Without it, the SDK does nothing (handy in tests)."],
+              ["endpoint", API, "Where traces go. Change it if you run Tracewise yourself."],
+              ["flushIntervalMs", "2000", "Send queued traces at least this often."],
+              ["maxBatch", "50", "…or as soon as this many are waiting."],
+              ["retries", "2", "Retries on network errors, 429 and 5xx. Other 4xx are dropped."],
+              ["redact", "true", "Mask emails, phone numbers and API keys before sending."],
+              ["debug", "false", "Log dropped traces to the console."],
+            ]}
+          />
+          <Table
+            head={["Span method", "Use it to"]}
+            rows={[
+              ["attempt(model, fn, opts)", "Wrap one model call. Records ok/failed, latency, HTTP status, tokens."],
+              ["setInput(v) / setOutput(v)", "Save the prompt and response (the return value is saved by default)."],
+              ["setTokens(in, out)", "Save token counts if your model returns them."],
+              ["setPromptVersion(v)", "Label which prompt you used, e.g. \"planner v2\"."],
+              ["setUser(id)", "Say which of your users made the call (an id, not an email)."],
+              ["setTag(key, value)", "Anything else to filter by later, e.g. plan = \"pro\"."],
+            ]}
+          />
+
+          <H2 id="users">Users & tags</H2>
+          <P>
+            Call <code>span.setUser(user.id)</code> to fill the <strong>Users</strong> page: calls, errors, cost and sessions for each person using your app.
+            Send your own user id, never an email or a name. Tags like <code>span.setTag(&quot;plan&quot;, &quot;pro&quot;)</code> can be filtered on the Traces
+            page as <code>plan=pro</code>.
+          </P>
+
+          <H2 id="serverless">Serverless apps (Vercel, Netlify, Lambda)</H2>
+          <P>A serverless function can be frozen right after it responds, before the background send. Flush first:</P>
+          <Code>{`const result = await tw.trace("roadmap_draft", run);
+await tw.flush();
+return Response.json(result);`}</Code>
+
+          <H2 id="http">HTTP API (any language)</H2>
+          <P>
+            No SDK for your language yet? Send traces with any HTTP client: PHP, Python, Java, Go, .NET. Up to 100 traces per request.
+          </P>
+          <Code title="curl">{`curl -X POST ${API}/v1/ingest/traces \\
+  -H "Authorization: Bearer $TRACEWISE_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "traces": [{
+      "id": "6f1c1d1e-7a43-4c3e-9f3a-2b8f3c2a9d10",
+      "name": "summarise_ticket",
+      "status": "fallback",
+      "startedAt": "2026-12-24T10:15:00Z",
+      "latencyMs": 2410,
+      "finalModel": "gemini-3.7-flash",
+      "tokensIn": 812, "tokensOut": 240,
+      "userRef": "usr_170",
+      "tags": { "plan": "pro" },
+      "attempts": [
+        { "provider": "gemini", "model": "gemini-3.8-flash", "ok": false, "httpStatus": 429, "errorCode": "rate_limit", "latencyMs": 310 },
+        { "provider": "gemini", "model": "gemini-3.7-flash", "ok": true, "httpStatus": 200, "latencyMs": 2100 }
+      ]
+    }]
+  }'`}</Code>
+          <Table
+            head={["Field", "Required", "Notes"]}
+            rows={[
+              ["id", "yes", "A UUID you make. Sending the same id twice stores it once, so retries are safe."],
+              ["name", "yes", "Which feature made the call, e.g. roadmap_draft (up to 120 characters)."],
+              ["status", "yes", "success, fallback or error."],
+              ["startedAt", "yes", "ISO time with a time zone, e.g. 2026-12-24T10:15:00Z."],
+              ["latencyMs", "yes", "Total time for the whole call, in milliseconds."],
+              ["finalModel", "no", "The model that answered."],
+              ["input / output", "no", "Any JSON. Over 32,000 characters is cut, and marked as cut."],
+              ["error", "no", "Error message, up to 2,000 characters."],
+              ["tokensIn / tokensOut", "no", "Token counts, for the cost estimate."],
+              ["promptVersion, userRef, tags", "no", "For filters, the Users page and prompt comparisons. Up to 20 tags."],
+              ["attempts", "no", "Up to 10 models tried, in order: provider, model, ok, latencyMs, and optionally httpStatus, errorCode, tokens."],
+            ]}
+          />
+          <Table
+            head={["Answer", "Means"]}
+            rows={[
+              ["202", "Saved. The body says how many were accepted and how many were duplicates."],
+              ["400", "Something in the batch is wrong; the message says which field."],
+              ["401", "Missing, unknown or revoked API key."],
+              ["429", "The project used its traces for this month."],
+            ]}
+          />
+
+          <H2 id="status">What the statuses mean</H2>
+          <Table
+            head={["Status", "When"]}
+            rows={[
+              ["success", "The first model answered."],
+              ["fallback", "A model failed, but a later one answered. Your user was fine, but it cost time."],
+              ["error", "Every model failed, or your code threw an error."],
+            ]}
+          />
+
+          <H2 id="alerts">Alerts & budgets</H2>
+          <P>
+            On the <strong>Alerts</strong> page, create rules like &quot;error rate over the last hour above 5%&quot;, or for p95 latency, fallback rate,
+            number of calls or cost. Each rule notifies <strong>once when it breaks and once when it recovers</strong>. Paste a Slack or Discord webhook to
+            get messages there. A monthly budget warns at 80% and at 100%. Rules are checked when your app sends traces (at most once a minute), and once a
+            day.
+          </P>
+
+          <H2 id="teams">Teams & roles</H2>
+          <Table
+            head={["Role", "Can"]}
+            rows={[
+              ["viewer", "See everything: traces, users, alerts, settings. Change nothing."],
+              ["member", "Also create and revoke API keys, manage alert rules and the budget."],
+              ["owner", "Everything, including people, the webhook, renaming and deleting."],
+            ]}
+          />
+          <P>
+            Owners invite people on the <strong>Team</strong> page with a link that works once and expires after 7 days. Every important change is recorded
+            on the <strong>Activity</strong> page.
+          </P>
+
+          <H2 id="privacy">Privacy & data</H2>
+          <P>
+            The SDK masks emails, phone numbers and API keys in prompts and responses <strong>before they leave your app</strong>. API keys and invite links are
+            stored only as hashes. Still, prompts can contain your users&apos; data: only connect an app you&apos;re allowed to send that data from, and check
+            your company&apos;s rules first. Tracewise is open source, so you can also run it on your own servers.
+          </P>
+
+          <H2 id="limits">Free plan limits</H2>
+          <Table
+            head={["What", "Limit"]}
+            rows={[
+              ["Projects you own", "3 (projects you're invited to don't count)"],
+              ["People per project", "10"],
+              ["Active API keys per project", "10"],
+              ["Traces per project per month", "10,000"],
+              ["Alert rules per project", "10"],
+              ["CSV export", "10,000 rows at a time"],
+            ]}
+          />
+
+          <H2 id="faq">Questions</H2>
+          <P>
+            <strong>My code is on Bitbucket, not GitHub. Can I use Tracewise?</strong> Yes. GitHub or Google is only how <em>you</em> sign in to the dashboard. Your
+            app connects with an API key, wherever its code lives.
+          </P>
+          <P>
+            <strong>Does Tracewise see my model API keys?</strong> No. Your app calls the model itself, and only sends Tracewise what happened.
+          </P>
+          <P>
+            <strong>Will it slow my app down?</strong> No. Traces are sent in the background, in batches, after your code has its answer.
+          </P>
+          <P>
+            <strong>Where is the code?</strong>{" "}
+            <a href="https://github.com/kksingh069/tracewise" className="text-accent">
+              github.com/kksingh069/tracewise
+            </a>
+          </P>
+        </article>
+      </div>
+    </div>
+  );
+}

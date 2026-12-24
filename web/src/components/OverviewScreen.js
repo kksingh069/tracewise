@@ -4,16 +4,17 @@
 // One request (GET /v1/projects/:id/overview) brings every number on this page.
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowDownRight, ArrowUpRight, ChevronRight, Code, Coins, LoaderCircle, RefreshCw, Sparkles, Timer, Zap } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, ChevronRight, Coins, RefreshCw, Sparkles, Timer, Zap } from "lucide-react";
 import { api } from "@/lib/api";
 import { cn, formatMs, formatNumber } from "@/lib/utils";
-import { can, useProject } from "./ProjectShell";
+import { useProject } from "./ProjectShell";
 import { StatusBadge } from "./traceStatus";
 import { ErrorNote } from "./brand";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
 import { Skeleton } from "./ui/skeleton";
 import { CallsChart, ErrorDonut, ModelBars, SERIES, bucketLabel } from "./overview/charts";
+import GettingStarted from "./GettingStarted";
 
 const RANGES = [
   { id: "24h", label: "24h", name: "last 24 hours" },
@@ -80,30 +81,6 @@ function insights(o) {
   }
   if (!out.length) out.push(<>No failures in this period. Every call was answered by the first model it tried.</>);
   return out.slice(0, 2);
-}
-
-function Empty({ project, onSeed, seeding }) {
-  return (
-    <Card className="tw-rise items-start gap-4 py-10">
-      <span className="flex size-12 items-center justify-center rounded-full bg-accent/15 text-accent">
-        <Sparkles className="size-6" aria-hidden="true" />
-      </span>
-      <div>
-        <h2 className="text-xl font-semibold">Nothing to show yet</h2>
-        <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted">The dashboard fills in as your app sends traces. Add demo traces to see it working now.</p>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <Button onClick={onSeed} disabled={seeding || !can(project, "member")}>
-          {seeding ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <Sparkles aria-hidden="true" />} Add demo traces
-        </Button>
-        <Button variant="outline" asChild>
-          <Link href={`/${project.slug}/settings`}>
-            <Code aria-hidden="true" /> Connect your app
-          </Link>
-        </Button>
-      </div>
-    </Card>
-  );
 }
 
 function Loading() {
@@ -190,7 +167,15 @@ export default function OverviewScreen() {
       {!project || !o ? (
         <Loading />
       ) : project.trace_count === 0 ? (
-        <Empty project={project} onSeed={seed} seeding={seeding} />
+        <GettingStarted
+          project={project}
+          onSeed={seed}
+          seeding={seeding}
+          onFirstTrace={async () => {
+            await reload();
+            setTick((t) => t + 1);
+          }}
+        />
       ) : (
         <>
           {/* Row 1: reliability + calls over time */}

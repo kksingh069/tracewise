@@ -1,9 +1,32 @@
 // SQL for the users table.
+// A user signs in with GitHub, Google, or both (linked by the same verified email).
 import { sql } from "../db.js";
 
-// Creates the user on first sign-in; updates name/avatar/email on later ones.
-// ON CONFLICT = "if a row with this github_id already exists, update it instead".
+async function findByEmail(email) {
+  if (!email) return null;
+  const [user] = await sql`SELECT * FROM users WHERE lower(email) = lower(${email}) ORDER BY id LIMIT 1`;
+  return user || null;
+}
+
+// GitHub sign-in. Order of checks:
+//   1. seen this GitHub account before → update name/avatar/email
+//   2. its verified email belongs to an existing user (e.g. signed up with Google) → link GitHub to that user
+//   3. otherwise → new user
+// `email` is GitHub's *primary verified* email, or null.
 export async function upsertFromGithub({ githubId, login, name, avatarUrl, email }) {
+  const [known] = await sql`SELECT id FROM users WHERE github_id = ${githubId}`;
+  if (!known) {
+    const sameEmail = await findByEmail(email);
+    if (sameEmail && sameEmail.github_id == null) {
+      const [linked] = await sql`
+        UPDATE users SET github_id = ${githubId}, login = ${login},
+               name = COALESCE(users.name, ${name}), avatar_url = COALESCE(users.avatar_url, ${avatarUrl})
+        WHERE id = ${sameEmail.id}
+        RETURNING id, login, name, avatar_url, email`;
+      return linked;
+    }
+  }
+  // ON CONFLICT = "if a row with this github_id already exists, update it instead".
   const [user] = await sql`
     INSERT INTO users (github_id, login, name, avatar_url, email)
     VALUES (${githubId}, ${login}, ${name}, ${avatarUrl}, ${email})
@@ -17,7 +40,54 @@ export async function upsertFromGithub({ githubId, login, name, avatarUrl, email
   return user;
 }
 
+// "krishna.singh+work@gmail.com" → "krishna-singh-work": a readable name for Google users.
+export function loginFromEmail(email) {
+  return (
+    String(email || "")
+      .split("@")[0]
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 39) || "user"
+  );
+}
+
+// Google sign-in. Same order as GitHub. Only a VERIFIED Google email may link to an
+// existing account — otherwise someone could claim your email and get into your projects.
+export async function upsertFromGoogle({ googleId, email, emailVerified, name, avatarUrl }) {
+  const [known] = await sql`
+    UPDATE users SET name = COALESCE(${name}, users.name), avatar_url = COALESCE(${avatarUrl}, users.avatar_url)
+    WHERE google_id = ${googleId}
+    RETURNING id, login, name, avatar_url, email`;
+  if (known) return known;
+
+  if (emailVerified) {
+    const sameEmail = await findByEmail(email);
+    if (sameEmail && sameEmail.google_id == null) {
+      const [linked] = await sql`
+        UPDATE users SET google_id = ${googleId}, avatar_url = COALESCE(users.avatar_url, ${avatarUrl})
+        WHERE id = ${sameEmail.id}
+        RETURNING id, login, name, avatar_url, email`;
+      return linked;
+    }
+  }
+
+  const [user] = await sql`
+    INSERT INTO users (google_id, login, name, avatar_url, email)
+    VALUES (${googleId}, ${loginFromEmail(email)}, ${name}, ${avatarUrl}, ${emailVerified ? email : null})
+    ON CONFLICT (google_id) DO UPDATE SET name = EXCLUDED.name
+    RETURNING id, login, name, avatar_url, email`;
+  return user;
+}
+
 export async function findByLogin(login) {
-  const [user] = await sql`SELECT * FROM users WHERE lower(login) = lower(${login})`;
+  const [user] = await sql`SELECT * FROM users WHERE lower(login) = lower(${login}) ORDER BY id LIMIT 1`;
   return user || null;
 }
+
+// Which ways in this account has (for the account menu).
+export async function providers(userId) {
+  const [row] = await sql`SELECT github_id IS NOT NULL AS github, google_id IS NOT NULL AS google FROM users WHERE id = ${userId}`;
+  return row;
+}
+

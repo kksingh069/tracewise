@@ -9,10 +9,11 @@
 | 4 | Overview dashboard + cost at paid rates | Done |
 | 5 | Name addresses, teams & roles, audit log | Done |
 | 6 | Alerts (Slack/Discord webhook) + budgets | Done |
-| 7 | Users & sessions view, search filters, CSV export | Done (run migration 006) |
-| 8 | Prompt versions & evals, retention cleanup | Next |
-| 9 | Public docs page, connect Career OS | |
-| 10 | Landing page, README polish, case study | |
+| 7 | Users & sessions view, search filters, CSV export | Done |
+| 8 | Open to everyone: Google sign-in, landing page, docs, getting-started guide, npm-ready SDK | Done (run migration 007, set up Google) |
+| 9 | Prompt versions & evals, retention cleanup | Next |
+| 10 | Connect Career OS, publish the SDK on npm | |
+| 11 | README polish, case study, Python SDK | |
 
 ## Phase 0 checklist
 
@@ -93,7 +94,19 @@
 - [x] Traces filters: model, prompt version, feature, user, tag, speed, dates — kept in the address so views can be shared
 - [x] CSV export with the same filters (10,000 rows max, Excel-safe, logged in Activity)
 - [x] 6 new tests (62 in the API)
+- [x] Run `npm run migrate` on Neon
+
+## Phase 8 checklist — open to everyone
+
+- [x] Migration 007: users can have GitHub, Google or both; linked by verified email
+- [x] Sign in with Google (OAuth + PKCE); button appears once it's configured
+- [x] Landing page from the design, with honest content
+- [x] Public docs at /docs: SDK, HTTP API for any language, alerts, teams, privacy, limits
+- [x] Getting-started guide on empty projects: create key → copy code → waits for the first trace
+- [x] SDK ready for npm (`tracewise-js`, MIT, 6 kB)
+- [x] 7 new tests (69 in the API), including "an unverified Google email can't take over an account"
 - [ ] Run `npm run migrate` on Neon
+- [ ] Create the Google sign-in app and add `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` in Vercel
 
 ## Live addresses
 

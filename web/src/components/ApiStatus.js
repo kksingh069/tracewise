@@ -38,7 +38,7 @@ function Row({ name, detail, state, delay }) {
   );
 }
 
-export default function ApiStatus() {
+export default function ApiStatus({ compact = false }) {
   const [health, setHealth] = useState({ api: "loading", database: "loading", ms: null });
 
   useEffect(() => {
@@ -53,6 +53,18 @@ export default function ApiStatus() {
       });
     return () => { cancelled = true; };
   }, []);
+
+  // One small "All systems working" pill, for the footer.
+  if (compact) {
+    const ok = health.api === "connected" && health.database === "connected";
+    const loading = health.api === "loading" || health.database === "loading";
+    return (
+      <span className="inline-flex items-center gap-2 text-xs">
+        <span className={`size-1.5 rounded-full ${loading ? "tw-live bg-muted" : ok ? "bg-ok" : "bg-bad"}`} />
+        {loading ? "Checking status…" : ok ? "All systems working" : "Something is down"}
+      </span>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-3">

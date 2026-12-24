@@ -7,6 +7,12 @@ Send every AI call — prompt, response, latency, tokens and **every fallback be
 - **Masks private data first:** emails, phone numbers and API keys become `[email]`, `[phone]`, `[secret]`.
 - No dependencies. Node 18+.
 
+```
+npm install tracewise-js
+```
+
+Get an API key: sign in at [tracewise-web.vercel.app](https://tracewise-web.vercel.app), create a project, then **Settings → Create key**. Full docs: [tracewise-web.vercel.app/docs](https://tracewise-web.vercel.app/docs).
+
 ## Use it
 
 ```js
@@ -65,3 +71,11 @@ return Response.json(result);
 ## Span methods
 
 `setInput(v)` · `setOutput(v)` · `setTokens(input, output)` · `setPromptVersion(v)` · `setUser(id)` · `setTag(key, value)` · `attempt(model, fn, { provider, tokens })`
+
+## Other languages
+
+No SDK for your language yet? Send traces with any HTTP client — see [the HTTP API](https://tracewise-web.vercel.app/docs#http).
+
+## License
+
+MIT

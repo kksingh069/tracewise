@@ -520,6 +520,43 @@ The list, the counts on the tabs and the CSV export all call `filtered_traces(pr
 
 ---
 
+## Part 14 — Open to everyone: Google sign-in, docs and onboarding (Phase 8)
+
+### Who can use Tracewise?
+Anyone. Signing in (GitHub or Google) is only how a person gets into the **dashboard**. Their app connects with an **API key**, so where the app's code lives (GitHub, Bitbucket, a laptop) never matters.
+
+### Sign in with Google, step by step
+```
+Browser            Tracewise API                         Google
+  │ click "Continue with Google"
+  │──────────────► /auth/google
+  │                 make state + verifier (cookies)
+  │◄── redirect ─── to accounts.google.com?…&code_challenge=sha256(verifier)
+  │─────────────────────────────────────────────────────► "Choose an account"
+  │◄──────────────────────────── redirect with ?code=…&state=…
+  │──────────────► /auth/google/callback
+  │                 state matches cookie? ✔
+  │                 POST code + verifier ─────────────────► token
+  │                 GET /userinfo ────────────────────────► { sub, email, email_verified, name }
+  │                 find or create the user, start a session
+  │◄── redirect ─── back to /app (or the invite you were opening)
+```
+- **state** stops other sites from starting a sign-in for you (the same as GitHub).
+- **PKCE verifier**: only its hash goes to Google at first; the real one only at the swap. A stolen `code` is useless without it.
+
+### One person, two ways in
+`users` now has `github_id` **and** `google_id` (either can be empty, not both). When someone signs in with a provider we haven't seen:
+1. Seen this provider id before? → that user.
+2. Its email is **verified** and matches an existing user? → add this provider to that user.
+3. Otherwise → a new user.
+
+Step 2 checks "verified" on purpose: an unverified email could be anyone's.
+
+### Getting started guide
+An empty project shows three steps: **create a key** (right there, shown once), **copy the code** (JavaScript or plain HTTP for any language), and **wait for the first trace**, which checks every 4 seconds and opens the dashboard by itself when it arrives.
+
+---
+
 ## Glossary
 
 | Word | Meaning |
@@ -551,6 +588,8 @@ The list, the counts on the tabs and the CSV export all call `filtered_traces(pr
 | **Session** | One user's calls with no break longer than 30 minutes |
 | **Window function** | SQL that looks at nearby rows (`lag`, running `sum`) without grouping them away |
 | **CSV injection** | A spreadsheet cell like `=…` running as a formula when opened |
+| **PKCE** | A one-time secret that makes a stolen sign-in code useless |
+| **Account linking** | Letting one person sign in with GitHub or Google and land in the same account |
 | **Aggregation** | Turning many rows into a few numbers (count, sum, average) |
 | **Cold start** | The extra wait when a sleeping function has to start up |
 | **OAuth** | A way to sign in with another service (GitHub) without sharing your password with us |

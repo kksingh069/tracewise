@@ -1,7 +1,10 @@
-// Sign in with GitHub, and sign out.
+// Sign in with GitHub or Google, and sign out.
 //
+//   GET  /auth/providers        → which sign-in buttons to show ({ github: true, google: true })
 //   GET  /auth/github           → sends you to GitHub
 //   GET  /auth/github/callback  → GitHub sends you back here; we sign you in
+//   GET  /auth/google           → sends you to Google
+//   GET  /auth/google/callback  → Google sends you back here; we sign you in
 //   POST /auth/logout           → signs you out
 //
 // Local-only shortcut: if DEV_LOGIN_AS is set in api/.env (and this is not production),
@@ -11,6 +14,7 @@ import { config } from "../config.js";
 import { randomToken, safeEqual } from "../lib/crypto.js";
 import { readCookie, route } from "../lib/http.js";
 import * as github from "../services/github.js";
+import * as google from "../services/google.js";
 import * as users from "../models/users.js";
 import * as sessions from "../models/sessions.js";
 import { sameOrigin } from "../middleware/auth.js";
@@ -19,6 +23,7 @@ export const authRouter = Router();
 
 const STATE_COOKIE = "tw_oauth_state";
 const NEXT_COOKIE = "tw_next";
+const VERIFIER_COOKIE = "tw_pkce"; // Google PKCE verifier, for 10 minutes
 
 // Where to go after signing in, e.g. "/invite/twinv_…". Only paths on our own site,
 // never "//evil.com" or "https://…", so the link can't send people elsewhere.
@@ -56,6 +61,38 @@ async function devLogin(req, res) {
   backToWeb(res, safeNext(req.query.next));
 }
 
+// The last step of every sign-in: start a session and go back to where you were heading.
+async function finishSignIn(req, res, user) {
+  const sessionToken = await sessions.create(user.id, config.session.days);
+  res.cookie(config.session.cookieName, sessionToken, cookieOptions(config.session.days * 24 * 60 * 60 * 1000));
+  const next = safeNext(readCookie(req, NEXT_COOKIE));
+  res.clearCookie(NEXT_COOKIE, { path: "/" });
+  backToWeb(res, next);
+}
+
+// Checks the `state` that came back against the one in our cookie (proof the sign-in
+// was started on our site, not by another site) and clears the cookie.
+function stateMatches(req, res) {
+  const expected = readCookie(req, STATE_COOKIE);
+  res.clearCookie(STATE_COOKIE, { path: "/" });
+  const { state } = req.query;
+  return typeof state === "string" && Boolean(expected) && safeEqual(state, expected);
+}
+
+function logFailure(provider, err) {
+  // "fetch failed" alone says nothing; the real reason (timeout, DNS, certificate…) is in err.cause.
+  const why = err.cause ? ` (${err.cause.code || ""} ${err.cause.message || ""})`.replace("( ", "(") : "";
+  console.error(`${provider} sign-in failed: ${err.message}${why}`);
+}
+
+authRouter.get("/providers", (_req, res) => {
+  res.json({
+    github: Boolean(config.github.clientId && config.github.clientSecret),
+    google: Boolean(config.google.clientId && config.google.clientSecret),
+    dev: Boolean(config.devLoginAs),
+  });
+});
+
 authRouter.get("/github", (req, res, next) => {
   if (config.devLoginAs) return devLogin(req, res).catch(next);
   res.cookie(NEXT_COOKIE, safeNext(req.query.next), cookieOptions(10 * 60 * 1000));
@@ -72,28 +109,47 @@ authRouter.get("/github", (req, res, next) => {
 authRouter.get(
   "/github/callback",
   route(async (req, res) => {
-    const { code, state, error } = req.query;
-    const expected = readCookie(req, STATE_COOKIE);
-    res.clearCookie(STATE_COOKIE, { path: "/" });
-
-    if (error) return backToWeb(res, "/?error=github_denied");            // they clicked "Cancel"
-    if (typeof code !== "string" || typeof state !== "string" || !expected || !safeEqual(state, expected)) {
-      return backToWeb(res, "/?error=login_expired");
-    }
-
+    const { code, error } = req.query;
+    const ok = stateMatches(req, res);
+    if (error) return backToWeb(res, "/?error=github_denied"); // they clicked "Cancel"
+    if (typeof code !== "string" || !ok) return backToWeb(res, "/?error=login_expired");
     try {
       const token = await github.exchangeCode(code);
-      const profile = await github.fetchProfile(token);
-      const user = await users.upsertFromGithub(profile);
-      const sessionToken = await sessions.create(user.id, config.session.days);
-      res.cookie(config.session.cookieName, sessionToken, cookieOptions(config.session.days * 24 * 60 * 60 * 1000));
-      const next = safeNext(readCookie(req, NEXT_COOKIE));
-      res.clearCookie(NEXT_COOKIE, { path: "/" });
-      backToWeb(res, next);
+      const user = await users.upsertFromGithub(await github.fetchProfile(token));
+      await finishSignIn(req, res, user);
     } catch (err) {
-      // "fetch failed" alone says nothing; the real reason (timeout, DNS, certificate…) is in err.cause.
-      const why = err.cause ? ` (${err.cause.code || ""} ${err.cause.message || ""})`.replace("( ", "(") : "";
-      console.error(`GitHub sign-in failed: ${err.message}${why}`);
+      logFailure("GitHub", err);
+      backToWeb(res, "/?error=login_failed");
+    }
+  }),
+);
+
+authRouter.get("/google", (req, res, next) => {
+  if (config.devLoginAs) return devLogin(req, res).catch(next);
+  res.cookie(NEXT_COOKIE, safeNext(req.query.next), cookieOptions(10 * 60 * 1000));
+  if (!config.google.clientId || !config.google.clientSecret) return backToWeb(res, "/?error=login_not_configured");
+  const state = randomToken(16);
+  const verifier = randomToken(32); // PKCE: kept in a cookie only, never sent to Google until the swap
+  res.cookie(STATE_COOKIE, state, cookieOptions(10 * 60 * 1000));
+  res.cookie(VERIFIER_COOKIE, verifier, cookieOptions(10 * 60 * 1000));
+  res.redirect(302, google.authorizeUrl(state, verifier));
+});
+
+authRouter.get(
+  "/google/callback",
+  route(async (req, res) => {
+    const { code, error } = req.query;
+    const ok = stateMatches(req, res);
+    const verifier = readCookie(req, VERIFIER_COOKIE);
+    res.clearCookie(VERIFIER_COOKIE, { path: "/" });
+    if (error) return backToWeb(res, "/?error=google_denied");
+    if (typeof code !== "string" || !ok || !verifier) return backToWeb(res, "/?error=login_expired");
+    try {
+      const token = await google.exchangeCode(code, verifier);
+      const user = await users.upsertFromGoogle(await google.fetchProfile(token));
+      await finishSignIn(req, res, user);
+    } catch (err) {
+      logFailure("Google", err);
       backToWeb(res, "/?error=login_failed");
     }
   }),
