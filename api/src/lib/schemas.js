@@ -87,3 +87,60 @@ export const usersQuery = z.object({
 
 // Your app's user id, as sent in user_ref.
 export const userRefParam = z.string().min(1).max(200);
+
+// ---- Phase 9: prompts ----
+export const versionsQuery = z.object({ range: z.enum(["7d", "30d", "90d"]).default("30d") });
+
+// Models must be ones this server offers (config.lab.models).
+export const labModels = (allowed) =>
+  z
+    .array(z.string())
+    .min(1, "pick at least one model")
+    .max(3, "pick up to 3 models")
+    .refine((list) => list.every((m) => allowed.includes(m)), "has a model this server doesn't offer")
+    .refine((list) => new Set(list).size === list.length, "has the same model twice");
+
+export const labBody = (allowed) =>
+  z.object({
+    prompt: z.string().trim().min(1, "is required").max(8000, "must be 8,000 characters or fewer"),
+    test: z.boolean().default(false),
+    models: labModels(allowed).optional(),
+  });
+
+const checkSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("contains"), value: z.string().trim().min(1).max(200) }),
+  z.object({ type: z.literal("not_contains"), value: z.string().trim().min(1).max(200) }),
+  z.object({ type: z.literal("json"), value: z.null().optional().default(null) }),
+  z.object({ type: z.literal("max_words"), value: z.number().int().min(1).max(5000) }),
+  z.object({ type: z.literal("min_words"), value: z.number().int().min(1).max(5000) }),
+  z.object({ type: z.literal("judge"), value: z.string().trim().min(3).max(300) }),
+]);
+
+export const evalSetBody = (limits) =>
+  z.object({
+    name: z.string().trim().min(1, "is required").max(60, "must be 60 characters or fewer"),
+    variants: z
+      .array(
+        z.object({
+          label: z.string().trim().min(1).max(20),
+          template: z
+            .string()
+            .trim()
+            .min(1)
+            .max(4000)
+            .refine((t) => t.includes("{{input}}"), "must contain {{input}} where the test input goes"),
+        }),
+      )
+      .min(1)
+      .max(limits.evalVariants, `can have up to ${limits.evalVariants} prompt versions`)
+      .refine((v) => new Set(v.map((x) => x.label.toLowerCase())).size === v.length, "need different names"),
+    cases: z
+      .array(z.object({ input: z.string().trim().min(1).max(2000) }))
+      .min(1, "need at least one test input")
+      .max(limits.evalCases, `can have up to ${limits.evalCases} test inputs`),
+    checks: z.array(checkSchema).max(limits.evalChecks, `can have up to ${limits.evalChecks} rules`).default([]),
+  });
+
+export const evalRunBody = (allowed) => z.object({ models: labModels(allowed) });
+
+export const retentionBody = z.object({ days: z.union([z.literal(7), z.literal(30), z.literal(90)]) });

@@ -9,7 +9,7 @@
 //   PUT    /v1/projects/:ref/webhook      {url}       → set or clear Slack/Discord   (owner)
 //   POST   /v1/projects/:ref/webhook/test             → send a test message          (owner)
 //
-//   GET    /cron/alerts   (Vercel's daily scheduler, with the CRON_SECRET)
+//   GET    /cron/daily    (Vercel's daily scheduler, with the CRON_SECRET): alerts + retention cleanup
 import { Router } from "express";
 import { config } from "../config.js";
 import { HttpError, route, validate } from "../lib/http.js";
@@ -22,6 +22,7 @@ import { costUsd } from "../lib/pricing.js";
 import { checkBudget, checkProject, checkWebhookUrl, maskWebhook, notify } from "../services/alerts.js";
 import { safeEqual } from "../lib/crypto.js";
 import { myProject } from "./projects.js";
+import { cleanup } from "../models/prompts.js";
 
 export const alertsRouter = Router();
 alertsRouter.use(requireUser, sameOrigin);
@@ -141,21 +142,23 @@ alertsRouter.post(
 // ---- Daily check from Vercel ----
 export const cronRouter = Router();
 
-cronRouter.get(
-  "/alerts",
-  route(async (req, res) => {
-    const given = (req.headers.authorization || "").replace(/^Bearer /, "");
-    if (!config.cronSecret) throw new HttpError(503, "cron_not_configured", "CRON_SECRET is not set.");
-    if (!safeEqual(given, config.cronSecret)) throw new HttpError(401, "bad_cron_secret", "Wrong secret.");
-    const projects = await alerts.projectsWithAlerts();
-    let checked = 0;
-    for (const { id } of projects) {
-      const project = await alerts.projectForCheck(id);
-      if (project) {
-        await checkProject(project);
-        checked++;
-      }
+// /cron/daily: check every alert rule, then delete traces older than each
+// project's retention. (/cron/alerts is the older name and does the same.)
+async function daily(req, res) {
+  const given = (req.headers.authorization || "").replace(/^Bearer /, "");
+  if (!config.cronSecret) throw new HttpError(503, "cron_not_configured", "CRON_SECRET is not set.");
+  if (!safeEqual(given, config.cronSecret)) throw new HttpError(401, "bad_cron_secret", "Wrong secret.");
+  const projects = await alerts.projectsWithAlerts();
+  let checked = 0;
+  for (const { id } of projects) {
+    const project = await alerts.projectForCheck(id);
+    if (project) {
+      await checkProject(project);
+      checked++;
     }
-    res.json({ checked });
-  }),
-);
+  }
+  const deleted = await cleanup();
+  res.json({ checked, deleted });
+}
+cronRouter.get("/daily", route(daily));
+cronRouter.get("/alerts", route(daily));

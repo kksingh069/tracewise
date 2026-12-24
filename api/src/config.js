@@ -43,6 +43,20 @@ export const config = {
   },
   // Vercel's daily scheduled check sends this secret, so nobody else can trigger it.
   cronSecret: process.env.CRON_SECRET || "",
+  // Prompt Lab and evals call Google's Gemini models with THIS server's key.
+  // Without GEMINI_API_KEY the Lab pages show "not set up" and nothing is called.
+  lab: {
+    apiKey: process.env.GEMINI_API_KEY || "",
+    // Cheapest first, strongest last. Change with LAB_MODELS="a,b,c".
+    models: (process.env.LAB_MODELS || "gemini-3.5-flash-lite,gemini-3.7-flash,gemini-3.8-flash")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean),
+    // Rewrites prompts and judges answers. Defaults to the strongest model in the list.
+    helperModel: (process.env.LAB_HELPER_MODEL || "").trim(),
+    endpoint: "https://generativelanguage.googleapis.com/v1beta", // tests point this at a stand-in
+    timeoutMs: 40_000,
+  },
   webhooks: {
     allowedHosts: ["hooks.slack.com", "discord.com", "discordapp.com"],
     allowHttp: false, // tests switch this on for a local stand-in server
@@ -54,5 +68,11 @@ export const config = {
     alertRulesPerProject: 10,
     tracesPerMonth: 10_000,
     demoTracesMax: 200, // demo button works until a project has this many traces
+    labRunsPerDay: 20, // per project; each run is a few model calls on the shared key
+    evalSetsPerProject: 10,
+    evalRunsPerDay: 10,
+    evalCases: 4, // test inputs per eval
+    evalVariants: 2, // prompt versions per eval (v1 vs v2)
+    evalChecks: 6,
   },
 };
