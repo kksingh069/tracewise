@@ -142,7 +142,7 @@ export default function OverviewScreen() {
   return (
     <section className="flex flex-col gap-5">
       <div className="tw-rise flex flex-wrap items-center gap-3" style={{ animationDelay: "0.1s" }}>
-        <h1 className="text-3xl font-semibold tracking-[-0.03em]">Overview</h1>
+        <h1 className="text-3xl font-semibold tracking-[-0.024em]">Overview</h1>
         <div className="flex-1" />
         <Button variant="outline" size="icon" aria-label="Refresh" onClick={() => setTick((t) => t + 1)}>
           <RefreshCw aria-hidden="true" />
@@ -200,7 +200,7 @@ export default function OverviewScreen() {
               <div className="flex flex-col gap-2">
                 <span className="text-[13px] text-muted">AI calls · {rangeName}</span>
                 <div className="flex flex-wrap items-center gap-3">
-                  <span className="font-mono text-[44px] leading-none font-medium tracking-[-0.03em]">{formatNumber(s.calls)}</span>
+                  <span className="font-mono text-[44px] leading-none font-medium tracking-[-0.024em]">{formatNumber(s.calls)}</span>
                   <Change value={s.change.calls} />
                 </div>
               </div>
@@ -227,7 +227,7 @@ export default function OverviewScreen() {
                 <div className="flex flex-col gap-1.5">
                   <span className="text-sm font-medium opacity-80">Calls over time</span>
                   <div className="flex items-center gap-3">
-                    <span className="font-mono text-[40px] leading-none font-medium tracking-[-0.03em]">{formatNumber(s.calls)}</span>
+                    <span className="font-mono text-[40px] leading-none font-medium tracking-[-0.024em]">{formatNumber(s.calls)}</span>
                     <Change value={s.change.calls} onAccent />
                   </div>
                 </div>

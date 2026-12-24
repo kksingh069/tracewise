@@ -106,7 +106,7 @@ function Pick({ result }) {
           <span className="inline-flex items-center gap-2 text-xs font-medium tracking-wider text-accent uppercase">
             <Trophy className="size-4" aria-hidden="true" /> {tested ? "Best value, tested" : "Suggested, not tested yet"}
           </span>
-          <p className="mt-3 text-[clamp(1.8rem,5vw,2.6rem)] leading-none font-semibold tracking-[-0.03em]">{shortModel(pick.model)}</p>
+          <p className="mt-3 text-[clamp(1.8rem,5vw,2.6rem)] leading-none font-semibold tracking-[-0.024em]">{shortModel(pick.model)}</p>
           <p className="mt-2 font-mono text-xs text-muted">{pick.model}</p>
           <p className="mt-3 text-sm">
             with the <strong className="font-medium">{shorter ? "shorter prompt" : "original prompt"}</strong>

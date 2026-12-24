@@ -124,7 +124,7 @@ export default function DocsPage() {
         </nav>
 
         <article className="tw-rise min-w-0 max-w-3xl">
-          <h1 className="text-[2.5rem] leading-tight font-semibold tracking-[-0.03em] sm:text-5xl">Connect your app</h1>
+          <h1 className="text-[2.5rem] leading-tight font-semibold tracking-[-0.024em] sm:text-5xl">Connect your app</h1>
           <P>
             Tracewise works with <strong>any app, in any language, hosted anywhere</strong>: Vercel, AWS, your own server. Your code can live on
             GitHub, Bitbucket, GitLab or nowhere at all; Tracewise never reads it. Your app sends traces to Tracewise with an API key, and that&apos;s the

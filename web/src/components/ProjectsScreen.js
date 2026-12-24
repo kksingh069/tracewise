@@ -51,7 +51,7 @@ export default function ProjectsScreen() {
       <AppHeader user={user} onSignOut={signOut} />
 
       <section className="tw-rise flex flex-col gap-2" style={{ animationDelay: "0.05s" }}>
-        <h1 className="text-4xl font-semibold tracking-[-0.03em]">Your projects</h1>
+        <h1 className="text-4xl font-semibold tracking-[-0.024em]">Your projects</h1>
         <p className="text-muted">A project is one app you want to trace, like Career OS. The free plan allows {LIMIT}.</p>
       </section>
 

@@ -367,7 +367,7 @@ export default function EvalScreen() {
           <ArrowLeft className="size-4" aria-hidden="true" /> All evals
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h1 className="text-3xl font-semibold tracking-[-0.03em] break-words">{isNew ? "New eval" : saved.name}</h1>
+          <h1 className="text-3xl font-semibold tracking-[-0.024em] break-words">{isNew ? "New eval" : saved.name}</h1>
           {canEdit && (
             <div className="flex flex-wrap gap-2">
               {!isNew && (

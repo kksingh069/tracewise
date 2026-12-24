@@ -156,7 +156,7 @@ function ProductShot() {
                   <span className="tw-live size-[7px] rounded-full bg-ok" /> Live
                 </span>
               </span>
-              <span className="font-mono text-5xl font-medium tracking-[-0.03em]">1,284</span>
+              <span className="font-mono text-5xl font-medium tracking-[-0.024em]">1,284</span>
               <span aria-hidden="true" className="flex gap-[3px]">
                 {Array.from({ length: 30 }, (_, i) => (
                   <span key={i} className="tw-fade-in h-[18px] flex-1 rounded-sm" style={{ background: i < 28 ? "var(--yellow)" : "var(--line)", animationDelay: `${1.1 + i * 0.02}s` }} />
@@ -258,11 +258,11 @@ export default function Home() {
       <section className="relative mx-auto max-w-7xl px-5 pt-10 sm:px-10 sm:pt-14">
         <div aria-hidden="true" className="pointer-events-none absolute top-[380px] left-1/2 h-[700px] w-[1100px] -translate-x-1/2 bg-[radial-gradient(closest-side,rgba(255,106,43,0.42),rgba(255,106,43,0))] blur-[30px]" />
         <div className="relative flex flex-col items-center gap-7 text-center">
-          <Link href="/docs#teams" className="tw-rise tw-edge inline-flex items-center gap-2.5 rounded-full border border-line bg-card py-2 pr-4 pl-2.5 text-[13px]">
+          <Link href="/docs#prompts" className="tw-rise tw-edge inline-flex items-center gap-2.5 rounded-full border border-line bg-card py-2 pr-4 pl-2.5 text-[13px]">
             <span className="rounded-full bg-accent px-2 py-0.5 font-mono text-[11px] font-semibold text-accent-ink">NEW</span>
-            Teams, alerts and budgets are here <ArrowRight className="size-3.5" aria-hidden="true" />
+            Prompt Lab and evals are here <ArrowRight className="size-3.5" aria-hidden="true" />
           </Link>
-          <h1 className="max-w-6xl text-[clamp(3.25rem,10vw,8rem)] leading-[0.92] font-semibold tracking-[-0.055em]">
+          <h1 className="max-w-6xl text-[clamp(3.25rem,10vw,8rem)] leading-[0.94] font-medium tracking-[-0.032em]">
             <Word delay={0.05}>Every</Word> <Word delay={0.12}>AI</Word> <Word delay={0.19}>call,</Word>
             <br />
             <Word delay={0.3}>in</Word> <Word delay={0.42} pill>plain</Word> <Word delay={0.54}>sight.</Word>
@@ -303,7 +303,7 @@ export default function Home() {
         <div className="tw-reveal flex flex-wrap items-end justify-between gap-10">
           <div className="flex flex-col gap-4">
             <span className="font-mono text-[13px] tracking-[0.08em] text-muted uppercase">01 — Product</span>
-            <h2 className="max-w-3xl text-[clamp(2.5rem,6vw,4.5rem)] leading-[0.98] font-semibold tracking-[-0.045em]">Stop guessing what your model did.</h2>
+            <h2 className="max-w-3xl text-[clamp(2.5rem,6vw,4.5rem)] leading-[0.98] font-semibold tracking-[-0.036em]">Stop guessing what your model did.</h2>
           </div>
           <p className="max-w-sm text-[17px] leading-relaxed text-muted">Built for apps that run on free tiers and fall back between models, where most failures are quiet.</p>
         </div>
@@ -336,7 +336,7 @@ export default function Home() {
 
           <div className="tw-reveal tw-edge flex flex-col gap-5 rounded-[28px] bg-pill p-7 text-pill-ink md:col-span-5 sm:p-8">
             <span className="font-mono text-[13px] tracking-[0.08em] uppercase opacity-60">Alerts</span>
-            <span className="text-[clamp(4rem,9vw,7.5rem)] leading-[0.9] font-medium tracking-[-0.05em]">
+            <span className="text-[clamp(4rem,9vw,7.5rem)] leading-[0.9] font-medium tracking-[-0.04em]">
               5<span className="text-[0.35em] opacity-50">%</span>
             </span>
             <span className="text-[15px] opacity-70">Error rate, p95, fallbacks or cost over a limit you choose. Notified once in Slack or Discord when it breaks, and once when it&apos;s fixed.</span>
@@ -375,7 +375,7 @@ export default function Home() {
         <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
           <div className="lg:sticky lg:top-24 lg:self-start">
             <span className="tw-reveal font-mono text-[13px] tracking-[0.08em] text-muted uppercase">02 — How it works</span>
-            <h2 className="tw-reveal mt-5 text-[clamp(2.4rem,5.5vw,4.25rem)] leading-[0.95] font-semibold tracking-[-0.045em]">
+            <h2 className="tw-reveal mt-5 text-[clamp(2.4rem,5.5vw,4.25rem)] leading-[0.95] font-semibold tracking-[-0.036em]">
               Follow one call
               <br />
               <span className="text-muted">from your code to</span> <span className="text-accent">a cheaper prompt.</span>
@@ -416,7 +416,7 @@ export default function Home() {
         <div className="mt-8 grid border-t border-line md:grid-cols-3">
           {NUMBERS.map((x) => (
             <div key={x.n} className="flex flex-col gap-3.5 border-line py-9 md:border-r md:px-8 md:first:pl-0 md:last:border-r-0">
-              <span className="font-mono text-7xl leading-none font-medium tracking-[-0.05em] sm:text-[88px]">{x.n}</span>
+              <span className="font-mono text-7xl leading-none font-medium tracking-[-0.04em] sm:text-[88px]">{x.n}</span>
               <span className="max-w-xs text-base leading-relaxed text-muted">{x.t}</span>
             </div>
           ))}
@@ -427,7 +427,7 @@ export default function Home() {
       <section className="tw-reveal mx-auto max-w-7xl px-5 pt-28 pb-10 sm:px-10">
         <div className="tw-edge tw-on-accent relative flex flex-col gap-8 overflow-hidden rounded-[40px] bg-accent px-7 py-14 text-accent-ink sm:px-16 sm:py-[72px]">
           <div aria-hidden="true" className="absolute inset-0 bg-[repeating-linear-gradient(135deg,rgba(23,8,0,0.12)_0_1px,transparent_1px_7px)]" />
-          <h2 className="relative text-[clamp(4rem,13vw,9.5rem)] leading-[0.88] font-semibold tracking-[-0.06em]">
+          <h2 className="relative text-[clamp(4rem,13vw,9.5rem)] leading-[0.88] font-semibold tracking-[-0.036em]">
             Start
             <br />
             tracing.

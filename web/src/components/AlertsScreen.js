@@ -399,7 +399,7 @@ export default function AlertsScreen() {
     <section className="flex flex-col gap-5">
       <div className="tw-rise flex flex-wrap items-end justify-between gap-3" style={{ animationDelay: "0.1s" }}>
         <div>
-          <h1 className="text-3xl font-semibold tracking-[-0.03em]">Alerts</h1>
+          <h1 className="text-3xl font-semibold tracking-[-0.024em]">Alerts</h1>
           <p className="mt-1 text-sm text-muted">Get told when errors, slow calls or costs go past a limit you choose.</p>
         </div>
         {canEdit && data && (

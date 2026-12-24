@@ -51,15 +51,33 @@
   --color-bad: var(--bad);
   --color-bad-text: var(--bad-text);
   --color-yellow: var(--yellow);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-host-grotesk);
   --font-mono: var(--font-geist-mono);
 }
 
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-host-grotesk), "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  letter-spacing: -0.003em;
+  font-feature-settings: "kern" 1, "calt" 1;
+  text-rendering: optimizeLegibility;
   transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+@layer base {
+  /* Typography: neo-grotesques look best tight when big and open when small. */
+  h1, h2, h3, h4 { text-wrap: balance; font-feature-settings: "kern" 1, "calt" 1, "ss01" 1; }
+  h1, h2 { letter-spacing: -0.035em; line-height: 1.02; }
+  h3, h4 { letter-spacing: -0.018em; line-height: 1.2; }
+  p, li, dd { text-wrap: pretty; }
+  /* Numbers line up in columns (tables, stats, prices). */
+  table, .font-mono, [class*="tabular-nums"] { font-variant-numeric: tabular-nums; }
+  /* Small uppercase labels need air between the letters. */
+  .uppercase { letter-spacing: 0.08em; }
+  small, .text-xs { letter-spacing: 0.005em; }
 }
 
 /* ---- Motion (shared by every page) ---- */

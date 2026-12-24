@@ -24,7 +24,7 @@ export default function PromptsNav({ title, subtitle, children }) {
     <div className="tw-rise flex flex-col gap-4" style={{ animationDelay: "0.05s" }}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-semibold tracking-[-0.03em]">{title}</h1>
+          <h1 className="text-3xl font-semibold tracking-[-0.024em]">{title}</h1>
           {subtitle && <p className="mt-1 max-w-2xl text-sm text-muted">{subtitle}</p>}
         </div>
         {children}

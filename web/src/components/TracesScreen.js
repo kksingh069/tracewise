@@ -130,7 +130,7 @@ export default function TracesScreen() {
     <section className="flex flex-col gap-5">
       <div className="tw-rise flex flex-wrap items-end justify-between gap-4" style={{ animationDelay: "0.1s" }}>
         <div>
-          <h1 className="text-3xl font-semibold tracking-[-0.03em]">Traces</h1>
+          <h1 className="text-3xl font-semibold tracking-[-0.024em]">Traces</h1>
           <p className="mt-1 text-sm text-muted">One row per AI call. Open one to see every model it tried.</p>
         </div>
         <div className="flex gap-2">

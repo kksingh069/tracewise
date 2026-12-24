@@ -69,7 +69,7 @@ export default function ActivityScreen() {
   return (
     <section className="flex flex-col gap-5">
       <div className="tw-rise" style={{ animationDelay: "0.1s" }}>
-        <h1 className="text-3xl font-semibold tracking-[-0.03em]">Activity</h1>
+        <h1 className="text-3xl font-semibold tracking-[-0.024em]">Activity</h1>
         <p className="mt-1 text-sm text-muted">Every important change in this project: keys, people and settings. Newest first.</p>
       </div>
       <ErrorNote>{error}</ErrorNote>
