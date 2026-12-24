@@ -34,12 +34,31 @@ function readableError(status, data) {
   if (status === 429) return "Rate limited by Google (free tier). Try again in a minute.";
   if (status === 404) return "Google doesn't know this model name.";
   if (status === 400 || status === 403) return (data?.error?.message || `Google said ${status}`).slice(0, 200);
+  if (status >= 500) return `Google's model was busy, error ${status}`;
   return `Google returned ${status}`;
 }
 
 const userText = (text) => [{ role: "user", parts: [{ text }] }];
 
-export async function generate(model, text, { maxOutputTokens = 2048, json = null } = {}) {
+// Google sometimes answers 500/502/503/504 when a model is busy for a moment.
+// Those are worth trying again; a wrong key, a bad prompt or a free-tier limit are not.
+const BUSY = new Set([500, 502, 503, 504]);
+export const RETRY = { attempts: 3, waitMs: 1200, budgetMs: 25_000 }; // tests shorten waitMs
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+export async function generate(model, text, opts = {}) {
+  const started = Date.now();
+  let result;
+  for (let attempt = 1; attempt <= RETRY.attempts; attempt++) {
+    result = await generateOnce(model, text, opts);
+    const worthRetrying = BUSY.has(result.status) && Date.now() - started < RETRY.budgetMs;
+    if (result.ok || !worthRetrying || attempt === RETRY.attempts) break;
+    await sleep(RETRY.waitMs * attempt);
+  }
+  return { ...result, latencyMs: Date.now() - started };
+}
+
+async function generateOnce(model, text, { maxOutputTokens = 2048, json = null } = {}) {
   const started = Date.now();
   try {
     const data = await post(model, "generateContent", {
@@ -72,6 +91,7 @@ export async function generate(model, text, { maxOutputTokens = 2048, json = nul
       tokensIn: null,
       tokensOut: null,
       latencyMs: Date.now() - started,
+      status: e.status ?? null,
       error: e.name === "TimeoutError" ? "Took too long (over 40 s)" : e.message,
     };
   }
@@ -87,14 +107,26 @@ export async function countTokens(model, text) {
 }
 
 // For our own helper calls (rewrite, judge): ask for JSON and parse it.
+// If the helper model is busy or rate limited, the next-strongest model takes over,
+// so one busy model doesn't cost you the shorter prompt or the scores.
 export async function generateJson(model, text, schema, maxOutputTokens = 4096) {
-  const r = await generate(model, text, { maxOutputTokens, json: schema });
-  if (!r.ok) throw new Error(r.error || "No answer");
-  try {
-    return { data: JSON.parse(stripFences(r.text)), usage: r };
-  } catch {
-    throw new Error("The helper model didn't return valid JSON");
+  const backups = [...config.lab.models].reverse().filter((m) => m !== model);
+  let lastError = "No answer";
+  for (const m of [model, ...backups]) {
+    const r = await generate(m, text, { maxOutputTokens, json: schema });
+    if (r.ok) {
+      try {
+        return { data: JSON.parse(stripFences(r.text)), usage: r, model: m };
+      } catch {
+        lastError = "The helper model didn't return valid JSON";
+        continue;
+      }
+    }
+    lastError = r.error || "No answer";
+    // Only a busy model, a rate limit or a timeout is worth handing to another model.
+    if (!(BUSY.has(r.status) || r.status === 429 || /too long/.test(lastError))) break;
   }
+  throw new Error(lastError);
 }
 
 export const stripFences = (s) =>

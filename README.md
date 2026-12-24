@@ -141,7 +141,7 @@ npm run dev                  # http://localhost:3000
 
 | Where | Command | Tests |
 |---|---|---|
-| `api/` | `npm test` | 86, on an in-memory Postgres (PGlite), no database needed |
+| `api/` | `npm test` | 87, on an in-memory Postgres (PGlite), no database needed |
 | `packages/sdk/` | `npm test` | 9 |
 | `packages/sdk-python/` | `python -m unittest discover -s tests` | 11 |
 

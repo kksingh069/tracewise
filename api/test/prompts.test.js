@@ -25,6 +25,8 @@ const { runCheck } = await import("../src/services/evals.js");
 const [LITE, MID, TOP] = config.lab.models;
 let pg, server, google, base, cookie, viewerCookie, apiKey, projectId;
 const googleCalls = [];
+// How many "503 busy" replies a model gives before it answers (for the retry tests).
+const busy = {};
 
 // A stand-in for Google's Gemini API.
 function fakeGoogle(req, res) {
@@ -39,6 +41,10 @@ function fakeGoogle(req, res) {
 
     if (req.headers["x-goog-api-key"] !== "test-gemini-key") return reply({ error: { message: "bad key" } }, 403);
     if (method === "countTokens") return reply({ totalTokens: Math.ceil(text.length / 4) });
+    if (busy[model] > 0) {
+      busy[model]--;
+      return reply({ error: { message: "The model is overloaded." } }, 503);
+    }
 
     const schema = body.generationConfig?.responseSchema;
     const usage = { promptTokenCount: Math.ceil(text.length / 4), candidatesTokenCount: 40 };
@@ -220,6 +226,31 @@ test("Lab with testing: both prompts on every model, scored, cheapest good one p
   assert.equal(list.body.usedToday, 2);
   const one = await call("GET", `/v1/projects/career-os/lab/${body.run.id}`, undefined, viewerCookie);
   assert.equal(one.body.run.result.results.length, 6);
+});
+
+test("Lab: a busy model is tried again, and a busy helper hands over to the next model", async () => {
+  const { RETRY } = await import("../src/services/gemini.js");
+  const keep = RETRY.waitMs;
+  RETRY.waitMs = 5;
+  try {
+    // LITE is busy once, then answers: the retry hides the hiccup.
+    busy[LITE] = 1;
+    // The helper (TOP) stays busy: MID writes the shorter prompt and the scores instead.
+    busy[TOP] = 100;
+    const { status, body } = await call("POST", "/v1/projects/career-os/lab", { prompt: LONG, test: true });
+    assert.equal(status, 201);
+    const r = body.run.result;
+    assert.equal(r.shorter.prompt, "List 3 steps to learn SQL. Under 50 words.");
+    assert.ok(!r.rewriteError && !r.judgeError, "helper steps succeeded on the backup model");
+    const lite = r.results.filter((x) => x.model === LITE);
+    assert.ok(lite.every((x) => x.ok), "the retried model answered");
+    const top = r.results.filter((x) => x.model === TOP);
+    assert.ok(top.every((x) => !x.ok && /busy, error 503/.test(x.error)), "a model that stays busy says so plainly");
+  } finally {
+    RETRY.waitMs = keep;
+    busy[LITE] = 0;
+    busy[TOP] = 0;
+  }
 });
 
 test("Lab: viewers can't run it, bad models are refused, daily limit", async () => {

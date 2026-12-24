@@ -146,6 +146,7 @@
 - [x] Never shows anyone's traces, prompts or answers; privacy page says what the admin sees
 - [x] Works before the migration runs (last-seen errors are ignored)
 - [x] 6 new tests (86 in the API)
+- [x] Prompt Lab: retries when Google is busy (503), and helper steps hand over to the next model (87 tests)
 - [ ] Run `npm run migrate` on Neon (009)
 - [ ] Add `ADMIN_USER_IDS` in Vercel → tracewise-api, then redeploy
 
