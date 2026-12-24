@@ -141,3 +141,7 @@ body {
 .tw-edge.tw-on-accent { --edge-border: 0px; --edge-strong: 0.55; }
 /* Boxes that clip their content (tables that scroll sideways) draw the line just inside. */
 .tw-edge.tw-edge-inside { --edge-border: 0px; }
+
+/* Lets a row scroll sideways on phones without showing a scrollbar. */
+.tw-no-scrollbar { scrollbar-width: none; }
+.tw-no-scrollbar::-webkit-scrollbar { display: none; }

@@ -4,7 +4,7 @@
 //   left rail (logo, Overview, Traces, Alerts, Evals, Settings, theme switch)
 //   top bar (project switcher, you, sign out)
 // On phones the rail becomes a row of tabs under the top bar.
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { Bell, Check, ChevronDown, CircleUserRound, FolderKanban, History, House, ListChecks, LogOut, Plus, Rows3, Settings, Users } from "lucide-react";
@@ -68,10 +68,10 @@ function ProjectSwitcher({ project, projects }) {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="tw-edge flex min-h-10 items-center gap-2 rounded-full border border-line bg-card px-3.5 text-sm transition hover:border-muted data-[state=open]:border-muted"
+          className="tw-edge flex min-h-10 min-w-0 max-w-[55vw] items-center gap-2 rounded-full border border-line bg-card px-3.5 text-sm transition sm:max-w-none hover:border-muted data-[state=open]:border-muted"
         >
-          <span className="tw-live size-2 rounded-full bg-ok" aria-hidden="true" />
-          {project.name}
+          <span className="tw-live size-2 flex-none rounded-full bg-ok" aria-hidden="true" />
+          <span className="truncate">{project.name}</span>
           <ChevronDown className="size-3.5 text-muted" aria-hidden="true" />
         </button>
       </DropdownMenuTrigger>
@@ -101,6 +101,12 @@ export default function ProjectShell({ children }) {
   const { user, signOut } = useSession();
   const [project, setProject] = useState(null);
   const [projects, setProjects] = useState(null);
+  const tabsRef = useRef(null);
+
+  // Phones: slide the tab row so the page you're on is visible.
+  useEffect(() => {
+    tabsRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ inline: "center", block: "nearest" });
+  }, [pathname]);
 
   const reload = useCallback(
     () =>
@@ -150,23 +156,23 @@ export default function ProjectShell({ children }) {
 
         <main className="flex min-w-0 flex-1 flex-col gap-5">
           {/* Top bar */}
-          <header className="tw-rise flex flex-wrap items-center gap-3 px-1 pt-1">
-            <Link href="/app" aria-label="All projects" className="md:hidden">
+          <header className="tw-rise flex items-center gap-2 px-1 pt-1 sm:gap-3">
+            <Link href="/app" aria-label="All projects" className="flex-none md:hidden">
               <Logo size={40} />
             </Link>
             <ProjectSwitcher project={project} projects={projects} />
-            {project && project.role !== "owner" && <RoleBadge role={project.role} />}
-            <div className="flex-1" />
-            <span className="md:hidden">
+            {project && project.role !== "owner" && <span className="hidden sm:inline-flex"><RoleBadge role={project.role} /></span>}
+            <div className="min-w-0 flex-1" />
+            <span className="flex-none md:hidden">
               <ThemeToggle />
             </span>
             {user && (
-              <div className="flex items-center gap-3">
+              <div className="flex flex-none items-center gap-2 sm:gap-3">
                 {user.avatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={user.avatarUrl} alt="" width="40" height="40" className="size-10 rounded-full ring-2 ring-line" />
+                  <img src={user.avatarUrl} alt="" width="40" height="40" className="hidden size-10 rounded-full ring-2 ring-line sm:block" />
                 ) : (
-                  <span className="flex size-10 items-center justify-center rounded-full bg-pill text-sm font-semibold text-pill-ink">
+                  <span className="hidden size-10 items-center justify-center rounded-full bg-pill text-sm font-semibold text-pill-ink sm:flex">
                     {user.login.slice(0, 2).toUpperCase()}
                   </span>
                 )}
@@ -179,7 +185,7 @@ export default function ProjectShell({ children }) {
           </header>
 
           {/* Tabs instead of the rail on phones */}
-          <div className="tw-rise flex gap-2 overflow-x-auto md:hidden">
+          <div ref={tabsRef} className="tw-rise tw-no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 md:hidden">
             {items
               .filter((i) => !i.soon)
               .map(({ href, label, Icon, active }) => (

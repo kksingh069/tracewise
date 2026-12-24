@@ -254,16 +254,16 @@ export default function OverviewScreen() {
 
           {/* Row 2: endpoints */}
           {o.endpoints.length > 0 && (
-            <Card className="tw-rise flex-row items-center gap-5 py-3.5 pr-4 pl-6" style={{ animationDelay: "0.26s" }}>
-              <span className="w-20 flex-none text-sm text-muted">Endpoints</span>
-              <div className="grid flex-1 grid-cols-2 md:grid-cols-4">
+            <Card className="tw-rise flex-col items-stretch gap-3 py-4 sm:flex-row sm:items-center sm:gap-5 sm:py-3.5 sm:pr-4 sm:pl-6" style={{ animationDelay: "0.26s" }}>
+              <span className="flex-none text-sm text-muted sm:w-20">Endpoints</span>
+              <div className="grid flex-1 grid-cols-1 gap-1 min-[480px]:grid-cols-2 md:grid-cols-4 md:gap-0">
                 {o.endpoints.slice(0, 4).map((e, i) => {
                   const c = SERIES[i % SERIES.length];
                   return (
                     <Link
                       key={e.name}
                       href={`${base}/traces?q=${encodeURIComponent(e.name)}`}
-                      className="group flex min-h-13 items-center gap-3 border-l border-line px-4 py-1"
+                      className="group flex min-h-13 items-center gap-3 rounded-2xl px-2 py-1.5 transition hover:bg-card-2 md:rounded-none md:border-l md:border-line md:px-4 md:py-1 md:hover:bg-transparent"
                     >
                       <span className="flex size-10 flex-none items-center justify-center rounded-full font-mono text-[15px] font-semibold uppercase" style={{ background: c.fill, color: c.ink }}>
                         {e.name[0]}
@@ -279,7 +279,7 @@ export default function OverviewScreen() {
                   );
                 })}
               </div>
-              <Button variant="outline" size="icon" asChild>
+              <Button variant="outline" size="icon" asChild className="hidden sm:inline-flex">
                 <Link href={`${base}/traces`} aria-label="All traces">
                   <ChevronRight aria-hidden="true" />
                 </Link>

@@ -172,7 +172,7 @@ export default function TracesScreen() {
       ) : (
         <>
           <div className="tw-rise flex flex-wrap items-center gap-3" style={{ animationDelay: "0.14s" }}>
-            <div role="group" aria-label="Filter by status" className="tw-edge inline-flex items-center gap-1 rounded-full border border-line bg-card p-1">
+            <div role="group" aria-label="Filter by status" className="tw-edge tw-no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-line bg-card p-1">
               {FILTERS.map((f) => (
                 <button
                   key={f}
@@ -180,7 +180,7 @@ export default function TracesScreen() {
                   onClick={() => setStatus(f)}
                   aria-pressed={status === f}
                   className={cn(
-                    "inline-flex h-9 items-center gap-2 rounded-full px-4 text-[13px] font-medium transition",
+                    "inline-flex h-9 flex-none items-center gap-2 rounded-full px-3 text-[13px] font-medium transition sm:px-4",
                     status === f ? "bg-pill text-pill-ink" : "text-muted hover:text-text",
                   )}
                 >
