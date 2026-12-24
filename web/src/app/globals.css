@@ -109,7 +109,11 @@ body {
    A thin light line on the top-left edge that fades out towards the right and bottom,
    as if lit from the top-left. It's a 1px gradient "border" drawn by ::before and cut
    out with a mask, so only the edge shows — not a shadow. Sits on top of border-line. */
-.tw-edge { position: relative; isolation: isolate; }
+/* In the "components" layer, so Tailwind's own classes (absolute, sticky, fixed) win:
+   a floating chip or the sticky sidebar keeps its position and still gets the edge. */
+@layer components {
+  .tw-edge { position: relative; isolation: isolate; }
+}
 .tw-edge::before {
   content: "";
   position: absolute;

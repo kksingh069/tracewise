@@ -238,7 +238,7 @@ export default function Home() {
               <span className="font-mono text-[13px] tracking-[0.08em] text-accent uppercase">Setup</span>
               <h3 className="text-[28px] font-semibold tracking-[-0.02em]">A few lines. Any model.</h3>
             </div>
-            <pre className="tw-edge overflow-x-auto rounded-2xl border border-line bg-card-2 p-5 font-mono text-[13px] leading-7 whitespace-pre">{CODE}</pre>
+            <pre className="tw-edge overflow-hidden rounded-2xl border border-line bg-card-2 p-5 font-mono text-[12.5px] leading-7 break-words whitespace-pre-wrap">{CODE}</pre>
             <Link href="/docs" className="group inline-flex w-fit items-center gap-1.5 text-sm text-accent">
               Read the docs <ArrowRight className="size-4 transition group-hover:translate-x-1" aria-hidden="true" />
             </Link>
