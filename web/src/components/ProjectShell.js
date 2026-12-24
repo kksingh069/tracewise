@@ -108,7 +108,7 @@ export default function ProjectShell({ children }) {
     // Only the row scrolls sideways; scrollIntoView would also move the page.
     const row = tabsRef.current;
     const tab = row?.querySelector('[aria-current="page"]');
-    if (tab) row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.clientWidth) / 2, behavior: "smooth" });
+    if (tab) row.scrollTo({ left: tab.offsetLeft - row.offsetLeft - (row.clientWidth - tab.clientWidth) / 2, behavior: "smooth" });
   }, [pathname]);
 
   const reload = useCallback(
