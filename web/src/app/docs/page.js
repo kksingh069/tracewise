@@ -30,7 +30,7 @@ function Code({ children, title }) {
   return (
     <figure className="tw-edge my-4 overflow-hidden rounded-2xl border border-line bg-card-2">
       {title && <figcaption className="border-b border-line px-4 py-2 font-mono text-xs text-muted">{title}</figcaption>}
-      <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed">{children}</pre>
+      <pre className="p-4 font-mono text-[12.5px] leading-relaxed break-words whitespace-pre-wrap sm:overflow-x-auto sm:text-[13px] sm:break-normal sm:whitespace-pre">{children}</pre>
     </figure>
   );
 }
@@ -45,34 +45,51 @@ function H2({ id, children }) {
   );
 }
 
-const P = ({ children }) => <p className="mt-3 leading-relaxed text-muted [&_code]:font-mono [&_code]:text-[13px] [&_code]:text-text [&_strong]:font-medium [&_strong]:text-text">{children}</p>;
+const P = ({ children }) => <p className="mt-3 leading-relaxed break-words text-muted [&_code]:font-mono [&_code]:text-[13px] [&_code]:text-text [&_strong]:font-medium [&_strong]:text-text">{children}</p>;
 
 function Table({ head, rows }) {
   return (
-    <div className="tw-edge tw-edge-inside my-4 overflow-x-auto rounded-2xl border border-line">
-      <table className="w-full text-left text-sm">
-        <thead className="bg-card-2 text-xs text-muted">
-          <tr>
-            {head.map((h) => (
-              <th key={h} className="px-4 py-2.5 font-medium">
-                {h}
-              </th>
+    <>
+      {/* Phones: one small card per row, so nothing is cut off. */}
+      <dl className="my-4 flex flex-col gap-2 sm:hidden">
+        {rows.map((r, i) => (
+          <div key={i} className="tw-edge rounded-2xl border border-line bg-card-2 px-4 py-3">
+            <dt className="font-mono text-[13px] break-words">{r[0]}</dt>
+            {r.slice(1).map((c, j) => (
+              <dd key={j} className="mt-1 text-sm leading-relaxed text-muted">
+                {r.length > 2 && <span className="text-xs text-muted/70">{head[j + 1]}: </span>}
+                {c}
+              </dd>
             ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, i) => (
-            <tr key={i} className="border-t border-line align-top">
-              {r.map((c, j) => (
-                <td key={j} className={j === 0 ? "px-4 py-2.5 font-mono text-[13px] whitespace-nowrap" : "px-4 py-2.5 text-muted"}>
-                  {c}
-                </td>
+          </div>
+        ))}
+      </dl>
+      {/* Bigger screens: a normal table. */}
+      <div className="tw-edge tw-edge-inside my-4 hidden overflow-x-auto rounded-2xl border border-line sm:block">
+        <table className="w-full text-left text-sm">
+          <thead className="bg-card-2 text-xs text-muted">
+            <tr>
+              {head.map((h) => (
+                <th key={h} className="px-4 py-2.5 font-medium">
+                  {h}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={i} className="border-t border-line align-top">
+                {r.map((c, j) => (
+                  <td key={j} className={j === 0 ? "px-4 py-2.5 font-mono text-[13px] whitespace-nowrap" : "px-4 py-2.5 text-muted"}>
+                    {c}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }
 
@@ -92,7 +109,7 @@ export default function DocsPage() {
         </div>
       </header>
 
-      <div className="mt-12 grid gap-12 lg:grid-cols-[220px_minmax(0,1fr)]">
+      <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-8 sm:mt-12 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12">
         <nav aria-label="On this page" className="lg:sticky lg:top-8 lg:self-start">
           <ul className="tw-no-scrollbar flex gap-2 overflow-x-auto lg:flex-col lg:gap-1">
             {SECTIONS.map(([id, label]) => (
@@ -106,7 +123,7 @@ export default function DocsPage() {
         </nav>
 
         <article className="tw-rise min-w-0 max-w-3xl">
-          <h1 className="text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">Connect your app</h1>
+          <h1 className="text-[2.5rem] leading-tight font-semibold tracking-[-0.03em] sm:text-5xl">Connect your app</h1>
           <P>
             Tracewise works with <strong>any app, in any language, hosted anywhere</strong>: Vercel, AWS, your own server. Your code can live on
             GitHub, Bitbucket, GitLab or nowhere at all; Tracewise never reads it. Your app sends traces to Tracewise with an API key, and that&apos;s the
@@ -114,7 +131,7 @@ export default function DocsPage() {
           </P>
 
           <H2 id="start">Quick start</H2>
-          <ol className="mt-4 flex list-decimal flex-col gap-3 pl-5 text-muted marker:font-mono marker:text-accent [&_code]:font-mono [&_code]:text-[13px] [&_code]:text-text">
+          <ol className="mt-4 flex list-decimal flex-col gap-3 pl-5 break-words text-muted marker:font-mono marker:text-accent [&_code]:font-mono [&_code]:text-[13px] [&_code]:text-text">
             <li>
               <Link href="/" className="text-accent">Sign in</Link> with GitHub or Google.
             </li>
