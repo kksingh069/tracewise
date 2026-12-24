@@ -1,72 +1,167 @@
 # Tracewise
 
-**Every AI call, in plain sight.** Tracewise records each AI call your app makes — prompt, response, model, latency, tokens, cost at paid rates, and every fallback between models — so you can find slow calls, catch silent failures and test prompts before users see them.
+**Every AI call, in plain sight.** Tracewise records each AI call your app makes: the prompt, the response, which models were tried, which one answered, latency, tokens and cost at paid rates. You can find slow calls, catch silent fallbacks and test prompts before your users notice anything.
 
-Built for apps that run on free-tier models (Gemini, Groq, Ollama). Free and open source.
+Built for apps that run on free-tier models (Gemini, Groq, Ollama). Free and open source (MIT).
 
-> Status: **Phase 0 — setup.** The web app, API and database are connected. See [docs/ROADMAP.md](docs/ROADMAP.md).
+**[Open Tracewise](https://tracewise-web.vercel.app)** · [Case study](https://tracewise-web.vercel.app/case-study) · [Docs](https://tracewise-web.vercel.app/docs) · [API health](https://tracewise-api-ten.vercel.app/health)
 
-## What's inside
+![Tracewise overview dashboard](docs/images/overview.png)
 
-| Folder | What it is | Tech |
-|---|---|---|
-| `api/` | Backend: receives traces, serves the dashboard's data | Express 5, plain SQL, Neon Postgres |
-| `web/` | Frontend: dashboard and landing page | Next.js 16 (JavaScript), Tailwind CSS |
-| `docs/` | How it works and why it was built this way | Markdown |
+<sub>Screenshots use sample data from a local test run.</sub>
 
-`api/` and `web/` are separate apps with their own `package.json`, deployed as two Vercel projects.
+## What it does
 
-## Run it on your computer
+| | |
+|---|---|
+| **Traces** | Every call with its prompt, answer, tokens, user and prompt version. Filters, search and CSV export. |
+| **Fallback timeline** | Each model a call tried, in order, with the error (429, timeout) and the time it cost. |
+| **Overview** | Calls, success rate, p95 latency, tokens, cost at paid rates, endpoints and plain-language insights. |
+| **Users & sessions** | Which users make the most calls, hit the most errors and cost the most. |
+| **Prompts** | Compare prompt versions on real traffic. The **Prompt Lab** suggests the cheapest model that answers well and a shorter prompt. **Evals** check versions against your own inputs and rules. |
+| **Alerts & budgets** | Slack or Discord messages when error rate, latency or fallbacks cross a line, or a monthly budget runs low. |
+| **Teams** | Owner, member and viewer roles, with an audit log of who changed what. |
+| **Privacy** | The SDKs mask emails, phone numbers and keys before anything leaves your app. Traces are kept 7, 30 or 90 days. |
 
-You need **Node.js 20.19 or newer** (`node -v`).
+<table>
+<tr>
+<td><img src="docs/images/trace-detail.png" alt="One trace with its fallback timeline"></td>
+<td><img src="docs/images/prompt-lab.png" alt="Prompt Lab result"></td>
+</tr>
+<tr>
+<td align="center"><sub>One call: the first model hit a rate limit, the second answered</sub></td>
+<td align="center"><sub>Prompt Lab: cheapest good model and a shorter prompt</sub></td>
+</tr>
+<tr>
+<td><img src="docs/images/traces.png" alt="Traces list"></td>
+<td><img src="docs/images/prompt-versions.png" alt="Prompt versions compared"></td>
+</tr>
+<tr>
+<td align="center"><sub>Traces with filters</sub></td>
+<td align="center"><sub>Prompt versions compared on real calls</sub></td>
+</tr>
+</table>
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  A["Your app<br/>+ Tracewise SDK<br/>(JavaScript or Python)"] -- "HTTPS + API key<br/>(in the background)" --> B["Tracewise API<br/>Express 5 on Vercel"]
+  B -- "SQL" --> C[("Postgres<br/>Neon")]
+  D["Dashboard<br/>Next.js 16 on Vercel"] -- "/api/... (same site)" --> B
+  B -- "alerts" --> E["Slack / Discord"]
+  B -- "Prompt Lab & evals" --> F["Gemini API"]
+  G["Vercel cron<br/>(daily)"] --> B
+```
+
+- The SDK never sits between your app and the model. It only watches the call and sends a summary afterwards, in batches, so your users never wait for it, and if Tracewise is down nothing breaks.
+- Every number on the dashboard comes from a SQL function in `api/db/migrations/`, so the logic lives in one place and is tested.
+- The dashboard talks only to its own website address; `/api/...` is forwarded to the API, so the sign-in cookie is never "third-party".
+
+## Add it to your app
+
+**JavaScript** (Node 18+, zero dependencies), from [`packages/sdk`](packages/sdk):
+
+```js
+import { createTracewise } from "tracewise-js";
+
+const tw = createTracewise({ apiKey: process.env.TRACEWISE_API_KEY });
+
+const plan = await tw.trace("roadmap_draft", async (span) => {
+  span.setInput({ prompt });
+  for (const model of ["gemini-3.8-flash", "gemini-3.7-flash"]) {
+    try {
+      return await span.attempt(model, () => callGemini(model, prompt), { provider: "gemini" });
+    } catch {} // try the next model
+  }
+  throw new Error("All models failed");
+});
+```
+
+**Python** (3.9+, standard library only), from [`packages/sdk-python`](packages/sdk-python):
+
+```bash
+pip install "git+https://github.com/kksingh069/tracewise#subdirectory=packages/sdk-python"
+```
+
+```python
+from tracewise import Tracewise
+
+tw = Tracewise(api_key=os.environ["TRACEWISE_API_KEY"])
+
+with tw.trace("roadmap_draft", user=user_id) as span:
+    answer = span.attempt("gemini-3.7-flash", lambda: call_gemini(prompt), provider="gemini")
+```
+
+Get the API key in Tracewise → your project → Settings → API keys. The full guide is on the [docs page](https://tracewise-web.vercel.app/docs).
+
+## Run it yourself
+
+You need **Node.js 20.19 or newer** and a free [Neon](https://neon.tech) Postgres database.
 
 **1. Backend**
 
 ```bash
 cd api
 npm install
-copy env.example .env        # on Mac/Linux: cp env.example .env
+cp env.example .env          # Windows: copy env.example .env
 ```
 
-Open `api/.env` and paste your Neon connection string into `DATABASE_URL`. Then:
+Fill in `api/.env`:
+
+| Setting | Needed? | Where it comes from |
+|---|---|---|
+| `DATABASE_URL` | Yes | Neon → your project → Connect |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Yes (for sign-in) | GitHub → Settings → Developer settings → OAuth Apps. Callback: `http://localhost:3000/api/auth/github/callback` |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional | Google Cloud → Credentials → OAuth client (Web). Callback: `http://localhost:3000/api/auth/google/callback` |
+| `GEMINI_API_KEY` | Optional | Free key from [Google AI Studio](https://aistudio.google.com/apikey). Turns on the Prompt Lab and evals |
+| `CRON_SECRET` | Optional | Any long random string. Protects the daily job |
 
 ```bash
-npm run migrate              # creates the tables
+npm run migrate              # creates the tables and SQL functions
 npm run dev                  # API on http://localhost:4000
 ```
 
-Check it: open http://localhost:4000/health — you should see `"database":"connected"`.
+Check it: http://localhost:4000/health should say `"database":"connected"`.
 
-**2. Frontend** (in a second terminal)
+**2. Dashboard** (second terminal)
 
 ```bash
 cd web
 npm install
-copy env.example .env.local  # on Mac/Linux: cp env.example .env.local
-npm run dev                  # web app on http://localhost:3000
+cp env.example .env.local    # Windows: copy env.example .env.local
+npm run dev                  # http://localhost:3000
 ```
 
-Open http://localhost:3000 — all three status rows should be green.
+**3. Deploy** (optional): import the repo into Vercel twice, once with root folder `api`, once with `web`. Put the same settings in each project's Environment Variables, and set `API_URL` in the web project to the API's address.
 
-## Scripts
+## Tests
 
-| Where | Command | Does |
+| Where | Command | Tests |
 |---|---|---|
-| `api/` | `npm run dev` | Start the API and restart on file changes |
-| `api/` | `npm run migrate` | Run new SQL files in `db/migrations/` |
-| `api/` | `npm test` | Run the API tests (no database needed) |
-| `web/` | `npm run dev` | Start the web app |
-| `web/` | `npm run build` | Production build |
-| `web/` | `npm run lint` | Check the code |
+| `api/` | `npm test` | 80, on an in-memory Postgres (PGlite), no database needed |
+| `packages/sdk/` | `npm test` | 9 |
+| `packages/sdk-python/` | `python -m unittest discover -s tests` | 11 |
+
+## Folders
+
+| Folder | What it is | Tech |
+|---|---|---|
+| `api/` | Receives traces, serves the dashboard's data, sends alerts | Express 5, plain SQL, Neon Postgres, zod |
+| `web/` | Landing page, docs and dashboard | Next.js 16 (JavaScript), Tailwind CSS v4 |
+| `packages/sdk/` | JavaScript SDK | No dependencies |
+| `packages/sdk-python/` | Python SDK | No dependencies |
+| `docs/` | How it works and why | Markdown |
 
 ## Docs
 
-- [Architecture](docs/ARCHITECTURE.md) — the pieces and how a trace flows through them
-- [Database](docs/DATABASE.md) — every table and why it exists
-- [Decisions](docs/DECISIONS.md) — the choices made and the reasons
-- [Roadmap](docs/ROADMAP.md) — phases and what's done
-- [Study guide](docs/STUDY_GUIDE.md) — plain-language explanation of everything
+- [Case study](https://tracewise-web.vercel.app/case-study): the problem, the design and the hard parts
+- [Architecture](docs/ARCHITECTURE.md): the pieces and how a trace flows through them
+- [Database](docs/DATABASE.md): every table and why it exists
+- [Decisions](docs/DECISIONS.md): the choices made and the reasons
+- [Roadmap](docs/ROADMAP.md): phases and what's done
+- [Study guide](docs/STUDY_GUIDE.md): plain-language explanation of everything
 
 ## License
 
-MIT
+MIT · Built by [Krishna Kant Singh](https://www.linkedin.com/in/krishna-kant2/)

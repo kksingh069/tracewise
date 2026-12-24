@@ -446,6 +446,7 @@ export default function Home() {
         <div className="flex flex-wrap items-center gap-5">
           <Link href="/docs" className="hover:text-text">Docs</Link>
           <a href={REPO} className="hover:text-text">GitHub</a>
+          <Link href="/case-study" className="hover:text-text">Case study</Link>
           <Link href="/privacy" className="hover:text-text">Privacy</Link>
           <Link href="/terms" className="hover:text-text">Terms</Link>
           <ApiStatus compact />

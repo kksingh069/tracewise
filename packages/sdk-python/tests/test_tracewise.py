@@ -152,6 +152,8 @@ class TestTracewise(unittest.TestCase):
         self.assertEqual(t["status"], "success")
 
     def test_big_queues_go_in_several_requests(self):
+        # A big max_batch, so the background thread doesn't send part of the queue early.
+        self.tw = Tracewise(api_key="tw_live_test", endpoint=self.url, flush_interval=60, max_batch=10_000)
         for i in range(130):
             with self.tw.trace(f"t{i}"):
                 pass
