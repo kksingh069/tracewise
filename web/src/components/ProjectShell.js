@@ -105,7 +105,10 @@ export default function ProjectShell({ children }) {
 
   // Phones: slide the tab row so the page you're on is visible.
   useEffect(() => {
-    tabsRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ inline: "center", block: "nearest" });
+    // Only the row scrolls sideways; scrollIntoView would also move the page.
+    const row = tabsRef.current;
+    const tab = row?.querySelector('[aria-current="page"]');
+    if (tab) row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.clientWidth) / 2, behavior: "smooth" });
   }, [pathname]);
 
   const reload = useCallback(
