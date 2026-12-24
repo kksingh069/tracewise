@@ -338,7 +338,8 @@ function NotSetUp() {
       <div className="flex flex-col gap-1.5 text-sm">
         <span className="font-medium">The Lab isn&apos;t switched on for this server yet</span>
         <span className="text-muted">
-          It needs a free Gemini API key in the Tracewise API&apos;s settings (<code className="font-mono">GEMINI_API_KEY</code>). Until then you still get the
+          It needs a free Groq or Gemini API key in the Tracewise API&apos;s settings (<code className="font-mono">GROQ_API_KEY</code> or{" "}
+          <code className="font-mono">GEMINI_API_KEY</code>). Until then you still get the
           token estimate and tips as you type.
         </span>
       </div>
@@ -422,7 +423,7 @@ export default function LabScreen() {
 
   return (
     <section className="flex flex-col gap-5">
-      <PromptsNav title="Prompt Lab" subtitle="Paste a prompt. See its exact token count, a shorter version, and which model gives a good answer for the least money." />
+      <PromptsNav title="Prompt Lab" subtitle="Paste a prompt. See its token count, a shorter version, and which model gives a good answer for the least money." />
 
       {!info.enabled && <NotSetUp />}
 
@@ -496,7 +497,7 @@ export default function LabScreen() {
         </div>
         <p className="text-xs text-muted">
           {!canRun ? "Viewers can look at past runs; members and owners can run the Lab. " : ""}
-          {left} of {info.limitPerDay} runs left today for this project. Prompts are sent to Google to count and answer; don&apos;t paste secrets or personal data.
+          {left} of {info.limitPerDay} runs left today for this project. Prompts are sent to Google and Groq to count and answer; don&apos;t paste secrets or personal data.
         </p>
       </Card>
 

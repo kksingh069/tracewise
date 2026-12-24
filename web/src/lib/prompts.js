@@ -17,6 +17,7 @@ export const pct = (x) => `${Math.round(x * 100)}%`;
 
 // "gemini-3.5-flash-lite" → "3.5 Flash-Lite" (keeps unknown names as they are).
 export function shortModel(name) {
+  if (/gpt-oss-/.test(name || "")) return name.replace(/^.*gpt-oss-/, "GPT-OSS ").toUpperCase();
   const m = /^gemini-([\d.]+)-(.+)$/.exec(name || "");
   if (!m) return name;
   const rest = m[2].replace(/(^|-)(\w)/g, (_, dash, c) => `${dash}${c.toUpperCase()}`);

@@ -8,6 +8,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 
 process.env.WEB_URL = "http://localhost:3000";
+delete process.env.GROQ_API_KEY;
 process.env.WEB_ORIGIN = "http://localhost:3000";
 process.env.CRON_SECRET = "cron-test-secret";
 delete process.env.DATABASE_URL;
@@ -278,6 +279,73 @@ const EVAL = {
     { type: "judge", value: "Gives practical steps" },
   ],
 };
+
+test("Groq is asked first to shorten and score; any Groq failure goes to Gemini", async () => {
+  const asked = [];
+  let groqReply = null; // null = answer properly, a number = fail with that status
+  const groq = http.createServer((req, res) => {
+    let raw = "";
+    req.on("data", (c) => (raw += c));
+    req.on("end", () => {
+      const body = JSON.parse(raw);
+      asked.push({ auth: req.headers.authorization, url: req.url, body });
+      const send = (status, obj) => res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(obj));
+      if (groqReply) return send(groqReply, { error: { message: "no" } });
+      const schema = body.response_format?.json_schema?.schema;
+      const text = body.messages[0].content;
+      const content = schema?.properties?.shorter_prompt
+        ? JSON.stringify({ task: "plan", difficulty: "medium", answer_length: "short", shorter_prompt: "Groq: SQL steps.", changes: [] })
+        : schema?.properties?.scores
+          ? JSON.stringify({ scores: [...text.matchAll(/<<<ANSWER (\w)\n/g)].map(([, id]) => ({ id, score: 9, reason: "groq" })) })
+          : "Groq answer";
+      send(200, { choices: [{ message: { content } }], usage: { prompt_tokens: 20, completion_tokens: 10 } });
+    });
+  });
+  await new Promise((r) => groq.listen(0, "127.0.0.1", r));
+  const keep = { ...config.lab.groq };
+  Object.assign(config.lab.groq, { apiKey: "test-groq-key", endpoint: `http://127.0.0.1:${groq.address().port}` });
+  const GPT = config.lab.groq.model;
+  try {
+    const info = (await call("GET", "/v1/projects/career-os/lab")).body;
+    assert.deepEqual(info.models, [LITE, GPT, MID, TOP]);
+    assert.equal(info.helperModel, GPT);
+
+    // Groq works: it writes the shorter prompt and the scores; Gemini isn't asked for either.
+    let r = (await call("POST", "/v1/projects/career-os/lab", { prompt: LONG, test: true })).body.run.result;
+    assert.equal(r.shorter.prompt, "Groq: SQL steps.");
+    assert.ok(r.results.every((x) => x.ok && x.scoreReason === "groq"));
+    const own = r.results.find((x) => x.model === GPT && x.variant === "original");
+    assert.equal(own.text, "Groq answer");
+    assert.ok(Math.abs(own.costUsd - (20 * 0.15 + 10 * 0.6) / 1e6) < 1e-12);
+    const helper = asked.find((a) => a.body.response_format);
+    assert.equal(helper.auth, "Bearer test-groq-key");
+    assert.equal(helper.url, "/chat/completions");
+    const { strict, schema } = helper.body.response_format.json_schema;
+    assert.equal(strict, true);
+    assert.equal(schema.type, "object");
+    assert.equal(schema.additionalProperties, false);
+    assert.equal(schema.properties.changes.items.type, "string");
+
+    // Groq fails, whatever the reason: Gemini does the same job.
+    for (const status of [400, 401, 413, 429, 503]) {
+      groqReply = status;
+      r = (await call("POST", "/v1/projects/career-os/lab", { prompt: LONG })).body.run.result;
+      assert.equal(r.rewriteError, null, `status ${status}`);
+      assert.equal(r.shorter.prompt, "List 3 steps to learn SQL. Under 50 words.");
+    }
+
+    // Only a Groq key: the Lab still works.
+    groqReply = null;
+    config.lab.apiKey = "";
+    const only = (await call("GET", "/v1/projects/career-os/lab")).body;
+    assert.equal(only.enabled, true);
+    assert.deepEqual(only.models, [GPT]);
+  } finally {
+    config.lab.apiKey = "test-gemini-key";
+    Object.assign(config.lab.groq, keep);
+    groq.close();
+  }
+});
 
 test("evals: rules are checked when saving", async () => {
   const noInput = await call("POST", "/v1/projects/career-os/evals", { ...EVAL, variants: [{ label: "v1", template: "no placeholder" }] });

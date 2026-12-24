@@ -11,6 +11,7 @@ export const PRICES = {
   "gemini-3.5-flash-lite": { input: 0.1, output: 0.4 },
   "gemini-3.7-flash": { input: 0.3, output: 2.5 },
   "gemini-2.5-flash": { input: 0.3, output: 2.5 },
+  "gpt-oss-120b": { input: 0.15, output: 0.6 },
   "llama-3.3-70b": { input: 0.59, output: 0.79 },
 };
 

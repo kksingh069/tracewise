@@ -23,7 +23,7 @@ import { evalRunBody, evalSetBody, idParam, labBody, retentionBody, versionsQuer
 import { requireUser, sameOrigin } from "../middleware/auth.js";
 import * as audit from "../models/audit.js";
 import * as prompts from "../models/prompts.js";
-import { labEnabled, helperModel } from "../services/gemini.js";
+import { labEnabled, helperModel, offeredModels } from "../services/gemini.js";
 import { analyze } from "../services/lab.js";
 import { CHECK_TYPES, runEval } from "../services/evals.js";
 import { myProject } from "./projects.js";
@@ -85,7 +85,7 @@ promptsRouter.get(
     const [runs, usedToday] = await Promise.all([prompts.listLabRuns(project.id), prompts.labRunsToday(project.id)]);
     res.json({
       enabled: labEnabled(),
-      models: config.lab.models,
+      models: offeredModels(),
       helperModel: helperModel(),
       usedToday,
       limitPerDay: config.limits.labRunsPerDay,
@@ -99,12 +99,12 @@ promptsRouter.post(
   route(async (req, res) => {
     const project = await myProject(req, "member");
     requireLab();
-    const body = validate(labBody(config.lab.models), req.body);
+    const body = validate(labBody(offeredModels()), req.body);
     if ((await prompts.labRunsToday(project.id)) >= config.limits.labRunsPerDay) {
       throw new HttpError(429, "lab_limit", `This project used its ${config.limits.labRunsPerDay} Lab checks for today. Try again tomorrow.`);
     }
     // Keep the server's order (cheapest first), whatever order they were picked in.
-    const models = body.models ? config.lab.models.filter((m) => body.models.includes(m)) : config.lab.models;
+    const models = body.models ? offeredModels().filter((m) => body.models.includes(m)) : offeredModels();
     const result = await analyze(body.prompt, models, { test: body.test });
     const run = await prompts.addLabRun(project.id, req.user.id, body.prompt, body.test, { models, ...result });
     res.status(201).json({ run: { id: run.id, created_at: run.created_at, prompt: body.prompt, tested: body.test, result: { models, ...result } } });
@@ -132,7 +132,7 @@ promptsRouter.get(
     res.json({
       sets,
       enabled: labEnabled(),
-      models: config.lab.models,
+      models: offeredModels(),
       checkTypes: CHECK_TYPES,
       limits: {
         sets: config.limits.evalSetsPerProject,
@@ -201,11 +201,11 @@ promptsRouter.post(
     requireLab();
     const set = await prompts.getSet(project.id, validate(idParam, req.params.setId));
     if (!set) throw new HttpError(404, "eval_not_found", "That eval does not exist.");
-    const body = validate(evalRunBody(config.lab.models), req.body);
+    const body = validate(evalRunBody(offeredModels()), req.body);
     if ((await prompts.evalRunsToday(project.id)) >= config.limits.evalRunsPerDay) {
       throw new HttpError(429, "eval_run_limit", `This project used its ${config.limits.evalRunsPerDay} eval runs for today. Try again tomorrow.`);
     }
-    const models = config.lab.models.filter((m) => body.models.includes(m));
+    const models = offeredModels().filter((m) => body.models.includes(m));
     const { summary, results, judgeError } = await runEval(set, models);
     const run = await prompts.addEvalRun(project.id, set.id, req.user.id, models, summary, results);
     res.status(201).json({ run: { id: run.id, set_id: set.id, created_at: run.created_at, models, summary, results, judgeError } });

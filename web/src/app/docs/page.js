@@ -305,7 +305,7 @@ return Response.json(result);`}</Code>
             &quot;planner v2&quot; really beat v1.
           </P>
           <P>
-            The <strong>Lab</strong> takes any prompt and gives you its exact token count on each model, a shorter version that asks for the same thing,
+            The <strong>Lab</strong> takes any prompt and gives you its token count on each model (exact for Gemini, estimated for GPT-OSS), a shorter version that asks for the same thing,
             and a model to use. With testing on, both prompts run on every model and a grader scores each answer 1–10{" "}
             <strong>without knowing which model wrote it</strong>. Tracewise then picks the cheapest answer within 1 point of the best one.
           </P>
@@ -315,7 +315,7 @@ return Response.json(result);`}</Code>
             practical steps&quot;, passes at 7/10). Run it after every prompt change.
           </P>
           <P>
-            The Lab and evals use Google&apos;s Gemini models with the Tracewise server&apos;s own key, so prompts you type there are sent to Google. Don&apos;t
+            The Lab and evals use GPT-OSS on Groq and Google&apos;s Gemini models with the Tracewise server&apos;s own keys, so prompts you type there are sent to Groq and Google. Don&apos;t
             paste secrets or personal data. Each project gets 20 Lab runs and 10 eval runs a day.
           </P>
 

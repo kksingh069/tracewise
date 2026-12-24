@@ -13,7 +13,7 @@ export const metadata = {
 const REPO = "https://github.com/kksingh069/tracewise";
 
 const NUMBERS = [
-  ["109", "automated tests (87 API, 10 JavaScript SDK, 12 Python SDK)"],
+  ["110", "automated tests (88 API, 10 JavaScript SDK, 12 Python SDK)"],
   ["8", "SQL migrations, with stored functions for every dashboard number"],
   ["2", "SDKs, both with zero dependencies"],
   ["₹0", "to run: Vercel, Neon and free model APIs"],
@@ -150,7 +150,7 @@ export default function CaseStudyPage() {
         <div className="mt-2 grid gap-2 md:grid-cols-3">
           <Box title="Dashboard" sub="Next.js 16. Overview, traces, users, prompts, alerts, team, activity." />
           <Box title="Slack / Discord" sub="Alert messages: once when a rule breaks, once when it recovers." />
-          <Box title="Gemini" sub="Only for the Prompt Lab and evals, with the server's own key." />
+          <Box title="Groq, then Gemini" sub="Only for the Prompt Lab and evals, with the server's own keys." />
         </div>
         <p className="mt-4 text-sm text-muted">
           Your app keeps calling the model directly. Tracewise is told what happened afterwards, so it can never slow down or break a call.

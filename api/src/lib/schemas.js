@@ -91,12 +91,12 @@ export const userRefParam = z.string().min(1).max(200);
 // ---- Phase 9: prompts ----
 export const versionsQuery = z.object({ range: z.enum(["7d", "30d", "90d"]).default("30d") });
 
-// Models must be ones this server offers (config.lab.models).
+// Models must be ones this server offers (offeredModels() in services/gemini.js).
 export const labModels = (allowed) =>
   z
     .array(z.string())
     .min(1, "pick at least one model")
-    .max(3, "pick up to 3 models")
+    .max(4, "pick up to 4 models")
     .refine((list) => list.every((m) => allowed.includes(m)), "has a model this server doesn't offer")
     .refine((list) => new Set(list).size === list.length, "has the same model twice");
 

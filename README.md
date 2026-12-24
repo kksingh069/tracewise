@@ -116,6 +116,7 @@ Fill in `api/.env`:
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Yes (for sign-in) | GitHub → Settings → Developer settings → OAuth Apps. Callback: `http://localhost:3000/api/auth/github/callback` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional | Google Cloud → Credentials → OAuth client (Web). Callback: `http://localhost:3000/api/auth/google/callback` |
 | `GEMINI_API_KEY` | Optional | Free key from [Google AI Studio](https://aistudio.google.com/apikey). Turns on the Prompt Lab and evals |
+| `GROQ_API_KEY` | Optional | Free key from [Groq](https://console.groq.com/keys). The Lab then asks Groq first and uses Gemini as the backup |
 | `CRON_SECRET` | Optional | Any long random string. Protects the daily job |
 | `ADMIN_USER_IDS` | Optional | Your Tracewise user id (see `/api/v1/me` after signing in). Opens the admin page at `/app/admin` |
 
@@ -141,7 +142,7 @@ npm run dev                  # http://localhost:3000
 
 | Where | Command | Tests |
 |---|---|---|
-| `api/` | `npm test` | 87, on an in-memory Postgres (PGlite), no database needed |
+| `api/` | `npm test` | 88, on an in-memory Postgres (PGlite), no database needed |
 | `packages/sdk/` | `npm test` | 10 |
 | `packages/sdk-python/` | `python -m unittest discover -s tests` | 12 |
 

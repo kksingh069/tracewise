@@ -50,16 +50,22 @@ export const config = {
   },
   // Vercel's daily scheduled check sends this secret, so nobody else can trigger it.
   cronSecret: process.env.CRON_SECRET || "",
-  // Prompt Lab and evals call Google's Gemini models with THIS server's key.
-  // Without GEMINI_API_KEY the Lab pages show "not set up" and nothing is called.
+  // Prompt Lab and evals call Groq and Google's Gemini with THIS server's keys.
+  // Shortening prompts and scoring answers tries Groq first, then Gemini.
+  // With neither key the Lab pages show "not set up" and nothing is called.
   lab: {
-    apiKey: process.env.GEMINI_API_KEY || "",
-    // Cheapest first, strongest last. Change with LAB_MODELS="a,b,c".
+    groq: {
+      apiKey: (process.env.GROQ_API_KEY || "").trim(),
+      model: (process.env.GROQ_MODEL || "openai/gpt-oss-120b").trim(),
+      endpoint: "https://api.groq.com/openai/v1", // tests point this at a stand-in
+    },
+    apiKey: (process.env.GEMINI_API_KEY || "").trim(),
+    // Gemini models, cheapest first, strongest last. Change with LAB_MODELS="a,b,c".
     models: (process.env.LAB_MODELS || "gemini-3.5-flash-lite,gemini-3.7-flash,gemini-3.8-flash")
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean),
-    // Rewrites prompts and judges answers. Defaults to the strongest model in the list.
+    // Rewrites prompts and judges answers. Default: Groq, then the strongest Gemini model.
     helperModel: (process.env.LAB_HELPER_MODEL || "").trim(),
     endpoint: "https://generativelanguage.googleapis.com/v1beta", // tests point this at a stand-in
     timeoutMs: 40_000,

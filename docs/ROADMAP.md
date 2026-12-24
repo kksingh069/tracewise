@@ -120,7 +120,9 @@
 - [x] Daily limits per project (20 Lab runs, 10 eval runs) so the shared key isn't used up
 - [x] 11 new tests with a stand-in for Google (80 in the API)
 - [ ] Run `npm run migrate` on Neon (006, 007 and 008)
-- [ ] Add a free `GEMINI_API_KEY` in Vercel → tracewise-api
+- [x] Add a free `GEMINI_API_KEY` in Vercel → tracewise-api
+- [x] Groq (`openai/gpt-oss-120b`) is asked first to shorten and score, Gemini is the backup (88 API tests)
+- [ ] Add a free `GROQ_API_KEY` in Vercel → tracewise-api
 
 ## Phase 10 checklist: real data from Career OS
 

@@ -1,13 +1,13 @@
 // The Prompt Lab: "which model should I use, and can my prompt be shorter?"
 //
-// 1. Count the prompt's tokens on each model (Google's free countTokens).
+// 1. Count the prompt's tokens on each model (Google's free countTokens; estimated for Groq).
 // 2. Ask the helper model to work out the task and write a shorter prompt.
 // 3. Optionally run BOTH prompts on every model, then have the helper model
 //    score each answer from 1 to 10 without knowing which model wrote it.
 // 4. Pick the cheapest answer that scored within 1 point of the best one.
 import { config } from "../config.js";
 import { costUsd, priceFor } from "../lib/pricing.js";
-import { countTokens, estimateTokens, generate, generateJson, helperModel } from "./gemini.js";
+import { countTokens, estimateTokens, generate, generateJson } from "./gemini.js";
 
 // ---- Instant tips (no AI): things that waste tokens or make answers long ----
 const FILLER = /\b(please|kindly|could you|can you|would you|i would like you to|i want you to|thank you|thanks)\b/gi;
@@ -95,7 +95,7 @@ export async function judge(request, answers, criteria = "") {
   if (!real.length) return {};
   // Shuffled letters, so the grader can't tell which model or version wrote what.
   const order = [...real].sort(() => Math.random() - 0.5).map((a, i) => ({ ...a, id: String.fromCharCode(65 + i) }));
-  const { data } = await generateJson(helperModel(), judgeInstructions(request, order, criteria), JUDGE_SCHEMA);
+  const { data } = await generateJson(judgeInstructions(request, order, criteria), JUDGE_SCHEMA);
   const byLetter = Object.fromEntries((data.scores || []).map((s) => [s.id, s]));
   return Object.fromEntries(
     order.map((a) => {
@@ -142,7 +142,7 @@ export async function analyze(prompt, models, { test = false } = {}) {
   const tips = quickTips(prompt);
   const [original, rewrite] = await Promise.all([
     tokensOn(models, prompt),
-    generateJson(helperModel(), rewriteInstructions(prompt), REWRITE_SCHEMA).then(
+    generateJson(rewriteInstructions(prompt), REWRITE_SCHEMA).then(
       (r) => r.data,
       (e) => ({ error: e.message }),
     ),

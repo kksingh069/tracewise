@@ -46,7 +46,7 @@ export default function PrivacyPage() {
 
       <H>The Prompt Lab and evals</H>
       <p>
-        Prompts you type into the Prompt Lab or evals are sent to Google&apos;s Gemini API to count tokens and produce answers, under Google&apos;s terms.
+        Prompts you type into the Prompt Lab or evals are sent to Groq and to Google&apos;s Gemini API to count tokens and produce answers, under those companies&apos; terms.
         Don&apos;t paste secrets or personal data there.
       </p>
 
@@ -56,7 +56,7 @@ export default function PrivacyPage() {
           "Vercel runs the website and the API.",
           "Neon stores the database (Postgres).",
           "GitHub and Google handle sign-in.",
-          "Google's Gemini API answers Prompt Lab and eval requests.",
+          "Groq and Google's Gemini API answer Prompt Lab and eval requests.",
           "Slack or Discord receive alert messages, only if you add a webhook.",
         ]}
       />

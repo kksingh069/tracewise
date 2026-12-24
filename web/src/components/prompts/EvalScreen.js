@@ -538,7 +538,7 @@ export default function EvalScreen() {
                 <Play aria-hidden="true" /> Run {calls} answers
               </Button>
               <span className="text-xs text-muted">
-                {!meta.enabled ? "Needs GEMINI_API_KEY on the server." : dirty ? "Save your changes first." : `${left} of ${L.runsPerDay} runs left today.`}
+                {!meta.enabled ? "Needs GROQ_API_KEY or GEMINI_API_KEY on the server." : dirty ? "Save your changes first." : `${left} of ${L.runsPerDay} runs left today.`}
               </span>
             </div>
           </div>
