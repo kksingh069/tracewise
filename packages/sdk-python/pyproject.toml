@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tracewise"
+version = "0.1.0"
+description = "Send every AI call to Tracewise: models tried, fallbacks, latency, tokens and cost. No dependencies."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Krishna Kant Singh" }]
+requires-python = ">=3.9"
+keywords = ["llm", "observability", "tracing", "ai", "gemini", "openai"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Software Development :: Libraries",
+]
+
+[project.urls]
+Homepage = "https://tracewise-web.vercel.app"
+Documentation = "https://tracewise-web.vercel.app/docs#python"
+Source = "https://github.com/kksingh069/tracewise"
+
+[tool.setuptools]
+packages = ["tracewise"]

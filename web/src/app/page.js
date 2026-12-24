@@ -11,7 +11,7 @@ import ApiStatus from "@/components/ApiStatus";
 // Everything here describes what Tracewise really does today.
 
 const REPO = "https://github.com/kksingh069/tracewise";
-const WORKS_WITH = ["Gemini", "Groq", "OpenAI", "Anthropic", "Ollama", "LangChain", "LangGraph", "Next.js", "Express", "Any HTTP client"];
+const WORKS_WITH = ["Gemini", "Groq", "OpenAI", "Anthropic", "Ollama", "LangChain", "LangGraph", "Next.js", "Express", "Python", "Any HTTP client"];
 
 // "How it works" follows ONE call through Tracewise. Each step shows what you
 // actually see at that point, not an icon.

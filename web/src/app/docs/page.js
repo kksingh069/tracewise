@@ -15,6 +15,7 @@ const API = "https://tracewise-api-ten.vercel.app";
 const SECTIONS = [
   ["start", "Quick start"],
   ["sdk", "JavaScript SDK"],
+  ["python", "Python SDK"],
   ["users", "Users & tags"],
   ["serverless", "Serverless apps"],
   ["http", "HTTP API (any language)"],
@@ -26,6 +27,18 @@ const SECTIONS = [
   ["limits", "Free plan limits"],
   ["faq", "Questions"],
 ];
+
+const PY_CODE = `from tracewise import Tracewise
+tw = Tracewise(api_key=os.environ["TRACEWISE_API_KEY"])
+
+with tw.trace("roadmap_draft", user=user.id, prompt_version="planner v2") as span:
+    span.set_input({"prompt": prompt})
+    for model in ["gemini-3.8-flash", "gemini-3.7-flash"]:
+        try:
+            answer = span.attempt(model, lambda: call_model(model, prompt), provider="gemini")
+            break
+        except Exception:
+            continue  # this model failed: try the next one`;
 
 function Code({ children, title }) {
   return (
@@ -201,6 +214,18 @@ const plan = await tw.trace("roadmap_draft", async (span) => {
             ]}
           />
 
+          <H2 id="python">Python SDK</H2>
+          <P>
+            Same idea, same masking, no dependencies (Python 3.9+). A background thread sends traces in batches, and anything left is sent when
+            your program exits.
+          </P>
+          <Code title="Terminal">{`pip install "git+https://github.com/kksingh069/tracewise#subdirectory=packages/sdk-python"`}</Code>
+          <Code title="One block = one AI call">{PY_CODE}</Code>
+          <P>
+            Also: <code className="font-mono">{`@tw.traced("name")`}</code> as a decorator, <code className="font-mono">span.attempt_async()</code> for
+            async clients, and <code className="font-mono">tw.flush()</code> at the end of a serverless function.
+          </P>
+
           <H2 id="users">Users & tags</H2>
           <P>
             Call <code>span.setUser(user.id)</code> to fill the <strong>Users</strong> page: calls, errors, cost and sessions for each person using your app.
@@ -216,7 +241,7 @@ return Response.json(result);`}</Code>
 
           <H2 id="http">HTTP API (any language)</H2>
           <P>
-            No SDK for your language yet? Send traces with any HTTP client: PHP, Python, Java, Go, .NET. Up to 100 traces per request.
+            No SDK for your language yet? Send traces with any HTTP client: PHP, Java, Go, Ruby, .NET. Up to 100 traces per request.
           </P>
           <Code title="curl">{`curl -X POST ${API}/v1/ingest/traces \\
   -H "Authorization: Bearer $TRACEWISE_API_KEY" \\
