@@ -186,9 +186,11 @@ pre::-webkit-scrollbar-thumb, .tw-card ::-webkit-scrollbar-thumb { border-width:
 /* Sections rise in as they scroll into view (browsers that support scroll-driven animation). */
 @supports (animation-timeline: view()) {
   .tw-reveal { animation: tw-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+  /* "How it works": the orange line grows as the steps scroll past. */
+  .tw-line-fill { animation: tw-grow-y linear both; animation-timeline: view(); animation-range: entry 60% cover 55%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tw-word, .tw-float, .tw-marquee, .tw-reveal { animation: none !important; }
+  .tw-word, .tw-float, .tw-marquee, .tw-reveal, .tw-line-fill { animation: none !important; }
 }
 
 /* Click feedback ------------------------------------------------------------ */

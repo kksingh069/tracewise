@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Bell, KeyRound, Rows3, ShieldCheck, Sparkles, Users } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Bell, FlaskConical, KeyRound, Rows3, ShieldCheck, Users } from "lucide-react";
 import { Brand, GitHubIcon } from "@/components/brand";
 import SignInButton from "@/components/SignInButton";
 import SignInNotice from "@/components/SignInNotice";
@@ -13,15 +13,114 @@ import ApiStatus from "@/components/ApiStatus";
 const REPO = "https://github.com/kksingh069/tracewise";
 const WORKS_WITH = ["Gemini", "Groq", "OpenAI", "Anthropic", "Ollama", "LangChain", "LangGraph", "Next.js", "Express", "Any HTTP client"];
 
+// "How it works" follows ONE call through Tracewise. Each step shows what you
+// actually see at that point, not an icon.
+function KeyVisual() {
+  return (
+    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-card-2 p-4">
+      <div className="flex items-center justify-between text-xs text-muted">
+        <span>Career OS · API key</span>
+        <span className="rounded-full bg-accent/15 px-2 py-0.5 text-accent">shown once</span>
+      </div>
+      <div className="flex items-center gap-2 overflow-hidden rounded-xl border border-dashed border-accent/50 bg-card px-3 py-2.5 font-mono text-[13px]">
+        <KeyRound className="size-4 flex-none text-accent" aria-hidden="true" />
+        <span className="truncate">tw_live_<span className="text-muted">••••••••••••••</span>8f2a</span>
+      </div>
+      <span className="font-mono text-[11px] text-muted">TRACEWISE_API_KEY=… → your app&apos;s .env</span>
+    </div>
+  );
+}
+
+function FallbackVisual() {
+  return (
+    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-card-2 p-4">
+      <div className="flex items-center justify-between text-xs">
+        <span className="font-mono">roadmap_draft</span>
+        <span className="rounded-full bg-accent/15 px-2 py-0.5 font-medium text-accent">fallback · 2.4s</span>
+      </div>
+      {/* A tiny waterfall: the first model fails fast, the second answers. */}
+      <div className="flex flex-col gap-2 font-mono text-[11px]">
+        <div className="grid grid-cols-[4.5rem_1fr] sm:grid-cols-[5.5rem_1fr] items-center gap-3">
+          <span className="text-muted">3.8 Flash</span>
+          <span className="relative h-5 rounded-md bg-card">
+            <span className="tw-reveal absolute inset-y-0 left-0 flex w-[18%] min-w-9 items-center justify-center rounded-md bg-bad/80 text-[10px] text-white">429</span>
+          </span>
+        </div>
+        <div className="grid grid-cols-[4.5rem_1fr] sm:grid-cols-[5.5rem_1fr] items-center gap-3">
+          <span className="text-muted">3.7 Flash</span>
+          <span className="relative h-5 rounded-md bg-card">
+            <span className="tw-reveal absolute inset-y-0 left-[calc(18%+3px)] flex w-[calc(82%-3px)] items-center justify-end rounded-md bg-ok/80 pr-1.5 text-[10px] text-black">200 · 2.1s</span>
+          </span>
+        </div>
+        <div className="grid grid-cols-[4.5rem_1fr] sm:grid-cols-[5.5rem_1fr] gap-3 text-muted">
+          <span />
+          <span className="flex justify-between"><span>0s</span><span>2.4s</span></span>
+        </div>
+      </div>
+      <span className="text-[11px] text-muted">A plain log would call this a success. Tracewise shows the 310 ms lost to the first model.</span>
+    </div>
+  );
+}
+
+function AlertVisual() {
+  return (
+    <div className="flex flex-col gap-2 rounded-2xl border border-line bg-card-2 p-4">
+      <div className="flex items-center gap-2 text-xs text-muted">
+        <span className="flex size-5 items-center justify-center rounded bg-[#4a154b] text-[10px] font-bold text-white">#</span>
+        <span>ai-alerts · Slack</span>
+        <span className="ml-auto">2:14 PM</span>
+      </div>
+      <div className="flex gap-3 rounded-xl bg-card p-3">
+        <span className="flex size-8 flex-none items-center justify-center rounded-lg bg-accent text-accent-ink">
+          <Bell className="size-4" aria-hidden="true" />
+        </span>
+        <div className="flex min-w-0 flex-col gap-1 text-[13px]">
+          <span className="font-semibold">🔴 Many fallbacks · Career OS</span>
+          <span className="text-muted">Fallback rate is <strong className="text-text">22%</strong> over the last hour (limit 20%).</span>
+          <span className="text-[11px] text-ok-text">✅ Back to normal at 3:02 PM</span>
+        </div>
+      </div>
+      <span className="text-[11px] text-muted">One message when it breaks, one when it&apos;s fixed. No spam.</span>
+    </div>
+  );
+}
+
+function LabVisual() {
+  return (
+    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-card-2 p-4">
+      <div className="flex items-center justify-between text-xs text-muted">
+        <span className="inline-flex items-center gap-1.5"><FlaskConical className="size-3.5 text-accent" aria-hidden="true" /> Prompt Lab</span>
+        <span className="rounded-full bg-ok/15 px-2 py-0.5 font-mono text-ok-text">−53% tokens</span>
+      </div>
+      <div className="flex flex-col gap-1.5 font-mono text-[11px]">
+        <div className="flex items-center gap-2"><span className="w-10 text-muted">before</span><span className="h-2 flex-1 rounded-full bg-muted/30" /><span className="w-6 text-right">59</span></div>
+        <div className="flex items-center gap-2"><span className="w-10 text-muted">after</span><span className="h-2 w-[47%] rounded-full bg-accent" /><span className="flex-1" /><span className="w-6 text-right">28</span></div>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card p-3">
+        <div className="flex flex-col">
+          <span className="text-[11px] text-muted">Best value, tested</span>
+          <span className="text-lg font-semibold tracking-tight whitespace-nowrap">3.5 Flash-Lite</span>
+        </div>
+        <div className="flex gap-2 font-mono text-xs whitespace-nowrap">
+          <span className="rounded-lg border border-line px-2 py-1">8/10</span>
+          <span className="rounded-lg bg-accent px-2 py-1 font-semibold text-accent-ink">93% cheaper</span>
+        </div>
+      </div>
+      <span className="text-[11px] text-muted">Example result. Answers are scored blind, then the cheapest good one wins.</span>
+    </div>
+  );
+}
+
 const STEPS = [
-  { Icon: KeyRound, title: "Create a project", body: "Sign in, name it after your app, and copy its API key. It's shown once and stored hashed." },
-  { Icon: Rows3, title: "Wrap your AI calls", body: "Add the SDK and wrap each model you try. Fallbacks, tokens and errors are recorded for you." },
-  { Icon: Sparkles, title: "Watch it arrive", body: "The first trace appears in seconds. Then set alerts, invite your team and export what you need." },
+  { tag: "Minute 1", title: "Make a project, copy one key", body: "Sign in with GitHub or Google and name the project after your app. The key is shown once and stored hashed.", Visual: KeyVisual },
+  { tag: "Minute 5", title: "Wrap your AI calls", body: "Wrap each model you try. When one fails and the next one answers, you see it as a fallback, with the time it cost.", Visual: FallbackVisual },
+  { tag: "Every day", title: "Hear about problems first", body: "Set limits on errors, fallbacks, speed or cost. Slack or Discord tells you when it breaks, before your users do.", Visual: AlertVisual },
+  { tag: "Every week", title: "Spend less on each call", body: "Compare prompt versions from real traffic, then test a shorter prompt on cheaper models in the Lab.", Visual: LabVisual },
 ];
 
 const NUMBERS = [
   { n: "₹0", t: "Runs entirely on free tiers: Neon Postgres, Vercel and free model APIs." },
-  { n: "3", t: "Steps from sign-up to your first trace. No proxy, and your model keys stay yours." },
+  { n: "5", t: "Minutes from sign-up to your first trace. No proxy, and your model keys stay yours." },
   { n: "100%", t: "Open source. Read every line, or run it on your own servers." },
 ];
 
@@ -261,23 +360,44 @@ export default function Home() {
         </div>
       </section>
 
-      {/* How it works */}
+      {/* How it works: one call, from your code to a cheaper prompt */}
       <section className="mx-auto max-w-7xl px-5 pt-28 sm:px-10">
-        <span className="tw-reveal font-mono text-[13px] tracking-[0.08em] text-muted uppercase">02 — How it works</span>
-        <ol className="mt-8 grid gap-4 md:grid-cols-3">
-          {STEPS.map(({ Icon, title, body }, i) => (
-            <li key={title} className="tw-reveal tw-edge tw-sheen flex flex-col gap-4 rounded-[28px] border border-line bg-card p-7">
-              <span className="flex items-center justify-between">
-                <span className="flex size-11 items-center justify-center rounded-full bg-accent/15 text-accent">
-                  <Icon className="size-5" aria-hidden="true" />
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+          <div className="lg:sticky lg:top-24 lg:self-start">
+            <span className="tw-reveal font-mono text-[13px] tracking-[0.08em] text-muted uppercase">02 — How it works</span>
+            <h2 className="tw-reveal mt-5 text-[clamp(2.4rem,5.5vw,4.25rem)] leading-[0.95] font-semibold tracking-[-0.045em]">
+              Follow one call
+              <br />
+              <span className="text-muted">from your code to</span> <span className="text-accent">a cheaper prompt.</span>
+            </h2>
+            <p className="tw-reveal mt-5 max-w-md text-[15px] leading-relaxed text-muted">
+              No proxy in the middle and no model keys handed over. Your app keeps calling the model itself; Tracewise only hears what happened.
+            </p>
+          </div>
+
+          <ol className="relative flex flex-col gap-14">
+            {STEPS.map(({ tag, title, body, Visual }, i) => (
+              <li key={title} className="tw-reveal relative grid gap-5 pl-14 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] md:items-start md:gap-8">
+                {/* A line to the next step, filling in orange as you scroll past. */}
+                {i < STEPS.length - 1 && (
+                  <>
+                    <span aria-hidden="true" className="absolute top-10 -bottom-14 left-[19px] w-px bg-line" />
+                    <span aria-hidden="true" className="tw-line-fill absolute top-10 -bottom-14 left-[19px] w-px origin-top bg-accent" />
+                  </>
+                )}
+                <span className="absolute top-0 left-0 z-10 flex size-10 items-center justify-center rounded-full border border-accent/60 bg-bg font-mono text-sm text-accent">
+                  {String(i + 1).padStart(2, "0")}
                 </span>
-                <span className="font-mono text-sm text-muted">0{i + 1}</span>
-              </span>
-              <span className="text-xl font-semibold tracking-[-0.02em]">{title}</span>
-              <span className="text-sm leading-relaxed text-muted">{body}</span>
-            </li>
-          ))}
-        </ol>
+                <div className="flex flex-col gap-2 pt-1.5">
+                  <span className="font-mono text-[11px] tracking-[0.08em] text-accent uppercase">{tag}</span>
+                  <h3 className="text-[22px] leading-tight font-semibold tracking-[-0.02em]">{title}</h3>
+                  <p className="text-sm leading-relaxed text-muted">{body}</p>
+                </div>
+                <Visual />
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
 
       {/* Numbers */}
