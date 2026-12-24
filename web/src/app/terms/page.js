@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { H, LegalPage, List } from "@/components/LegalPage";
 
 export const metadata = {
@@ -39,7 +40,7 @@ export default function TermsPage() {
 
       <H>Your data</H>
       <p>
-        Your traces stay yours. How they&apos;re stored and deleted is in the <a className="text-accent underline-offset-4 hover:underline" href="/privacy">privacy policy</a>.
+        Your traces stay yours. How they&apos;re stored and deleted is in the <Link className="text-accent underline-offset-4 hover:underline" href="/privacy">privacy policy</Link>.
         Accounts that break these terms may be removed.
       </p>
 
