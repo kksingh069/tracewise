@@ -106,3 +106,27 @@ Short records of the important choices: what was decided, and why. Newest at the
 ## 27. The landing page says only what's true
 **Decision:** features that aren't built yet (evals) aren't on the landing page; the product picture is labelled "Example dashboard".
 **Why:** it's a portfolio piece read by recruiters — every claim should hold up when they click around.
+
+## 28. The Lab tests models instead of guessing
+**Decision:** "which model is best" is answered by running the prompt and scoring the answers, not by rules alone. Without testing, the suggestion is clearly labelled "not tested yet".
+**Why:** nothing can know which model answers a prompt best without trying it. Rules (simple job → cheap model) are a starting guess; real answers are evidence.
+
+## 29. Blind scoring, judged against the original prompt
+**Decision:** the grader sees answers as A, B, C… in a random order, and always scores against the user's *original* request.
+**Why:** a grader that knows which model wrote an answer can favour the big one. Scoring against the original means a shorter prompt that lost meaning scores lower, so it isn't recommended.
+
+## 30. The cheapest good answer wins
+**Decision:** the pick is the cheapest answer scoring within 1 point of the best; the top score wins only when it's clearly ahead.
+**Why:** a 9/10 that costs 10× more than an 8/10 is rarely worth it. One point is about the grader's own noise.
+
+## 31. Costs shown per 1,000 calls
+**Decision:** the Prompts pages show "$0.47 per 1,000 calls", not "$0.00047".
+**Why:** one call costs a tiny fraction of a cent; nobody can compare numbers with five zeros. Per 1,000 calls is how teams think about running a feature.
+
+## 32. Evals store their results as JSON
+**Decision:** each eval run keeps its summary and every answer in two jsonb columns instead of a table row per answer.
+**Why:** a run is read and shown as one thing and never queried answer-by-answer. One row per run keeps the SQL simple; the answers are still in Postgres.
+
+## 33. Retention deletes in batches
+**Decision:** the nightly job deletes at most 20,000 expired traces per run.
+**Why:** one huge DELETE could run past the serverless time limit. Anything left over goes the next night.

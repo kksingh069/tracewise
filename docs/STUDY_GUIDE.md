@@ -555,6 +555,51 @@ Step 2 checks "verified" on purpose: an unverified email could be anyone's.
 ### Getting started guide
 An empty project shows three steps: **create a key** (right there, shown once), **copy the code** (JavaScript or plain HTTP for any language), and **wait for the first trace**, which checks every 4 seconds and opens the dashboard by itself when it arrives.
 
+## Part 15 — Prompts: versions, the Lab and evals (Phase 9)
+
+### Three questions, three pages
+| Page | Question it answers | Where the data comes from |
+|---|---|---|
+| **Versions** | "Is my new prompt better in real use?" | Your app's traces, grouped by `prompt_version` |
+| **Lab** | "Which model should I use, and can this prompt be shorter?" | Live calls to Gemini, made by the Tracewise server |
+| **Evals** | "Did my change break anything?" | Saved test inputs + pass rules, run on demand |
+
+### How the Lab decides
+```
+your prompt ─► count tokens on each model (Google's free countTokens)
+            └► helper model: "what kind of job is this? write it shorter" ─► count again
+   test on? ─► run original + shorter on every model (6 calls for 3 models)
+            └► grader scores every answer 1–10, answers shuffled as A, B, C…
+            └► pick = cheapest answer within 1 point of the best score
+```
+- **Why count with Google?** Each model splits text into tokens its own way. Guessing (≈ 4 characters per token) is shown while you type; the real number comes from Google.
+- **Why answer tokens matter more:** most models charge several times more for output than input. "Answer in under 80 words" saves more than trimming your prompt.
+- **Why blind?** A grader that knows a big model wrote something may score it higher. Shuffled letters remove that.
+- **Why against the original?** If the shorter prompt dropped something important, its answer scores lower, and the Lab won't recommend it.
+
+### Evals in one picture
+```
+template  "Plan 4 weeks to learn {{input}}. Reply as JSON."
+inputs    SQL · Docker · system design
+models    3.5 Flash-Lite · 3.8 Flash
+rules     valid JSON · has "week" · ≤ 200 words · judge: practical steps
+──────────────────────────────────────────────────────────────
+answers   versions × inputs × models  (2 × 3 × 2 = 12)
+each      passes only if it passes EVERY rule
+board     "v2 on 3.5 Flash-Lite: 3/3, $0.08 per 1,000 calls" ← winner
+```
+
+### Retention
+Each project picks 7, 30 or 90 days. Every night `/cron/daily` checks alerts, then calls `delete_expired_traces()` (up to 20,000 at a time) and `delete_expired_history()` (old Lab and eval runs). Keeping less data is safer for your users and keeps the free database small.
+
+### New words
+| Word | Meaning |
+|---|---|
+| **Eval** | A saved test for a prompt: inputs + rules, run again after every change |
+| **LLM-as-judge** | Using a model to grade other models' answers against a rule |
+| **Token count** | How many pieces a model splits text into; what you pay for |
+| **Retention** | How long data is kept before it's deleted |
+
 ---
 
 ## Glossary

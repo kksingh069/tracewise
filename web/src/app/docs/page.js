@@ -20,6 +20,7 @@ const SECTIONS = [
   ["http", "HTTP API (any language)"],
   ["status", "What the statuses mean"],
   ["alerts", "Alerts & budgets"],
+  ["prompts", "Prompts, Lab & evals"],
   ["teams", "Teams & roles"],
   ["privacy", "Privacy & data"],
   ["limits", "Free plan limits"],
@@ -281,13 +282,34 @@ return Response.json(result);`}</Code>
             day.
           </P>
 
+          <H2 id="prompts">Prompts, Lab & evals</H2>
+          <P>
+            The <strong>Prompts</strong> section has three parts. <strong>Versions</strong> compares every prompt version your app has used (from{" "}
+            <code className="font-mono">span.setPromptVersion()</code>): errors, fallbacks, speed, tokens and cost per 1,000 calls, so you can see whether
+            &quot;planner v2&quot; really beat v1.
+          </P>
+          <P>
+            The <strong>Lab</strong> takes any prompt and gives you its exact token count on each model, a shorter version that asks for the same thing,
+            and a model to use. With testing on, both prompts run on every model and a grader scores each answer 1–10{" "}
+            <strong>without knowing which model wrote it</strong>. Tracewise then picks the cheapest answer within 1 point of the best one.
+          </P>
+          <P>
+            <strong>Evals</strong> are saved tests: a prompt with <code className="font-mono">{"{{input}}"}</code> in it (one or two versions), up to 4 test
+            inputs, and rules every answer must pass: valid JSON, contains / doesn&apos;t contain some text, a word limit, or an AI judge (&quot;gives
+            practical steps&quot;, passes at 7/10). Run it after every prompt change.
+          </P>
+          <P>
+            The Lab and evals use Google&apos;s Gemini models with the Tracewise server&apos;s own key, so prompts you type there are sent to Google. Don&apos;t
+            paste secrets or personal data. Each project gets 20 Lab runs and 10 eval runs a day.
+          </P>
+
           <H2 id="teams">Teams & roles</H2>
           <Table
             head={["Role", "Can"]}
             rows={[
               ["viewer", "See everything: traces, users, alerts, settings. Change nothing."],
-              ["member", "Also create and revoke API keys, manage alert rules and the budget."],
-              ["owner", "Everything, including people, the webhook, renaming and deleting."],
+              ["member", "Also create and revoke API keys, manage alert rules and the budget, run the Lab, build and run evals."],
+              ["owner", "Everything, including people, the webhook, how long traces are kept, renaming and deleting."],
             ]}
           />
           <P>
@@ -299,7 +321,8 @@ return Response.json(result);`}</Code>
           <P>
             The SDK masks emails, phone numbers and API keys in prompts and responses <strong>before they leave your app</strong>. API keys and invite links are
             stored only as hashes. Still, prompts can contain your users&apos; data: only connect an app you&apos;re allowed to send that data from, and check
-            your company&apos;s rules first. Tracewise is open source, so you can also run it on your own servers.
+            your company&apos;s rules first. Each project chooses to keep traces for 7, 30 or 90 days (Settings); older ones are deleted every night.
+            Tracewise is open source, so you can also run it on your own servers.
           </P>
 
           <H2 id="limits">Free plan limits</H2>
@@ -312,6 +335,9 @@ return Response.json(result);`}</Code>
               ["Traces per project per month", "10,000"],
               ["Alert rules per project", "10"],
               ["CSV export", "10,000 rows at a time"],
+              ["Prompt Lab runs", "20 per project per day"],
+              ["Evals", "10 per project, 10 runs a day, 4 test inputs and 2 prompt versions each"],
+              ["Traces kept", "7, 30 or 90 days (you choose)"],
             ]}
           />
 

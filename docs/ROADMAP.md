@@ -11,8 +11,8 @@
 | 6 | Alerts (Slack/Discord webhook) + budgets | Done |
 | 7 | Users & sessions view, search filters, CSV export | Done |
 | 8 | Open to everyone: Google sign-in, landing page, docs, getting-started guide, npm-ready SDK | Done (run migration 007, set up Google) |
-| 9 | Prompt versions & evals, retention cleanup | Next |
-| 10 | Connect Career OS, publish the SDK on npm | |
+| 9 | Prompt versions, Prompt Lab, evals, retention cleanup | Done |
+| 10 | Connect Career OS, publish the SDK on npm | Next |
 | 11 | README polish, case study, Python SDK | |
 
 ## Phase 0 checklist
@@ -107,6 +107,19 @@
 - [x] 7 new tests (69 in the API), including "an unverified Google email can't take over an account"
 - [ ] Run `npm run migrate` on Neon
 - [ ] Create the Google sign-in app and add `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` in Vercel
+
+## Phase 9 checklist — prompts
+
+- [x] Migration 008: `prompt_versions()`, `lab_runs`, `eval_sets`, `eval_runs`, `delete_expired_traces()`, `delete_expired_history()`
+- [x] Versions page: each feature's prompt versions with errors, fallbacks, p50/p95, tokens, cost per 1,000 calls, "Best" badge, newest-vs-previous changes
+- [x] Prompt Lab: exact token counts (Google's countTokens), a shorter prompt, instant tips while typing
+- [x] Lab testing: both prompts on up to 3 models, blind 1–10 scoring, cheapest answer within 1 point of the best is picked
+- [x] Evals: 1–2 prompt versions with `{{input}}`, up to 4 inputs, rules (JSON, contains, not contains, word limits, AI judge), scoreboard and every answer
+- [x] Retention: 7 / 30 / 90 days in Settings (owner); the daily job (`/cron/daily`) deletes older traces, Lab runs and eval runs
+- [x] Daily limits per project (20 Lab runs, 10 eval runs) so the shared key isn't used up
+- [x] 11 new tests with a stand-in for Google (80 in the API)
+- [ ] Run `npm run migrate` on Neon (006, 007 and 008)
+- [ ] Add a free `GEMINI_API_KEY` in Vercel → tracewise-api
 
 ## Live addresses
 

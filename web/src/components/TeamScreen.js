@@ -71,7 +71,7 @@ const PERMISSIONS = [
   {
     group: "Look around",
     rows: [
-      { what: "See overview, traces, users and activity", from: "viewer" },
+      { what: "See overview, traces, users, prompts and activity", from: "viewer" },
       { what: "Filter traces and export them as CSV", from: "viewer" },
     ],
   },
@@ -81,6 +81,7 @@ const PERMISSIONS = [
       { what: "Create and revoke API keys", from: "member" },
       { what: "Add, edit and pause alert rules", from: "member" },
       { what: "Set the monthly budget", from: "member" },
+      { what: "Run the Prompt Lab, build and run evals", from: "member" },
       { what: "Load example traces", from: "member" },
     ],
   },
@@ -88,6 +89,7 @@ const PERMISSIONS = [
     group: "Run the project",
     rows: [
       { what: "Connect the Slack or Discord webhook", from: "owner" },
+      { what: "Choose how long traces are kept", from: "owner" },
       { what: "Invite people and change their roles", from: "owner" },
       { what: "Rename or delete the project", from: "owner" },
     ],
