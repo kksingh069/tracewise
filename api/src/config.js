@@ -37,6 +37,13 @@ export const config = {
   // For laptops whose network blocks Node from reaching github.com.
   // Ignored on Vercel / in production, whatever the variable says.
   devLoginAs: isProduction ? "" : (process.env.DEV_LOGIN_AS || "").trim(),
+  // Who may open the admin page (/app/admin): Tracewise user ids, comma-separated.
+  // Ids, not usernames or emails, because nobody can choose or copy someone's id.
+  // Your id is shown on the admin page's "not allowed" message and in /v1/me.
+  adminUserIds: (process.env.ADMIN_USER_IDS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter((s) => /^\d+$/.test(s)),
   session: {
     cookieName: "tw_session",
     days: 30,

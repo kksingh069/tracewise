@@ -1,6 +1,7 @@
 "use client";
 
-import { LogOut } from "lucide-react";
+import Link from "next/link";
+import { LogOut, ShieldCheck } from "lucide-react";
 import { Brand } from "./brand";
 import { Button } from "./ui/button";
 import ThemeToggle from "./ThemeToggle";
@@ -11,7 +12,16 @@ export default function AppHeader({ user, onSignOut }) {
     <header className="tw-rise flex items-center justify-between gap-4">
       <Brand href="/app" />
       {user && (
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
+          {user.isAdmin && (
+            <Link
+              href="/app/admin"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line px-3.5 text-sm transition hover:border-accent/60 hover:text-accent"
+            >
+              <ShieldCheck className="size-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Admin</span>
+            </Link>
+          )}
           <ThemeToggle />
           {user.avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -22,9 +32,9 @@ export default function AppHeader({ user, onSignOut }) {
             </span>
           )}
           <span className="hidden text-sm sm:inline">{user.name || user.login}</span>
-          <Button variant="outline" size="sm" onClick={onSignOut}>
+          <Button variant="outline" size="sm" onClick={onSignOut} aria-label="Sign out">
             <LogOut aria-hidden="true" />
-            Sign out
+            <span className="hidden sm:inline">Sign out</span>
           </Button>
         </div>
       )}

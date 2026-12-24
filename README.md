@@ -21,6 +21,7 @@ Built for apps that run on free-tier models (Gemini, Groq, Ollama). Free and ope
 | **Prompts** | Compare prompt versions on real traffic. The **Prompt Lab** suggests the cheapest model that answers well and a shorter prompt. **Evals** check versions against your own inputs and rules. |
 | **Alerts & budgets** | Slack or Discord messages when error rate, latency or fallbacks cross a line, or a monthly budget runs low. |
 | **Teams** | Owner, member and viewer roles, with an audit log of who changed what. |
+| **Admin** | For whoever runs the server: sign-ups per day, active people, GitHub vs Google, projects and traces per account. Never anyone's prompts. |
 | **Privacy** | The SDKs mask emails, phone numbers and keys before anything leaves your app. Traces are kept 7, 30 or 90 days. |
 
 <table>
@@ -116,6 +117,7 @@ Fill in `api/.env`:
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional | Google Cloud → Credentials → OAuth client (Web). Callback: `http://localhost:3000/api/auth/google/callback` |
 | `GEMINI_API_KEY` | Optional | Free key from [Google AI Studio](https://aistudio.google.com/apikey). Turns on the Prompt Lab and evals |
 | `CRON_SECRET` | Optional | Any long random string. Protects the daily job |
+| `ADMIN_USER_IDS` | Optional | Your Tracewise user id (see `/api/v1/me` after signing in). Opens the admin page at `/app/admin` |
 
 ```bash
 npm run migrate              # creates the tables and SQL functions
@@ -139,7 +141,7 @@ npm run dev                  # http://localhost:3000
 
 | Where | Command | Tests |
 |---|---|---|
-| `api/` | `npm test` | 80, on an in-memory Postgres (PGlite), no database needed |
+| `api/` | `npm test` | 86, on an in-memory Postgres (PGlite), no database needed |
 | `packages/sdk/` | `npm test` | 9 |
 | `packages/sdk-python/` | `python -m unittest discover -s tests` | 11 |
 

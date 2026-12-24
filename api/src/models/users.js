@@ -91,3 +91,17 @@ export async function providers(userId) {
   return row;
 }
 
+
+// "Last seen" for the admin page. Written at most every 10 minutes per person,
+// so a busy dashboard doesn't write to the database on every click.
+export async function touchLastSeen(userId) {
+  await sql`
+    UPDATE users SET last_seen_at = now()
+    WHERE id = ${userId} AND (last_seen_at IS NULL OR last_seen_at < now() - interval '10 minutes')`;
+}
+
+// Everything the admin page shows (see admin_overview in migration 009).
+export async function adminOverview(days) {
+  const [row] = await sql`SELECT admin_overview(${days}) AS data`;
+  return row.data;
+}

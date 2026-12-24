@@ -654,3 +654,17 @@ Each project picks 7, 30 or 90 days. Every night `/cron/daily` checks alerts, th
 **README.** The first thing people see on GitHub. It now shows real screenshots, labelled as sample data because they come from a local test run, a diagram GitHub draws from text (mermaid), and step-by-step setup.
 
 **In one line:** Phase 11 didn't add features; it made Tracewise easy to understand, try and trust.
+
+## Part 17 — The admin page (Phase 12)
+
+**What it is.** A page at `/app/admin` that shows the person running Tracewise how it's used: how many people signed up (and when), who came back this week, GitHub vs Google sign-ins, and how many projects and traces each account has.
+
+**Who can open it.** Only user ids listed in `ADMIN_USER_IDS`. We use the internal id (a number like `1`), not a username or email, because nobody can pick or copy someone else's id. Anyone else gets "404 not found", so the page doesn't even admit it exists.
+
+**"Last seen".** A new column, `users.last_seen_at`. When you use the site, the server writes the time, but at most every 10 minutes, and the server also remembers for a minute that it already asked. So a busy dashboard doesn't write to the database on every click.
+
+**Safe to deploy before the migration.** If the column doesn't exist yet, the "last seen" write fails quietly and the page carries on. A new feature should never break sign-in.
+
+**Privacy.** The admin sees accounts and counts, never anyone's traces, prompts or answers. A test checks that a secret prompt never appears in the admin data, and the privacy page now says what the admin can see.
+
+**In one line:** you can now see who uses Tracewise without being able to see what they send it.

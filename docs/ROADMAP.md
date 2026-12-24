@@ -14,6 +14,7 @@
 | 9 | Prompt versions, Prompt Lab, evals, retention cleanup | Done |
 | 10 | Connect Career OS, publish the SDK on npm | In progress |
 | 11 | README polish, case study, Python SDK | Done |
+| 12 | Admin page: sign-ups, active people, sign-in methods, usage per account | Done (run migration 009, set `ADMIN_USER_IDS`) |
 
 ## Phase 0 checklist
 
@@ -136,6 +137,17 @@
 - [x] README: screenshots (sample data, labelled), architecture diagram, how to add it, how to run it yourself, test counts
 - [x] Checked live on desktop and phone
 - [ ] Optional: publish the Python SDK on PyPI and the JavaScript SDK on npm
+
+## Phase 12 checklist: admin
+
+- [x] Migration 009: `users.last_seen_at` (written at most every 10 minutes) and `admin_overview()`
+- [x] `GET /v1/admin/overview?days=7|30|90`, only for `ADMIN_USER_IDS`; everyone else gets 404
+- [x] `/app/admin`: totals, sign-ups chart, GitHub vs Google, searchable list of everyone (cards on phones)
+- [x] Never shows anyone's traces, prompts or answers; privacy page says what the admin sees
+- [x] Works before the migration runs (last-seen errors are ignored)
+- [x] 6 new tests (86 in the API)
+- [ ] Run `npm run migrate` on Neon (009)
+- [ ] Add `ADMIN_USER_IDS` in Vercel → tracewise-api, then redeploy
 
 ## Live addresses
 

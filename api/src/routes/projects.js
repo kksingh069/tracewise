@@ -23,7 +23,7 @@ import { Router } from "express";
 import { config } from "../config.js";
 import { HttpError, route, validate } from "../lib/http.js";
 import { idParam, keyBody, overviewQuery, projectBody, projectRef, traceListQuery, uuidParam } from "../lib/schemas.js";
-import { requireUser, sameOrigin } from "../middleware/auth.js";
+import { isAdmin, requireUser, sameOrigin } from "../middleware/auth.js";
 import * as projects from "../models/projects.js";
 import * as apiKeys from "../models/apiKeys.js";
 import * as traces from "../models/traces.js";
@@ -51,7 +51,7 @@ export async function myProject(req, need = "viewer") {
 
 v1Router.get("/me", (req, res) => {
   const { id, login, name, avatar_url, email } = req.user;
-  res.json({ user: { id, login, name, avatarUrl: avatar_url, email } });
+  res.json({ user: { id, login, name, avatarUrl: avatar_url, email, isAdmin: isAdmin(req.user) } });
 });
 
 v1Router.get(

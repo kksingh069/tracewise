@@ -20,17 +20,23 @@ export default function PrivacyPage() {
       <List
         items={[
           "your account id at GitHub or Google, your name, your email address and your profile picture link;",
-          "a sign-in session, kept as a cookie in your browser and as a hashed (unreadable) copy on the server, until you sign out or it expires.",
+          "a sign-in session, kept as a cookie in your browser and as a hashed (unreadable) copy on the server, until you sign out or it expires;",
+          "when you joined and when you last used the website.",
         ]}
       />
       <p>
         Tracewise does not read your repositories, files, contacts or anything else in those accounts. It never sees your GitHub or Google password.
       </p>
 
+      <p>
+        The person who runs Tracewise can see a list of accounts (name, email, sign-in method, when you joined and were last active) and how many projects
+        and traces each has, to understand how Tracewise is used. That list never includes your traces, prompts or answers.
+      </p>
+
       <H>What your app sends</H>
       <p>
         When you connect an app, it sends <strong>traces</strong>: which feature called which model, how long it took, tokens, cost, errors, and the
-        prompt and answer if you choose to send them. The JavaScript SDK masks email addresses, phone numbers and API keys before anything leaves your app.
+        prompt and answer if you choose to send them. The SDKs mask email addresses, phone numbers and API keys before anything leaves your app.
         You decide what else goes in. Send your users&apos; ids, not their names or emails.
       </p>
       <p>
