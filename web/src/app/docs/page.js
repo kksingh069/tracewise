@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Brand } from "@/components/brand";
 import ThemeToggle from "@/components/ThemeToggle";
+import DocsNav from "@/components/DocsNav";
 
 // "/docs": the public documentation. Everything a new user needs to connect an app.
 
@@ -51,7 +52,7 @@ function Code({ children, title }) {
 
 function H2({ id, children }) {
   return (
-    <h2 id={id} className="mt-14 scroll-mt-8 text-2xl font-semibold tracking-[-0.02em] first:mt-0">
+    <h2 id={id} className="mt-14 scroll-mt-20 text-2xl lg:scroll-mt-8 font-semibold tracking-[-0.02em] first:mt-0">
       <a href={`#${id}`} className="hover:text-accent">
         {children}
       </a>
@@ -124,17 +125,7 @@ export default function DocsPage() {
       </header>
 
       <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-8 sm:mt-12 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12">
-        <nav aria-label="On this page" className="lg:sticky lg:top-8 lg:self-start">
-          <ul className="tw-no-scrollbar flex gap-2 overflow-x-auto lg:flex-col lg:gap-1">
-            {SECTIONS.map(([id, label]) => (
-              <li key={id} className="flex-none">
-                <a href={`#${id}`} className="block rounded-full px-3 py-1.5 text-sm whitespace-nowrap text-muted transition hover:bg-card-2 hover:text-text lg:rounded-xl">
-                  {label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <DocsNav sections={SECTIONS} />
 
         <article className="tw-rise min-w-0 max-w-3xl">
           <h1 className="text-[2.5rem] leading-tight font-semibold tracking-[-0.024em] sm:text-5xl">Connect your app</h1>
