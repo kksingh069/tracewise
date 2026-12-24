@@ -1,19 +1,19 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "tracewise"
+name = "tracewise-sdk"
 version = "0.1.0"
 description = "Send every AI call to Tracewise: models tried, fallbacks, latency, tokens and cost. No dependencies."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Krishna Kant Singh" }]
 requires-python = ">=3.9"
 keywords = ["llm", "observability", "tracing", "ai", "gemini", "openai"]
 classifiers = [
   "Programming Language :: Python :: 3",
-  "License :: OSI Approved :: MIT License",
   "Topic :: Software Development :: Libraries",
 ]
 

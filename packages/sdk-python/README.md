@@ -1,4 +1,4 @@
-# tracewise (Python)
+# tracewise-sdk (Python)
 
 Send every AI call to [Tracewise](https://tracewise-web.vercel.app): which models you tried, which one answered, fallbacks, latency, tokens and cost.
 
@@ -10,7 +10,7 @@ Send every AI call to [Tracewise](https://tracewise-web.vercel.app): which model
 ## Install
 
 ```bash
-pip install tracewise
+pip install tracewise-sdk
 ```
 
 Until it's on PyPI, install from GitHub:

@@ -21,3 +21,8 @@ Thumbs.db
 # Python
 __pycache__/
 *.pyc
+
+# Python builds
+dist/
+*.egg-info/
+build/

@@ -82,7 +82,7 @@ const plan = await tw.trace("roadmap_draft", async (span) => {
 **Python** (3.9+, standard library only), from [`packages/sdk-python`](packages/sdk-python):
 
 ```bash
-pip install "git+https://github.com/kksingh069/tracewise#subdirectory=packages/sdk-python"
+pip install tracewise-sdk     # once published; until then: pip install "git+https://github.com/kksingh069/tracewise#subdirectory=packages/sdk-python"
 ```
 
 ```python
