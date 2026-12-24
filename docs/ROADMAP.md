@@ -8,9 +8,9 @@
 | 3 | Traces list + trace detail with fallback timeline | Done |
 | 4 | Overview dashboard + cost at paid rates | Done |
 | 5 | Name addresses, teams & roles, audit log | Done |
-| 6 | Alerts (Slack/Discord webhook) + budgets | Done (run migration 005) |
-| 7 | Users & sessions view, search filters, CSV export | Next |
-| 8 | Prompt versions & evals, retention cleanup | |
+| 6 | Alerts (Slack/Discord webhook) + budgets | Done |
+| 7 | Users & sessions view, search filters, CSV export | Done (run migration 006) |
+| 8 | Prompt versions & evals, retention cleanup | Next |
 | 9 | Public docs page, connect Career OS | |
 | 10 | Landing page, README polish, case study | |
 
@@ -82,8 +82,18 @@
 - [x] Slack/Discord webhook (only those addresses allowed), shown masked, test message
 - [x] Alerts page, red dot on the bell, alert events in the Activity log
 - [x] 10 new tests (56 in the API)
-- [ ] Run `npm run migrate` on Neon
+- [x] Run `npm run migrate` on Neon
 - [ ] Optional: add `CRON_SECRET` in Vercel for the daily check
+
+## Phase 7 checklist
+
+- [x] Migration 006: `project_users()`, `user_sessions()` (sessions split by 30-minute gaps), `filtered_traces()` (all filters in one place), index on user_ref
+- [x] Users page: calls, errors, fallbacks, p95, tokens, cost per user; search; 24h–90d
+- [x] User page: totals, sessions with the features used, latest calls
+- [x] Traces filters: model, prompt version, feature, user, tag, speed, dates — kept in the address so views can be shared
+- [x] CSV export with the same filters (10,000 rows max, Excel-safe, logged in Activity)
+- [x] 6 new tests (62 in the API)
+- [ ] Run `npm run migrate` on Neon
 
 ## Live addresses
 

@@ -482,6 +482,44 @@ A webhook is a secret address that posts into a Slack or Discord channel. Tracew
 
 ---
 
+## Part 13 — Users, sessions, filters and CSV export (Phase 7)
+
+### Whose users?
+Not Tracewise members — the people using **your app**. Career OS tells Tracewise who made each call with `span.setUser("usr_170")`, stored as `user_ref`. Send an id, never an email.
+
+### `project_users()` — one row per user
+A `GROUP BY user_ref` with counts, `FILTER (WHERE …)` for errors and fallbacks, p95, first and last seen. It also returns each user's tokens **per model** as JSON, because each model has a different price; the API multiplies them by `lib/pricing.js`.
+
+### `user_sessions()` — window functions
+A session is a burst of use. The trick, step by step, for one user's calls sorted by time:
+
+| Call at | Gap since previous | `is_start` | Running sum = session |
+|---|---|---|---|
+| 10:00 | — | 1 | 1 |
+| 10:05 | 5 min | 0 | 1 |
+| 10:10 | 5 min | 0 | 1 |
+| 12:10 | 2 h (> 30 min) | 1 | 2 |
+| 12:15 | 5 min | 0 | 2 |
+
+- `lag(started_at) OVER w` looks at the **previous row**, without a join.
+- `sum(is_start) OVER (ORDER BY started_at)` is a **running total**, which numbers the sessions.
+- Then `GROUP BY` the session number gives start, end, calls and errors for each session.
+
+### `filtered_traces()` — filters written once
+The list, the counts on the tabs and the CSV export all call `filtered_traces(project, '{"user":"usr_1","minMs":3000}')`. Each filter is `(f->>'key' IS NULL OR column = f->>'key')`: a missing key means "don't filter on this". Postgres copies (inlines) this small function into the query that calls it, so indexes still work.
+
+### Filters in the address
+`/career-os/traces?user=usr_1&minMs=3000` opens the list already filtered, so you can bookmark it or send it to a teammate. The Users page links into Traces this way.
+
+### CSV export
+`GET /v1/projects/career-os/exports/traces.csv?…same filters…`
+- It's a plain link, so the browser downloads it with your sign-in cookie.
+- It reads 100 rows at a time with the same cursor as "Load more" and writes them straight out (up to 10,000), so it never holds everything in memory.
+- Values with commas or quotes are wrapped in `"…"`. Values starting with `=`, `+`, `-` or `@` get a `'` in front, so Excel shows them as text instead of running them as formulas (**CSV injection**).
+- The file starts with an invisible "BOM" character so Excel reads ₹ and Hindi correctly.
+
+---
+
 ## Glossary
 
 | Word | Meaning |
@@ -510,6 +548,9 @@ A webhook is a secret address that posts into a Slack or Discord channel. Tracew
 | **Webhook** | A secret address that posts a message into a chat channel when called |
 | **SSRF** | Tricking a server into making requests to addresses it shouldn't reach |
 | **Cron** | A job that runs on a schedule, like "every day at 9:00" |
+| **Session** | One user's calls with no break longer than 30 minutes |
+| **Window function** | SQL that looks at nearby rows (`lag`, running `sum`) without grouping them away |
+| **CSV injection** | A spreadsheet cell like `=…` running as a formula when opened |
 | **Aggregation** | Turning many rows into a few numbers (count, sum, average) |
 | **Cold start** | The extra wait when a sleeping function has to start up |
 | **OAuth** | A way to sign in with another service (GitHub) without sharing your password with us |

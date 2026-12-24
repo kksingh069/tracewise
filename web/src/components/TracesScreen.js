@@ -1,11 +1,12 @@
 "use client";
 
-// Traces list: filter by status, search, open one. Loads 50 at a time.
+// Traces list: filter by status, search, more filters, export, open one. Loads 50 at a time.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowDown, ChevronRight, Code, LoaderCircle, RefreshCw, Search, Sparkles } from "lucide-react";
-import { api } from "@/lib/api";
+import { ArrowDown, ChevronRight, Code, Download, LoaderCircle, RefreshCw, Search, SlidersHorizontal, Sparkles } from "lucide-react";
+import TraceFilters, { FILTER_KEYS, FilterChips } from "./TraceFilters";
+import { API_BASE, api } from "@/lib/api";
 import { cn, formatMs, formatNumber, formatTime } from "@/lib/utils";
 import { can, useProject } from "./ProjectShell";
 import { STATUS, StatusBadge } from "./traceStatus";
@@ -34,12 +35,32 @@ function AttemptDots({ count, status }) {
 
 export default function TracesScreen() {
   const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
   const { project, reload } = useProject();
-  const [status, setStatus] = useState("all");
-  // ?q=roadmap_draft opens the list already searched (links from the Overview use this).
-  const startQuery = useSearchParams().get("q") || "";
+  const [status, setStatus] = useState(params.get("status") || "all");
+  // Filters come from the address, e.g. ?q=roadmap_draft (from the Overview) or ?user=usr_1 (from Users).
+  const startQuery = params.get("q") || "";
   const [query, setQuery] = useState(startQuery);
   const [search, setSearch] = useState(startQuery);
+  const [filters, setFilters] = useState(() => Object.fromEntries(FILTER_KEYS.map((k) => [k, params.get(k) || ""])));
+  const [showFilters, setShowFilters] = useState(false);
+  const activeCount = FILTER_KEYS.filter((k) => filters[k]).length;
+
+  // Everything that narrows the list, as an address query (also used for the CSV link).
+  const filterQuery = useCallback(() => {
+    const qs = new URLSearchParams();
+    if (status !== "all") qs.set("status", status);
+    if (search) qs.set("q", search);
+    for (const k of FILTER_KEYS) if (filters[k]) qs.set(k, filters[k]);
+    return qs;
+  }, [status, search, filters]);
+
+  // Keep the address in step, so a filtered view can be bookmarked or shared.
+  useEffect(() => {
+    const qs = filterQuery().toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }, [filterQuery, pathname, router]);
   const [data, setData] = useState(null); // { traces, nextCursor, counts }
   const [loadingMore, setLoadingMore] = useState(false);
   const [seeding, setSeeding] = useState(false);
@@ -56,12 +77,12 @@ export default function TracesScreen() {
   // Fetches one page of traces. `before` is the cursor from the previous page.
   const fetchPage = useCallback(
     (before) => {
-      const qs = new URLSearchParams({ status, limit: "50" });
-      if (search) qs.set("q", search);
+      const qs = filterQuery();
+      qs.set("limit", "50");
       if (before) qs.set("before", before);
       return api(`/v1/projects/${project.id}/traces?${qs}`);
     },
-    [project, status, search],
+    [project, filterQuery],
   );
 
   const load = useCallback(() => fetchPage().then((page) => (setData(page), setError(""))), [fetchPage]);
@@ -102,7 +123,8 @@ export default function TracesScreen() {
   }
 
   const counts = data?.counts;
-  const empty = counts && counts.all === 0;
+  const empty = project?.trace_count === 0; // nothing at all yet (not just nothing matching the filters)
+  const exportHref = project ? `${API_BASE}/v1/projects/${project.id}/exports/traces.csv?${filterQuery()}` : "#";
 
   return (
     <section className="flex flex-col gap-5">
@@ -170,9 +192,22 @@ export default function TracesScreen() {
             <label className="relative min-w-60 flex-1">
               <span className="sr-only">Search traces</span>
               <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
-              <Input value={query} onChange={(e) => onType(e.target.value)} placeholder="Search by name, model or trace ID" className="pl-11" />
+              <Input value={query} onChange={(e) => onType(e.target.value)} placeholder="Search by name, model, user or trace ID" className="pl-11" />
             </label>
+            <Button variant={showFilters || activeCount ? "secondary" : "outline"} onClick={() => setShowFilters((s) => !s)} aria-expanded={showFilters}>
+              <SlidersHorizontal aria-hidden="true" /> Filters
+              {activeCount > 0 && <span className="rounded-full bg-accent px-1.5 font-mono text-[11px] text-accent-ink">{activeCount}</span>}
+            </Button>
+            <Button variant="outline" asChild>
+              {/* A plain link: the browser downloads the file with your sign-in cookie. */}
+              <a href={exportHref} download>
+                <Download aria-hidden="true" /> Export CSV
+              </a>
+            </Button>
           </div>
+
+          {showFilters && <TraceFilters key={JSON.stringify(filters)} project={project} filters={filters} onChange={setFilters} onClose={() => setShowFilters(false)} />}
+          <FilterChips filters={filters} onChange={setFilters} />
 
           <div className="tw-rise" style={{ animationDelay: "0.18s" }}>
             {!data ? (
@@ -187,6 +222,7 @@ export default function TracesScreen() {
                     <TableHead>Name</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Model</TableHead>
+                    <TableHead>User</TableHead>
                     <TableHead>Models tried</TableHead>
                     <TableHead className="text-right">Latency</TableHead>
                     <TableHead className="text-right">Tokens</TableHead>
@@ -196,7 +232,7 @@ export default function TracesScreen() {
                 <TableBody>
                   {data.traces.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={8} className="py-10 text-center text-muted">No traces match. Try another filter or search.</TableCell>
+                      <TableCell colSpan={9} className="py-10 text-center text-muted">No traces match. Try another filter or search.</TableCell>
                     </TableRow>
                   )}
                   {data.traces.map((t) => {
@@ -212,6 +248,15 @@ export default function TracesScreen() {
                         </TableCell>
                         <TableCell><StatusBadge status={t.status} /></TableCell>
                         <TableCell className="font-mono text-xs">{t.final_model || <span className="text-muted">—</span>}</TableCell>
+                        <TableCell className="font-mono text-xs">
+                          {t.user_ref ? (
+                            <Link href={`/${project.slug}/users/${encodeURIComponent(t.user_ref)}`} className="text-muted hover:text-accent" onClick={(e) => e.stopPropagation()}>
+                              {t.user_ref}
+                            </Link>
+                          ) : (
+                            <span className="text-muted">—</span>
+                          )}
+                        </TableCell>
                         <TableCell><AttemptDots count={t.attempt_count} status={t.status} /></TableCell>
                         <TableCell className="text-right font-mono">{formatMs(t.latency_ms)}</TableCell>
                         <TableCell className="text-right font-mono text-muted">

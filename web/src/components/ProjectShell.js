@@ -7,7 +7,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
-import { Bell, Check, ChevronDown, FolderKanban, History, House, ListChecks, LogOut, Plus, Rows3, Settings, Users } from "lucide-react";
+import { Bell, Check, ChevronDown, CircleUserRound, FolderKanban, History, House, ListChecks, LogOut, Plus, Rows3, Settings, Users } from "lucide-react";
 import { RoleBadge } from "./TeamScreen";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -122,6 +122,7 @@ export default function ProjectShell({ children }) {
   const items = [
     { href: base, label: "Overview", Icon: House, active: pathname === base },
     { href: `${base}/traces`, label: "Traces", Icon: Rows3, active: pathname.startsWith(`${base}/traces`) },
+    { href: `${base}/users`, label: "Users", Icon: CircleUserRound, active: pathname.startsWith(`${base}/users`) },
     { href: `${base}/team`, label: "Team", Icon: Users, active: pathname.startsWith(`${base}/team`) },
     { href: `${base}/activity`, label: "Activity", Icon: History, active: pathname.startsWith(`${base}/activity`) },
     { href: `${base}/alerts`, label: "Alerts", Icon: Bell, active: pathname.startsWith(`${base}/alerts`), dot: project?.firing_alerts || 0 },

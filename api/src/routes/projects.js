@@ -15,7 +15,7 @@
 //   GET    /v1/projects/:ref/keys               → keys (without the secret)
 //   POST   /v1/projects/:ref/keys  {name}       → new key, shown ONCE    (member)
 //   DELETE /v1/projects/:ref/keys/:keyId        → revoke                 (member)
-//   GET    /v1/projects/:ref/traces             → traces, newest first (?status=&q=&before=&limit=)
+//   GET    /v1/projects/:ref/traces             → traces, newest first (filters: see traceFilters)
 //   GET    /v1/projects/:ref/traces/:traceId    → one trace with its attempts
 //   POST   /v1/projects/:ref/demo-traces        → add 24 sample traces   (member)
 //   GET    /v1/projects/:ref/overview           → dashboard numbers (?range=24h|7d|30d&tz=Asia/Kolkata)
@@ -143,16 +143,11 @@ v1Router.get(
   "/projects/:ref/traces",
   route(async (req, res) => {
     const project = await myProject(req);
-    const query = validate(traceListQuery, req.query);
-    const [at, id] = query.before ? query.before.split("|") : [];
-    const page = await traces.listPage(project.id, {
-      status: query.status === "all" ? null : query.status,
-      q: query.q || null,
-      before: query.before ? { at, id } : null,
-      limit: query.limit,
-    });
+    const { before, limit, ...filters } = validate(traceListQuery, req.query);
+    const [at, id] = before ? before.split("|") : [];
+    const page = await traces.listPage(project.id, filters, { before: before ? { at, id } : null, limit });
     // Counts only on the first page: they're for the filter tabs.
-    const counts = query.before ? undefined : await traces.statusCounts(project.id);
+    const counts = before ? undefined : await traces.statusCounts(project.id, filters);
     res.json({ ...page, counts });
   }),
 );

@@ -11,9 +11,22 @@ export const keyBody = z.object({
   name: z.string().trim().min(1, "is required").max(40, "must be 40 characters or fewer"),
 });
 
-export const traceListQuery = z.object({
+// Filters for the Traces list and the CSV export (all optional).
+const isoDate = z.string().datetime({ offset: true }).or(z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "is not a date"));
+export const traceFilters = z.object({
   status: z.enum(["all", "success", "error", "fallback"]).default("all"),
   q: z.string().trim().max(100).optional(),
+  model: z.string().trim().max(100).optional(),
+  user: z.string().trim().max(200).optional(),
+  version: z.string().trim().max(100).optional(),
+  name: z.string().trim().max(120).optional(),
+  tag: z.string().trim().regex(/^[^=]{1,50}=.{0,100}$/, "should look like key=value").optional(),
+  minMs: z.coerce.number().int().min(0).max(3_600_000).optional(),
+  from: isoDate.optional(),
+  to: isoDate.optional(),
+});
+
+export const traceListQuery = traceFilters.extend({
   before: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}T[^|]+\|[0-9a-f-]{36}$/i, "is not a valid cursor")
@@ -65,3 +78,12 @@ export const enabledBody = z.object({ enabled: z.boolean() });
 // null clears the budget / webhook.
 export const budgetBody = z.object({ budgetUsd: z.number().positive().max(100_000).nullable() });
 export const webhookBody = z.object({ url: z.string().trim().max(500).nullable() });
+
+// Users view: which period, and an optional search.
+export const usersQuery = z.object({
+  range: z.enum(["24h", "7d", "30d", "90d"]).default("30d"),
+  q: z.string().trim().max(100).optional(),
+});
+
+// Your app's user id, as sent in user_ref.
+export const userRefParam = z.string().min(1).max(200);

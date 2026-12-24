@@ -82,3 +82,15 @@ Short records of the important choices: what was decided, and why. Newest at the
 ## 21. Only Slack and Discord webhooks
 **Decision:** the webhook address must be `https://hooks.slack.com/…` or `https://discord.com/api/webhooks/…`, and redirects are refused.
 **Why:** otherwise anyone with owner access could make our server send requests to any address, including private ones (SSRF). Email needs a paid-or-account service; webhooks are free.
+
+## 22. Sessions are worked out, not sent
+**Decision:** a session = one user's calls with no gap longer than 30 minutes, worked out in SQL with window functions.
+**Why:** apps don't need to send anything extra, and old data gets sessions too. 30 minutes is the usual rule analytics tools use.
+
+## 23. One filter function for the list, the counts and the export
+**Decision:** every trace filter lives in `filtered_traces(project, filters jsonb)`; the list, the tab counts and the CSV export all read from it.
+**Why:** the export can never disagree with what the screen shows, and a new filter is added in one place.
+
+## 24. CSV is written as it's read
+**Decision:** the export reads 100 rows at a time and writes each batch straight out, up to 10,000 rows. Cells starting with `= + - @` get a `'` in front.
+**Why:** memory stays small on a serverless function, and a trace containing `=HYPERLINK(...)` can't run as a formula when someone opens the file in Excel ("CSV injection").

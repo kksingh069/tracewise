@@ -84,13 +84,16 @@ export async function countForProject(projectId) {
 }
 
 // Counts per status, for the filter tabs on the Traces page.
-export async function statusCounts(projectId) {
+// Counts for the status tabs, using every filter except status itself
+// (so "Errors 3" means 3 errors among the traces your other filters show).
+export async function statusCounts(projectId, filters = {}) {
+  const { status: _ignored, ...rest } = toFilterJson(filters);
   const [row] = await sql`
     SELECT count(*)::int AS all,
            count(*) FILTER (WHERE status = 'success')::int  AS success,
            count(*) FILTER (WHERE status = 'fallback')::int AS fallback,
            count(*) FILTER (WHERE status = 'error')::int    AS error
-    FROM traces WHERE project_id = ${projectId}
+    FROM filtered_traces(${projectId}, ${JSON.stringify(rest)}::jsonb)
   `;
   return row;
 }
@@ -100,25 +103,34 @@ function likePattern(q) {
   return `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 }
 
+// The website's filters → the JSON object filtered_traces() reads (see migration 006).
+// Empty values are left out, which means "don't filter on this".
+export function toFilterJson(f = {}) {
+  const out = {};
+  if (f.status && f.status !== "all") out.status = f.status;
+  if (f.q) out.q = likePattern(f.q);
+  for (const key of ["model", "user", "version", "name", "from", "to"]) if (f[key]) out[key] = f[key];
+  if (f.minMs != null) out.minMs = f.minMs;
+  if (f.tag) {
+    const [k, ...v] = f.tag.split("=");
+    out.tagKey = k.trim();
+    out.tagValue = v.join("=").trim();
+  }
+  return out;
+}
+
 // One page of traces, newest first.
 // Keyset pagination: "give me 50 older than (time, id) of the last row I saw".
 // Unlike OFFSET, it stays fast on page 1,000 and never skips or repeats rows.
-export async function listPage(projectId, { status = null, q = null, before = null, limit = 50 }) {
-  const pattern = q ? likePattern(q) : null;
+export async function listPage(projectId, filters = {}, { before = null, limit = 50 } = {}) {
   const beforeAt = before ? before.at : null;
   const beforeId = before ? before.id : null;
   const rows = await sql`
     SELECT t.id, t.name, t.status, t.final_model, t.prompt_version, t.latency_ms,
-           t.tokens_in, t.tokens_out, t.started_at,
+           t.tokens_in, t.tokens_out, t.started_at, t.user_ref, t.error_message, t.tags,
            (SELECT count(*) FROM attempts a WHERE a.trace_id = t.id)::int AS attempt_count
-    FROM traces t
-    WHERE t.project_id = ${projectId}
-      AND (${status}::text IS NULL OR t.status = ${status}::text)
-      AND (${pattern}::text IS NULL
-           OR t.name ILIKE ${pattern}::text
-           OR t.final_model ILIKE ${pattern}::text
-           OR t.id::text ILIKE ${pattern}::text)
-      AND (${beforeAt}::timestamptz IS NULL OR (t.started_at, t.id) < (${beforeAt}::timestamptz, ${beforeId}::uuid))
+    FROM filtered_traces(${projectId}, ${JSON.stringify(toFilterJson(filters))}::jsonb) t
+    WHERE (${beforeAt}::timestamptz IS NULL OR (t.started_at, t.id) < (${beforeAt}::timestamptz, ${beforeId}::uuid))
     ORDER BY t.started_at DESC, t.id DESC
     LIMIT ${limit + 1}
   `;
@@ -127,6 +139,17 @@ export async function listPage(projectId, { status = null, q = null, before = nu
   const last = page[page.length - 1];
   const nextCursor = hasMore && last ? `${new Date(last.started_at).toISOString()}|${last.id}` : null;
   return { traces: page, nextCursor };
+}
+
+// Choices for the filter menus: which models, versions and names this project has.
+export async function facets(projectId) {
+  const [row] = await sql`
+    SELECT
+      coalesce((SELECT array_agg(m ORDER BY m) FROM (SELECT DISTINCT final_model AS m FROM traces WHERE project_id = ${projectId} AND final_model IS NOT NULL LIMIT 50) x), '{}') AS models,
+      coalesce((SELECT array_agg(v ORDER BY v) FROM (SELECT DISTINCT prompt_version AS v FROM traces WHERE project_id = ${projectId} AND prompt_version IS NOT NULL LIMIT 50) x), '{}') AS versions,
+      coalesce((SELECT array_agg(n ORDER BY n) FROM (SELECT DISTINCT name AS n FROM traces WHERE project_id = ${projectId} LIMIT 50) x), '{}') AS names
+  `;
+  return row;
 }
 
 // One trace with every attempt, in the order they were tried.

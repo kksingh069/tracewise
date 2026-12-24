@@ -2,7 +2,7 @@
 
 // "/<project>/activity": the audit log — who did what, newest first.
 import { useEffect, useState } from "react";
-import { Ban, Bell, BellOff, Coins, FolderPlus, History, KeyRound, Link2, LogIn, LogOut, Pencil, ShieldCheck, Sparkles, Trash2, UserMinus, Webhook, X } from "lucide-react";
+import { Ban, Bell, BellOff, Coins, Download, FolderPlus, History, KeyRound, Link2, LogIn, LogOut, Pencil, ShieldCheck, Sparkles, Trash2, UserMinus, Webhook, X } from "lucide-react";
 import { api } from "@/lib/api";
 import { formatTime } from "@/lib/utils";
 import { useProject } from "./ProjectShell";
@@ -32,6 +32,7 @@ const EVENTS = {
   "budget.cleared": { Icon: Coins, tone: "muted", text: () => <>removed the monthly budget</> },
   "webhook.set": { Icon: Webhook, tone: "accent", text: (d) => <>sent alerts to <code>{d.where}</code></> },
   "webhook.cleared": { Icon: Webhook, tone: "muted", text: () => <>removed the alert webhook</> },
+  "export.csv": { Icon: Download, tone: "muted", text: (d) => <>downloaded <b>{d.rows}</b> traces as a CSV file</> },
   "demo.added": { Icon: Sparkles, tone: "accent", text: (d) => <>added <b>{d.traces}</b> demo traces</> },
 };
 
