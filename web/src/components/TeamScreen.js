@@ -3,7 +3,7 @@
 // "/<project>/team": who's in this project, their roles, and invite links.
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Copy, Crown, Eye, Link2, LoaderCircle, LogOut, ShieldCheck, UserMinus, UserPlus, Users, X } from "lucide-react";
+import { Check, Copy, Crown, Eye, Link2, LoaderCircle, LogOut, Minus, ShieldCheck, UserMinus, UserPlus, Users, X } from "lucide-react";
 import { api } from "@/lib/api";
 import { cn, formatDate } from "@/lib/utils";
 import { useProject } from "./ProjectShell";
@@ -61,6 +61,119 @@ function RolePicker({ value, onChange, disabled, label }) {
         </button>
       ))}
     </div>
+  );
+}
+
+// Who can do what. Mirrors the role each API route asks for (myProject(req, need)),
+// so if a route's role changes, change its row here too.
+const ORDER = ["viewer", "member", "owner"];
+const PERMISSIONS = [
+  {
+    group: "Look around",
+    rows: [
+      { what: "See overview, traces, users and activity", from: "viewer" },
+      { what: "Filter traces and export them as CSV", from: "viewer" },
+    ],
+  },
+  {
+    group: "Work on the project",
+    rows: [
+      { what: "Create and revoke API keys", from: "member" },
+      { what: "Add, edit and pause alert rules", from: "member" },
+      { what: "Set the monthly budget", from: "member" },
+      { what: "Load example traces", from: "member" },
+    ],
+  },
+  {
+    group: "Run the project",
+    rows: [
+      { what: "Connect the Slack or Discord webhook", from: "owner" },
+      { what: "Invite people and change their roles", from: "owner" },
+      { what: "Rename or delete the project", from: "owner" },
+    ],
+  },
+];
+
+function RoleMatrix({ myRole }) {
+  const mine = ORDER.indexOf(myRole);
+  let row = 0;
+  return (
+    <Card className="tw-rise gap-4" style={{ animationDelay: "0.3s" }}>
+      <div>
+        <CardTitle>Who can do what</CardTitle>
+        <CardDescription>Each role gets everything the one before it has, plus a bit more. Anyone except the owner can leave.</CardDescription>
+      </div>
+      <div className="-mx-2 overflow-hidden rounded-2xl border border-line">
+        <table className="w-full table-fixed border-collapse text-sm">
+          <colgroup>
+            <col />
+            {ORDER.map((r) => (
+              <col key={r} className="w-[3.75rem] sm:w-28" />
+            ))}
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col" className="sr-only">Action</th>
+              {ORDER.map((r, i) => {
+                const R = ROLES[r];
+                const me = i === mine;
+                return (
+                  <th key={r} scope="col" className={cn("relative px-1 pt-4 pb-3 text-center font-medium transition-colors", me ? "bg-accent/10 text-text" : "text-muted")}>
+                    {me && <span className="absolute inset-x-0 top-0 h-0.5 bg-accent" aria-hidden="true" />}
+                    <span className="flex flex-col items-center gap-1.5">
+                      <R.Icon className={cn("size-4", me ? "text-accent" : "")} aria-hidden="true" />
+                      <span className="text-xs sm:text-sm">{R.label}</span>
+                      {me && <span className="rounded-full bg-accent px-1.5 text-[10px] leading-4 font-semibold text-accent-ink">You</span>}
+                    </span>
+                  </th>
+                );
+              })}
+            </tr>
+          </thead>
+          {PERMISSIONS.map((g) => (
+            <tbody key={g.group}>
+              <tr>
+                <th colSpan={4} scope="colgroup" className="border-t border-line bg-card-2/60 px-4 py-2 text-left font-mono text-[11px] font-medium tracking-wider text-muted uppercase">
+                  {g.group}
+                </th>
+              </tr>
+              {g.rows.map((p) => {
+                const need = ORDER.indexOf(p.from);
+                const delay = 0.35 + row++ * 0.04;
+                return (
+                  <tr key={p.what} className="group border-t border-line/60">
+                    <th scope="row" className="px-4 py-3 text-left font-normal text-text/90 transition-colors group-hover:text-text">
+                      {p.what}
+                    </th>
+                    {ORDER.map((r, i) => {
+                      const yes = i >= need;
+                      return (
+                        <td key={r} className={cn("px-1 py-3 text-center transition-colors", i === mine && "bg-accent/10")}>
+                          {yes ? (
+                            <span
+                              className={cn("tw-pop-in inline-flex size-6 items-center justify-center rounded-full", i === need ? "bg-accent text-accent-ink" : "bg-accent/15 text-accent")}
+                              style={{ animationDelay: `${delay + i * 0.05}s` }}
+                            >
+                              <Check className="size-3.5" strokeWidth={3} aria-label="Yes" />
+                            </span>
+                          ) : (
+                            <Minus className="mx-auto size-4 text-line" aria-label="No" />
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              })}
+            </tbody>
+          ))}
+        </table>
+      </div>
+      <p className="flex items-center gap-2 text-xs text-muted">
+        <span className="inline-flex size-4 items-center justify-center rounded-full bg-accent text-accent-ink"><Check className="size-2.5" strokeWidth={3} aria-hidden="true" /></span>
+        marks the first role that gets it.
+      </p>
+    </Card>
   );
 }
 
@@ -163,7 +276,7 @@ export default function TeamScreen() {
               <CardTitle className="flex items-center gap-2">
                 <UserPlus className="size-5 text-accent" aria-hidden="true" /> Invite someone
               </CardTitle>
-              <CardDescription>Make a link and send it to them. It works once and expires in 7 days. They sign in with GitHub to join.</CardDescription>
+              <CardDescription>Make a link and send it to them. It works once and expires in 7 days. They sign in with GitHub or Google to join.</CardDescription>
             </div>
           </CardHeader>
           <div className="flex flex-wrap items-center gap-3">
@@ -250,19 +363,7 @@ export default function TeamScreen() {
         </ul>
       </Card>
 
-      <Card className="tw-rise gap-3" style={{ animationDelay: "0.3s" }}>
-        <CardTitle>What each role can do</CardTitle>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {Object.entries(ROLES).map(([key, r]) => (
-            <div key={key} className="flex flex-col gap-2 rounded-2xl bg-card-2 p-4">
-              <span className="flex items-center gap-2 font-medium">
-                <r.Icon className="size-4 text-accent" aria-hidden="true" /> {r.label}
-              </span>
-              <span className="text-sm text-muted">{r.can}</span>
-            </div>
-          ))}
-        </div>
-      </Card>
+      <RoleMatrix myRole={project.role} />
     </section>
   );
 }
