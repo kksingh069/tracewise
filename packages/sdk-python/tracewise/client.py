@@ -211,11 +211,12 @@ class Tracewise:
     redact:         mask emails, phone numbers and API keys before sending.
     """
 
-    def __init__(self, api_key: Optional[str] = None, endpoint: str = DEFAULT_ENDPOINT,
+    def __init__(self, api_key: Optional[str] = None, endpoint: Optional[str] = DEFAULT_ENDPOINT,
                  flush_interval: float = 2.0, max_batch: int = 50, max_queue: int = 1000,
                  timeout: float = 5.0, retries: int = 2, redact: bool = True, debug: bool = False):
         self.api_key = api_key or None
-        self.endpoint = endpoint.rstrip("/")
+        # endpoint=None (e.g. os.environ.get("TRACEWISE_ENDPOINT")) means the default.
+        self.endpoint = (endpoint or DEFAULT_ENDPOINT).rstrip("/")
         self.enabled = bool(self.api_key)
         self.flush_interval = flush_interval
         self.max_batch = max_batch

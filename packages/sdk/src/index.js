@@ -49,7 +49,9 @@ function classify(err) {
 const now = () => (globalThis.performance ? performance.now() : Date.now());
 
 export function createTracewise(options = {}) {
-  const cfg = { ...DEFAULTS, ...options };
+  // Options set to undefined (e.g. `endpoint: process.env.X || undefined`) keep the default.
+  const cfg = { ...DEFAULTS };
+  for (const [k, v] of Object.entries(options)) if (v !== undefined) cfg[k] = v;
   const endpoint = String(cfg.endpoint).replace(/\/$/, "");
   const enabled = cfg.enabled && Boolean(cfg.apiKey);
   const log = (...args) => cfg.debug && console.warn("[tracewise]", ...args);

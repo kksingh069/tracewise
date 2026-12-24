@@ -121,3 +121,20 @@ test("phone masking: real numbers yes, dates and small numbers no", () => {
   assert.equal(redact("on 2026-12-23 at 10:30"), "on 2026-12-23 at 10:30");
   assert.equal(redact("costs 1,284 calls"), "costs 1,284 calls");
 });
+
+test("options set to undefined keep their defaults (e.g. endpoint: process.env.X || undefined)", async () => {
+  const realFetch = globalThis.fetch;
+  const urls = [];
+  globalThis.fetch = async (url) => {
+    urls.push(String(url));
+    return new Response("{}", { status: 202 });
+  };
+  try {
+    const tw = createTracewise({ apiKey: "tw_live_test", endpoint: undefined, retries: undefined });
+    await tw.trace("t", async () => "ok");
+    await tw.flush();
+    assert.deepEqual(urls, ["https://tracewise-api-ten.vercel.app/v1/ingest/traces"]);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});

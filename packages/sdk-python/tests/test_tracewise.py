@@ -175,6 +175,11 @@ class TestTracewise(unittest.TestCase):
         self.assertEqual(classify(Exception("boom"))["errorCode"], "error")
         self.assertEqual(redact(["Bearer abcdefghijklmnopqrstu"]), ["Bearer [secret]"])
 
+    def test_endpoint_none_means_the_default(self):
+        from tracewise.client import DEFAULT_ENDPOINT
+        tw = Tracewise(api_key="tw_live_test", endpoint=None)
+        self.assertEqual(tw.endpoint, DEFAULT_ENDPOINT.rstrip("/"))
+
 
 if __name__ == "__main__":
     unittest.main()
