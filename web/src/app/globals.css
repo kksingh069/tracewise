@@ -146,6 +146,30 @@ body {
 /* Boxes that clip their content (tables that scroll sideways) draw the line just inside. */
 .tw-edge.tw-edge-inside { --edge-border: 0px; }
 
+/* Scrollbars: a slim orange pill floating in a clear track (Chrome, Edge, Safari).
+   The transparent border + padding-box keeps a gap around the pill so it never
+   touches the edge. It glows full orange while you hover or drag it. */
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--accent) 70%, var(--card-2)), color-mix(in oklab, var(--accent) 40%, var(--card-2))) padding-box;
+  min-height: 40px;
+}
+::-webkit-scrollbar-thumb:horizontal { background: linear-gradient(90deg, color-mix(in oklab, var(--accent) 70%, var(--card-2)), color-mix(in oklab, var(--accent) 40%, var(--card-2))) padding-box; min-width: 40px; }
+::-webkit-scrollbar-thumb:hover { border-width: 2px; background: linear-gradient(180deg, var(--accent), color-mix(in oklab, var(--accent) 75%, #000)) padding-box; }
+::-webkit-scrollbar-thumb:active { border-width: 2px; background: var(--accent) padding-box; box-shadow: 0 0 10px var(--accent); }
+::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+/* Firefox can only set two colours, so it gets a thin orange bar. */
+@supports not selector(::-webkit-scrollbar) {
+  html, * { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--accent) 65%, var(--card-2)) transparent; }
+}
+/* Inside cards and code blocks, a smaller pill. */
+pre::-webkit-scrollbar, .tw-card ::-webkit-scrollbar { width: 8px; height: 8px; }
+pre::-webkit-scrollbar-thumb, .tw-card ::-webkit-scrollbar-thumb { border-width: 2px; }
+
 /* Lets a row scroll sideways on phones without showing a scrollbar. */
 .tw-no-scrollbar { scrollbar-width: none; }
 .tw-no-scrollbar::-webkit-scrollbar { display: none; }
