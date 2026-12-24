@@ -12,7 +12,7 @@
 | 7 | Users & sessions view, search filters, CSV export | Done |
 | 8 | Open to everyone: Google sign-in, landing page, docs, getting-started guide, npm-ready SDK | Done (run migration 007, set up Google) |
 | 9 | Prompt versions, Prompt Lab, evals, retention cleanup | Done |
-| 10 | Connect Career OS, publish the SDK on npm | In progress |
+| 10 | Connect Career OS, publish the SDK on npm | Done |
 | 11 | README polish, case study, Python SDK | Done |
 | 12 | Admin page: sign-ups, active people, sign-in methods, usage per account | Done (run migration 009, set `ADMIN_USER_IDS`) |
 
@@ -127,8 +127,9 @@
 - [x] Career OS: `withModel()` records every model tried in Tracewise (fallbacks, tokens, user id, prompt version `planner v1`)
 - [x] Traces are sent after the response with Next.js `after()`, so users never wait for them
 - [x] No more made-up data: the demo-traces button is gone, and old example traces can be removed
-- [ ] Create an API key in Tracewise → Career OS → Settings, add it to Career OS in Vercel as `TRACEWISE_API_KEY`
-- [ ] Publish the SDK (`npm publish` in packages/sdk), then swap Career OS's copy for the package
+- [x] Create an API key in Tracewise → Career OS → Settings, add it to Career OS in Vercel as `TRACEWISE_API_KEY`
+- [x] Publish the SDK: [tracewise-js on npm](https://www.npmjs.com/package/tracewise-js); Career OS now installs it
+- [x] First real trace from Career OS (fallback after Google's 503s)
 
 ## Phase 11 checklist: ready to show
 
@@ -136,7 +137,8 @@
 - [x] Case study page at `/case-study`: the problem, the design, six decisions, the hard parts
 - [x] README: screenshots (sample data, labelled), architecture diagram, how to add it, how to run it yourself, test counts
 - [x] Checked live on desktop and phone
-- [ ] Optional: publish the Python SDK on PyPI and the JavaScript SDK on npm
+- [x] JavaScript SDK on npm (`tracewise-js`)
+- [ ] Optional: Python SDK on PyPI as `tracewise-sdk`
 
 ## Phase 12 checklist: admin
 
