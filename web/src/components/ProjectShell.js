@@ -7,7 +7,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
-import { Bell, Check, ChevronDown, CircleUserRound, FolderKanban, History, House, ListChecks, LogOut, Plus, Rows3, Settings, Users } from "lucide-react";
+import { Bell, Check, ChevronDown, CircleUserRound, FolderKanban, History, House, ListChecks, LoaderCircle, LogOut, Plus, Rows3, Settings, Users } from "lucide-react";
 import { RoleBadge } from "./TeamScreen";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -35,10 +35,10 @@ const RANK = { viewer: 1, member: 2, owner: 3 };
 export const can = (project, need) => Boolean(project) && RANK[project.role] >= RANK[need];
 
 // One rail icon. `soon` items are planned (Phase 6) and can't be clicked yet.
-function RailItem({ href, label, Icon, active, soon, dot }) {
+function RailItem({ href, label, Icon, active, soon, dot, pending, onTap }) {
   const look = cn(
-    "flex size-12 items-center justify-center rounded-full transition",
-    active ? "bg-pill text-pill-ink" : "text-muted hover:bg-card-2 hover:text-text",
+    "flex size-12 items-center justify-center rounded-full transition active:scale-90",
+    pending ? "tw-pending bg-pill/70 text-pill-ink" : active ? "bg-pill text-pill-ink" : "text-muted hover:bg-card-2 hover:text-text",
     soon && "cursor-not-allowed opacity-40 hover:bg-transparent hover:text-muted",
   );
   return (
@@ -49,7 +49,7 @@ function RailItem({ href, label, Icon, active, soon, dot }) {
             <Icon className="size-5" aria-hidden="true" />
           </span>
         ) : (
-          <Link href={href} aria-label={dot ? `${label} (${dot} firing)` : label} aria-current={active ? "page" : undefined} className={cn(look, "relative")}>
+          <Link href={href} onClick={onTap} aria-label={dot ? `${label} (${dot} firing)` : label} aria-current={active ? "page" : undefined} aria-busy={pending || undefined} className={cn(look, "relative")}>
             <Icon className="size-5" aria-hidden="true" />
             {dot > 0 && <span className="tw-live absolute top-3 right-3 size-2 rounded-full border-2 border-card bg-accent" aria-hidden="true" />}
           </Link>
@@ -102,6 +102,13 @@ export default function ProjectShell({ children }) {
   const [project, setProject] = useState(null);
   const [projects, setProjects] = useState(null);
   const tabsRef = useRef(null);
+  // The tab you just tapped, until its page shows up: it lights up straight away.
+  const [tapped, setTapped] = useState(null); // { href, from: pathname }
+  const pendingHref = tapped && tapped.from === pathname ? tapped.href : null;
+  const tap = (href) => (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || href === pathname) return;
+    setTapped({ href, from: pathname });
+  };
 
   // Phones: slide the tab row so the page you're on is visible.
   useEffect(() => {
@@ -151,7 +158,7 @@ export default function ProjectShell({ children }) {
             <Logo size={48} />
           </Link>
           {items.map((item) => (
-            <RailItem key={item.label} {...item} />
+            <RailItem key={item.label} {...item} active={item.active && !pendingHref} pending={item.href === pendingHref} onTap={tap(item.href)} />
           ))}
           <div className="flex-1" />
           <ThemeToggle />
@@ -191,20 +198,26 @@ export default function ProjectShell({ children }) {
           <div ref={tabsRef} className="tw-rise tw-no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 md:hidden">
             {items
               .filter((i) => !i.soon)
-              .map(({ href, label, Icon, active }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "inline-flex h-10 flex-none items-center gap-2 rounded-full border px-4 text-sm font-medium transition",
-                    active ? "border-transparent bg-pill text-pill-ink" : "border-line bg-card text-muted",
-                  )}
-                >
-                  <Icon className="size-4" aria-hidden="true" />
-                  {label}
-                </Link>
-              ))}
+              .map(({ href, label, Icon, active }) => {
+                const pending = href === pendingHref;
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={tap(href)}
+                    aria-current={active ? "page" : undefined}
+                    aria-busy={pending || undefined}
+                    className={cn(
+                      "inline-flex h-10 flex-none items-center gap-2 rounded-full border px-4 text-sm font-medium transition active:scale-95",
+                      pending || (active && !pendingHref) ? "border-transparent bg-pill text-pill-ink" : "border-line bg-card text-muted",
+                      pending && "tw-pending",
+                    )}
+                  >
+                    {pending ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Icon className="size-4" aria-hidden="true" />}
+                    {label}
+                  </Link>
+                );
+              })}
           </div>
 
           <ProjectContext.Provider value={{ project, reload, user }}>{children}</ProjectContext.Provider>

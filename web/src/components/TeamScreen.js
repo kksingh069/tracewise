@@ -151,7 +151,7 @@ function RoleMatrix({ myRole }) {
                         <td key={r} className={cn("px-1 py-3 text-center align-middle transition-colors", i === mine && "bg-accent/10")}>
                           {yes ? (
                             <span
-                              className={cn("tw-pop-in mx-auto flex size-6 items-center justify-center rounded-full", i === need ? "bg-accent text-accent-ink" : "bg-accent/15 text-accent")}
+                              className={cn("tw-tick mx-auto flex size-6 items-center justify-center rounded-full", i === need ? "bg-accent text-accent-ink" : "bg-accent/15 text-accent")}
                               style={{ animationDelay: `${delay + i * 0.05}s` }}
                             >
                               <Check className="size-3.5" strokeWidth={3} aria-label="Yes" />

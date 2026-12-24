@@ -1,8 +1,20 @@
 // Calls the backend through this website's /api/... forwarding (see next.config.mjs).
 // Same address as the page, so the session cookie is sent automatically.
+import { startBusy } from "./busy";
+
 export const API_BASE = "/api";
 
-export async function api(path, options = {}) {
+// `quiet: true` skips the top progress bar (for background polling).
+export async function api(path, { quiet = false, ...options } = {}) {
+  const stop = quiet ? () => {} : startBusy();
+  try {
+    return await request(path, options);
+  } finally {
+    stop();
+  }
+}
+
+async function request(path, options) {
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
     headers: { "content-type": "application/json", ...(options.headers || {}) },

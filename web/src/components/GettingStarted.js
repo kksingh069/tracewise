@@ -86,7 +86,7 @@ export default function GettingStarted({ project, onSeed, seeding, onFirstTrace 
   useEffect(() => {
     const timer = setInterval(async () => {
       try {
-        const { project: p } = await api(`/v1/projects/${project.id}`);
+        const { project: p } = await api(`/v1/projects/${project.id}`, { quiet: true });
         if (p.trace_count > 0) {
           clearInterval(timer);
           onFirstTrace();

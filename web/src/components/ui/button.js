@@ -1,4 +1,8 @@
+"use client";
+
 import { cva } from "class-variance-authority";
+import { useState } from "react";
+import { LoaderCircle } from "lucide-react";
 import { Slot } from "radix-ui";
 import { cn } from "@/lib/utils";
 
@@ -27,15 +31,39 @@ const buttonVariants = cva(
   },
 );
 
-function Button({ className, variant, size, asChild = false, type = "button", ...props }) {
+// If onClick returns a promise (an API call), the button shows a spinner and
+// can't be clicked again until it finishes, so a slow server never looks like a missed tap.
+function Button({ className, variant, size, asChild = false, type = "button", onClick, disabled, children, ...props }) {
+  const [pending, setPending] = useState(false);
   const Comp = asChild ? Slot.Root : "button";
+
+  function handleClick(e) {
+    const result = onClick?.(e);
+    if (result && typeof result.then === "function") {
+      setPending(true);
+      Promise.resolve(result).finally(() => setPending(false));
+    }
+  }
+
   return (
     <Comp
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
-      {...(asChild ? {} : { type })}
+      data-pending={pending || undefined}
+      aria-busy={pending || undefined}
+      className={cn(buttonVariants({ variant, size, className }), pending && "cursor-progress [&>svg:not(.tw-btn-spin)]:hidden")}
+      {...(asChild ? { disabled } : { type, disabled: disabled || pending })}
+      onClick={onClick ? handleClick : undefined}
       {...props}
-    />
+    >
+      {asChild ? (
+        children
+      ) : (
+        <>
+          {pending && <LoaderCircle className="tw-btn-spin animate-spin" aria-hidden="true" />}
+          {children}
+        </>
+      )}
+    </Comp>
   );
 }
 

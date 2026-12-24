@@ -166,3 +166,26 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .tw-word, .tw-float, .tw-marquee, .tw-reveal { animation: none !important; }
 }
+
+/* Click feedback ------------------------------------------------------------ */
+/* Top bar: grows to ~85% while busy, then fills and fades when done. */
+.tw-progress { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 100; pointer-events: none; opacity: 0; transition: opacity 0.4s ease 0.15s; }
+.tw-progress > span { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(1); background: var(--accent); box-shadow: 0 0 12px var(--accent), 0 0 4px var(--accent); transition: transform 0.25s ease; }
+.tw-progress.is-on { opacity: 1; transition: opacity 0.1s ease; }
+.tw-progress.is-on > span { animation: tw-progress 8s cubic-bezier(0.1, 0.6, 0.2, 1) both; }
+@keyframes tw-progress { 0% { transform: scaleX(0); } 10% { transform: scaleX(0.35); } 100% { transform: scaleX(0.9); } }
+
+/* A tab or rail icon you just tapped, while its page loads. */
+.tw-pending { position: relative; overflow: hidden; }
+.tw-pending::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(100deg, transparent 20%, color-mix(in oklab, var(--accent) 35%, transparent) 50%, transparent 80%); background-size: 200% 100%; animation: tw-shimmer-move 1s linear infinite; }
+
+/* Ticks in the Team table (tw-pop is for centred modals, so it has its own). */
+.tw-tick { animation: tw-tick 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
+@keyframes tw-tick { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+
+/* Phones: no grey flash box, but every tap visibly presses. */
+a, button, [role="radio"], [role="tab"] { -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: reduce) {
+  .tw-progress.is-on > span { animation: none; transform: scaleX(0.6); }
+  .tw-pending::after { animation: none; opacity: 0.5; }
+}
