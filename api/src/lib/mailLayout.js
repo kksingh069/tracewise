@@ -5,32 +5,49 @@
 //   "Some words"                          a paragraph
 //   { facts: [["When", "26 Dec"]] }       label and value rows
 //   { list: [{ text, note, done }] }      things, each with an optional small note
-//   { steps: [["Do this", "Because"]] }   numbered steps
+//   { steps: [["Do this", "Because"]] }   what to do, one after the other
 //   { code: "123456" }                    a sign-in code
 //   { quote: "…" }                        someone's own words
+//
+// picture: { file, says }. A file in web/public/email, 1200 wide and shown at 600. "says" means
+// the title is already drawn in the picture, in the brand's own font (mail apps can't load it).
+//
+// The email is dark by itself, because Gmail never tells an email which theme it is shown in.
+// Apps that do tell (Apple Mail, for one) get the light colours when they are in light mode.
 //
 // Mail apps ignore most modern CSS, so this uses tables and inline styles. Everything is
 // escaped here: a template can never put a person's text into the HTML by mistake.
 const BRAND = {
   name: "Tracewise",
-  page: "#ecece8", ink: "#0e0e0c", soft: "#5e5e58", line: "#e2e2dc",
-  band: "#0e0e0c", onBand: "#ffffff", button: "#ff6a2b", onButton: "#170800",
+  page: "#070707", ink: "#f3f3f1", soft: "#a3a39d", line: "#2c2c2c",
+  light: { page: "#ecece8", ink: "#0e0e0c", soft: "#5e5e58", line: "#cfcfc8" },
+  button: "#ff6a2b", onButton: "#170800", corner: 24,
+  font: "Helvetica,Arial,sans-serif",
   links: [["My projects", "/app"], ["Docs", "/docs"], ["Privacy", "/privacy"], ["Terms", "/terms"]],
 };
 
 export const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const e = escapeHtml;
-const FONT = "font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+const { page, ink, soft, line, button: main, onButton, font } = BRAND;
 const table = (inside, style = "") => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;${style}">${inside}</table>`;
-const LINE = `border-bottom:1px solid ${BRAND.line}`;
+const small = (words) => `<span class="s" style="color:${soft}">${e(words)}</span>`;
 
-function blockHtml(b) {
-  if (typeof b === "string") return `<p style="margin:0 0 16px">${e(b)}</p>`;
-  if (b.facts) return table(b.facts.map(([k, v]) => `<tr><td style="padding:11px 16px 11px 0;${LINE};color:${BRAND.soft};white-space:nowrap;vertical-align:top">${e(k)}</td><td align="right" style="padding:11px 0;${LINE};font-weight:600;word-break:break-word">${e(v)}</td></tr>`).join(""), `margin:4px 0 24px;border-top:1px solid ${BRAND.line}`);
-  if (b.list) return table(b.list.map((x) => `<tr><td style="padding:12px 0;${LINE}"><span style="font-weight:600;${x.done ? `color:${BRAND.soft};text-decoration:line-through` : ""}">${e(x.text)}</span>${x.note ? `<br><span style="font-size:14px;color:${BRAND.soft}">${e(x.note)}</span>` : ""}</td></tr>`).join(""), `margin:4px 0 24px;border-top:1px solid ${BRAND.line}`);
-  if (b.steps) return table(b.steps.map(([head, words], i) => `<tr><td width="44" style="padding:4px 0 18px;vertical-align:top"><div style="width:28px;height:28px;border-radius:14px;background:${BRAND.band};color:${BRAND.onBand};font-size:14px;font-weight:700;line-height:28px;text-align:center">${i + 1}</div></td><td style="padding:4px 0 18px;vertical-align:top"><strong>${e(head)}</strong><br><span style="color:${BRAND.soft}">${e(words)}</span></td></tr>`).join(""), "margin:8px 0 6px");
-  if (b.code) return `<div style="margin:8px 0 24px;padding:20px 12px;background:${BRAND.page};text-align:center;font-family:Consolas,Menlo,monospace;font-size:36px;font-weight:700;letter-spacing:8px;line-height:1.2">${e(b.code)}</div>`;
-  if (b.quote) return `<p style="margin:0 0 20px;padding:4px 0 4px 16px;border-left:3px solid ${BRAND.button}">${e(b.quote)}</p>`;
+// Steps look like a trace: each bar starts where the one before it ended.
+const SPANS = [["0%", "34%", "#8f8f8a"], ["34%", "40%", "#ff6a2b"], ["74%", "26%", "#ffd23f"]];
+const steps = (items) => items.map(([head, words], i) => {
+  const [before, width, colour] = SPANS[i % SPANS.length];
+  const gap = before === "0%" ? "" : `<td class="l" width="${before}" style="width:${before};border-bottom:1px solid ${line};font-size:0;line-height:0">&nbsp;</td>`;
+  return `${table(`<tr>${gap}<td width="${width}" height="10" bgcolor="${colour}" style="width:${width};height:10px;background:${colour};font-size:0;line-height:0">&nbsp;</td><td class="l" style="border-bottom:1px solid ${line};font-size:0;line-height:0">&nbsp;</td></tr>`)}<p style="margin:12px 0 26px"><b style="font-size:19px;letter-spacing:-0.01em">${e(head)}</b><br>${small(words)}</p>`;
+}).join("");
+const list = (items) => table(items.map((x) => `<tr><td class="l" style="padding:13px 0;border-bottom:1px solid ${line}"><b>${e(x.text)}</b>${x.note ? `<br>${small(x.note)}` : ""}</td></tr>`).join(""), "margin:2px 0 28px");
+
+function blockHtml(b, site) {
+  if (typeof b === "string") return `<p style="margin:0 0 18px">${e(b)}</p>`;
+  if (b.facts) return table(b.facts.map(([k, v]) => `<tr><td class="s l" width="130" style="width:130px;padding:12px 14px 12px 0;border-bottom:1px solid ${line};color:${soft};vertical-align:top">${e(k)}</td><td class="l" style="padding:12px 0;border-bottom:1px solid ${line};font-family:Consolas,Menlo,monospace;font-size:15px;word-break:break-word">${e(v)}</td></tr>`).join(""), "margin:2px 0 28px");
+  if (b.list) return list(b.list, site);
+  if (b.steps) return steps(b.steps, site);
+  if (b.code) return `<p style="margin:4px 0 26px;font-family:Consolas,Menlo,monospace;font-size:52px;font-weight:700;letter-spacing:8px;line-height:1.1;color:${ink}" class="t">${e(b.code)}</p>`;
+  if (b.quote) return `<p style="margin:0 0 24px;font-size:21px;line-height:1.4">&#8220;${e(b.quote)}&#8221;</p>`;
   throw new Error("Unknown email block");
 }
 
@@ -44,26 +61,24 @@ function blockText(b) {
 
 // preview: the grey words an inbox shows after the subject.
 // why:     one sentence on why this person got the email.
-export function layout({ site, preview, title, blocks, button, after = [], why, unsubscribeUrl }) {
+export function layout({ site, preview, title, picture, blocks, button, after = [], why, unsubscribeUrl }) {
   const links = BRAND.links.map(([label, path]) => [label, `${site}${path}`]);
   const html = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>${e(title)}</title></head>
-<body style="margin:0;padding:0;background:${BRAND.page}">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><meta name="supported-color-schemes" content="dark light"><title>${e(title)}</title>
+<style>:root{color-scheme:dark light}@media (prefers-color-scheme:light){.p{background:${BRAND.light.page}!important}.t{color:${BRAND.light.ink}!important}.s{color:${BRAND.light.soft}!important}.l{border-color:${BRAND.light.line}!important}}@media (max-width:480px){.pad{padding-left:22px!important;padding-right:22px!important}}</style></head>
+<body class="p" bgcolor="${page}" style="margin:0;padding:0;background:${page}">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${e(preview)}${"&#847;&zwnj;&nbsp;".repeat(60)}</div>
-${table(`<tr><td align="center" style="padding:28px 12px">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;border-collapse:collapse;${FONT};font-size:16px;line-height:1.55;color:${BRAND.ink}">
-<tr><td style="padding:20px 36px;background:${BRAND.band}"><a href="${e(site)}" style="color:${BRAND.onBand};text-decoration:none;font-size:20px;font-weight:700"><img src="${e(site)}/email/logo.png" width="36" height="36" alt="" style="display:inline-block;width:36px;height:36px;border:0;vertical-align:middle"><span style="padding-left:12px;vertical-align:middle">${BRAND.name}</span></a></td></tr>
-<tr><td style="padding:36px 36px 28px;background:#ffffff">
-<h1 style="margin:0 0 18px;font-size:26px;line-height:1.25;font-weight:700;color:${BRAND.ink}">${e(title)}</h1>
-${blocks.map(blockHtml).join("\n")}
-${button ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 26px"><tr><td style="background:${BRAND.button};border-radius:6px"><a href="${e(button.url)}" style="display:inline-block;padding:14px 26px;color:${BRAND.onButton};font-weight:700;text-decoration:none">${e(button.label)}</a></td></tr></table>` : ""}
-${after.map(blockHtml).join("\n")}
+<table role="presentation" class="p" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${page}" style="border-collapse:collapse;background:${page}"><tr><td align="center">
+<table role="presentation" class="t" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;border-collapse:collapse;font-family:${font};font-size:17px;line-height:1.55;color:${ink}">
+<tr><td style="padding:0"><a href="${e(site)}" style="display:block;color:${ink};text-decoration:none"><img src="${e(site)}/email/${picture.file}" width="600" alt="${picture.says ? e(title) : BRAND.name}" style="display:block;width:100%;height:auto;border:0;font-size:32px;line-height:1.2;font-weight:700;color:${ink}"></a></td></tr>
+<tr><td class="pad" style="padding:${picture.says ? 26 : 30}px 32px 14px">
+${picture.says ? "" : `<h1 class="t" style="margin:0 0 18px;font-size:32px;line-height:1.15;font-weight:700;letter-spacing:-0.03em;color:${ink};word-break:break-word">${e(title)}</h1>`}
+${blocks.map((b) => blockHtml(b, site)).join("\n")}
+${button ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 30px"><tr><td bgcolor="${main}" style="background:${main};border-radius:${BRAND.corner}px"><a href="${e(button.url)}" style="display:inline-block;padding:15px 28px;color:${onButton};font-size:17px;line-height:1.2;font-weight:700;text-decoration:none">${e(button.label)}</a></td></tr></table>` : ""}
+${after.map((b) => blockHtml(b, site)).join("\n")}
 </td></tr>
-<tr><td style="padding:24px 36px 8px;font-size:13px;line-height:1.6;color:${BRAND.soft}">
-<p style="margin:0 0 10px">${e(why)}${unsubscribeUrl ? ` <a href="${e(unsubscribeUrl)}" style="color:${BRAND.soft}">Stop these emails</a>` : ""}</p>
-<p style="margin:0 0 10px">${links.map(([label, url]) => `<a href="${e(url)}" style="color:${BRAND.soft}">${e(label)}</a>`).join(" &nbsp; ")}</p>
-<p style="margin:0">${BRAND.name} is made by Krishna Kant Singh in India. Reply to this email to reach him.</p>
-</td></tr></table></td></tr>`)}
+<tr><td class="pad" style="padding:0 32px 44px">${table(`<tr><td class="l" width="46" style="width:46px;padding-top:22px;border-top:1px solid ${line};vertical-align:top"><img src="${e(site)}/email/logo.png" width="30" height="30" alt="" style="display:block;border:0"></td><td class="s l" style="padding-top:20px;border-top:1px solid ${line};font-size:14px;line-height:1.6;color:${soft}">${e(why)}${unsubscribeUrl ? ` <a class="s" href="${e(unsubscribeUrl)}" style="color:${soft}">Stop these emails</a>` : ""}<br>Made by Krishna Kant Singh in India. Reply to this email to reach him.<br>${links.map(([label, url]) => `<a class="s" href="${e(url)}" style="color:${soft}">${e(label)}</a>`).join(" &nbsp; ")}</td></tr>`)}</td></tr>
+</table></td></tr></table>
 </body></html>`;
   const text = [title, ...blocks.map(blockText), button && `${button.label}:\n${button.url}`, ...after.map(blockText), "--", why, unsubscribeUrl && `Stop these emails: ${unsubscribeUrl}`, `${BRAND.name}, ${site}`].filter(Boolean).join("\n\n");
   return { html, text };

@@ -138,3 +138,7 @@ Short records of the important choices: what was decided, and why. Newest at the
 ## 35. Emails are blocks, not HTML
 **Decision:** `lib/emails.js` lists every email as plain blocks (paragraph, facts, steps). `lib/mailLayout.js` turns them into HTML and text, and escapes everything in one place.
 **Why:** project names and alert names are typed by people. With one escaping spot, no template can forget it. Sending happens after the page has opened (`waitUntil`), so a slow mailbox never slows a sign-in.
+
+## 36. Emails are dark by default
+**Decision:** every email uses the app's dark colours, with a light version for mail apps that support it. The headline and the trace or chart at the top are one picture from `web/public/email`.
+**Why:** Gmail doesn't tell an email which theme the reader uses, so an email can't switch there. Dark matches the app. Mail apps also can't load our font, so the headline is drawn in the picture and repeated as its text for people who have pictures turned off.

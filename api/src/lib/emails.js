@@ -18,9 +18,10 @@ const make = (to, subject, content) => ({ to, subject, ...layout({ site: config.
 export const welcome = (p) =>
   make(p.email, "Welcome to Tracewise", {
     preview: "See what your app's AI calls are doing in about five minutes.",
-    title: first(p.name) ? `Welcome, ${first(p.name)}` : "Welcome to Tracewise",
+    title: "Welcome to Tracewise",
+    picture: { file: "welcome.png", says: true },
     blocks: [
-      "Your account is ready. Tracewise shows you every AI call your app makes: what it cost, how long it took, and why it failed.",
+      `${first(p.name) ? `${first(p.name)}, your` : "Your"} account is ready. Tracewise shows you every AI call your app makes: what it cost, how long it took, and why it failed.`,
       {
         steps: [
           ["Create a project", "One project for each app. Then make an API key for it."],
@@ -37,7 +38,8 @@ export const welcome = (p) =>
 export const signedIn = (p, { provider, userAgent, at = new Date() } = {}) =>
   make(p.email, "New sign-in to Tracewise", {
     preview: `${deviceName(userAgent)}, ${when.format(at)}`,
-    title: "You signed in to Tracewise",
+    title: "You signed in",
+    picture: { file: "signin.png", says: true },
     blocks: [{ facts: [["Account", p.email], ["When", `${when.format(at)} (India)`], ["Device", deviceName(userAgent)], ["Signed in with", provider]] }, "If this was you, there is nothing to do."],
     after: [`If it wasn't you, change your ${provider} password first. Then check the API keys in your projects, and delete any you don't know.`],
     why: "You get this each time your account signs in, so you notice if somebody else does.",
@@ -46,9 +48,15 @@ export const signedIn = (p, { provider, userAgent, at = new Date() } = {}) =>
 // `title` is the sentence the Alerts page shows, like "Firing · Too many errors: …".
 export function alert({ to, project, title, page }) {
   const [, label, words] = /^([A-Z][\w %]{1,30}) · ([\s\S]*)$/.exec(title) || [null, "Alert", title];
+  const [heading, file] = {
+    Firing: ["An alert is firing", "firing.png"],
+    Resolved: ["Back to normal", "resolved.png"],
+    "Budget used up": ["Your monthly budget is used up", "budget-used.png"],
+  }[label] || (label.startsWith("Budget") ? ["Your budget is running out", "budget.png"] : ["An alert is firing", "firing.png"]);
   return make(to, `${project}: ${label}. ${words}`.slice(0, 150), {
     preview: words,
-    title: { Firing: "An alert is firing", Resolved: "Back to normal", "Budget used up": "Your monthly budget is used up" }[label] || (label.startsWith("Budget") ? "Your budget is running out" : "Alert"),
+    title: heading,
+    picture: { file, says: true },
     blocks: [words, { facts: [["Project", project], ["Status", label], ["Checked", `${when.format(new Date())} (India)`]] }],
     button: { label: "Open alerts", url: page },
     why: `You get this because you own ${project}. You can turn alert emails off on its Alerts page.`,
