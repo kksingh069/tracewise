@@ -12,6 +12,7 @@ async function findByEmail(email) {
 //   1. seen this GitHub account before → update name/avatar/email
 //   2. its verified email belongs to an existing user (e.g. signed up with Google) → link GitHub to that user
 //   3. otherwise → new user
+// `is_new` is true only for a row that was just added (xmax is 0 then).
 // `email` is GitHub's *primary verified* email, or null.
 export async function upsertFromGithub({ githubId, login, name, avatarUrl, email }) {
   const [known] = await sql`SELECT id FROM users WHERE github_id = ${githubId}`;
@@ -35,7 +36,7 @@ export async function upsertFromGithub({ githubId, login, name, avatarUrl, email
           name = EXCLUDED.name,
           avatar_url = EXCLUDED.avatar_url,
           email = COALESCE(EXCLUDED.email, users.email)
-    RETURNING id, login, name, avatar_url, email
+    RETURNING id, login, name, avatar_url, email, (xmax = 0) AS is_new
   `;
   return user;
 }
@@ -76,7 +77,7 @@ export async function upsertFromGoogle({ googleId, email, emailVerified, name, a
     INSERT INTO users (google_id, login, name, avatar_url, email)
     VALUES (${googleId}, ${loginFromEmail(email)}, ${name}, ${avatarUrl}, ${emailVerified ? email : null})
     ON CONFLICT (google_id) DO UPDATE SET name = EXCLUDED.name
-    RETURNING id, login, name, avatar_url, email`;
+    RETURNING id, login, name, avatar_url, email, (xmax = 0) AS is_new`;
   return user;
 }
 

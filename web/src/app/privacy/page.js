@@ -57,7 +57,7 @@ export default function PrivacyPage() {
           "Neon stores the database (Postgres).",
           "GitHub and Google handle sign-in.",
           "Groq and Google's Gemini API answer Prompt Lab and eval requests.",
-          "Gmail sends alert emails to the project owner. The owner can turn them off on the Alerts page.",
+          "Gmail sends our emails: a welcome, a notice each time your account signs in, and alerts to the project owner (who can turn those off).",
           "Slack or Discord receive alert messages, only if you add a webhook.",
         ]}
       />

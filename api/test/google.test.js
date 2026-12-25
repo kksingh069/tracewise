@@ -13,6 +13,7 @@ delete process.env.DEV_LOGIN_AS;
 const { setClientForTests } = await import("../src/db.js");
 const { config } = await import("../src/config.js");
 const { createApp } = await import("../src/app.js");
+const { useMailForTests } = await import("../src/lib/mail.js");
 const users = await import("../src/models/users.js");
 const { challengeFor } = await import("../src/services/google.js");
 
@@ -132,4 +133,16 @@ test("signing in again with Google finds the same account", async () => {
   await signInWithGoogle();
   const n = (await pg.sql`SELECT count(*)::int AS n FROM users WHERE google_id = 'g-1'`).rows[0].n;
   assert.equal(n, 1);
+});
+
+test("a new account gets a welcome, a later sign-in a notice, and a broken mailbox stops nobody", async () => {
+  const letters = [];
+  useMailForTests((m) => letters.push(m));
+  profile = { sub: "g-mail", email: "mira@example.com", email_verified: true, name: "Mira Sen" };
+  await signInWithGoogle();
+  await signInWithGoogle();
+  assert.deepEqual(letters.map((m) => [m.to, m.subject]), [["mira@example.com", "Welcome to Tracewise"], ["mira@example.com", "New sign-in to Tracewise"]]);
+  useMailForTests(() => { throw new Error("refused"); });
+  assert.ok((await signInWithGoogle()).session);
+  useMailForTests(null);
 });

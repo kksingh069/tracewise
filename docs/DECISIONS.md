@@ -134,3 +134,7 @@ Short records of the important choices: what was decided, and why. Newest at the
 ## 34. Alert emails go only to the project owner
 **Decision:** alerts can also be emailed, from our own Gmail address, to the email the owner signed in with. There is no box to type another address.
 **Why:** a free address box would let anyone use our server to send mail to strangers. Gmail with an app password is free, up to about 500 emails a day. If Gmail fails, the check carries on and the alert still shows on the page.
+
+## 35. Emails are blocks, not HTML
+**Decision:** `lib/emails.js` lists every email as plain blocks (paragraph, facts, steps). `lib/mailLayout.js` turns them into HTML and text, and escapes everything in one place.
+**Why:** project names and alert names are typed by people. With one escaping spot, no template can forget it. Sending happens after the page has opened (`waitUntil`), so a slow mailbox never slows a sign-in.

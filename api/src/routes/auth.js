@@ -12,6 +12,8 @@
 import { Router } from "express";
 import { config } from "../config.js";
 import { randomToken, safeEqual } from "../lib/crypto.js";
+import * as emails from "../lib/emails.js";
+import { sendLater } from "../lib/mail.js";
 import { readCookie, route } from "../lib/http.js";
 import * as github from "../services/github.js";
 import * as google from "../services/google.js";
@@ -62,9 +64,10 @@ async function devLogin(req, res) {
 }
 
 // The last step of every sign-in: start a session and go back to where you were heading.
-async function finishSignIn(req, res, user) {
+async function finishSignIn(req, res, user, provider) {
   const sessionToken = await sessions.create(user.id, config.session.days);
   res.cookie(config.session.cookieName, sessionToken, cookieOptions(config.session.days * 24 * 60 * 60 * 1000));
+  sendLater(user.is_new ? emails.welcome(user) : emails.signedIn(user, { provider, userAgent: req.headers["user-agent"] }));
   const next = safeNext(readCookie(req, NEXT_COOKIE));
   res.clearCookie(NEXT_COOKIE, { path: "/" });
   backToWeb(res, next);
@@ -116,7 +119,7 @@ authRouter.get(
     try {
       const token = await github.exchangeCode(code);
       const user = await users.upsertFromGithub(await github.fetchProfile(token));
-      await finishSignIn(req, res, user);
+      await finishSignIn(req, res, user, "GitHub");
     } catch (err) {
       logFailure("GitHub", err);
       backToWeb(res, "/?error=login_failed");
@@ -147,7 +150,7 @@ authRouter.get(
     try {
       const token = await google.exchangeCode(code, verifier);
       const user = await users.upsertFromGoogle(await google.fetchProfile(token));
-      await finishSignIn(req, res, user);
+      await finishSignIn(req, res, user, "Google");
     } catch (err) {
       logFailure("Google", err);
       backToWeb(res, "/?error=login_failed");

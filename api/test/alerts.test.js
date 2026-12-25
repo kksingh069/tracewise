@@ -250,7 +250,7 @@ test("alerts are emailed to the owner, who can turn that off", async () => {
   await check();
   assert.equal(letters.length, 1);
   assert.equal(letters[0].to, "owner@example.com");
-  assert.match(letters[0].subject, /^Career OS: Firing: /);
+  assert.match(letters[0].subject, /^Career OS: Firing\. /);
   assert.doesNotMatch(letters[0].html, /<b>/);
   let { body } = await call("GET", "/v1/projects/career-os/alerts");
   assert.deepEqual([body.email.on, body.email.to, body.events[0].delivered], [true, "owner@example.com", true]);

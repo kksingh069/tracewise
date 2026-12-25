@@ -8,6 +8,7 @@
 // For each rule: measure the metric over its window → compare with the threshold →
 // if it changed from ok to firing (or back), save an event and post to the webhook.
 import { config } from "../config.js";
+import * as emails from "../lib/emails.js";
 import { mailReady, sendMail } from "../lib/mail.js";
 import * as alerts from "../models/alerts.js";
 import * as overview from "../models/overview.js";
@@ -89,9 +90,8 @@ async function deliver(settings, project, title) {
   const jobs = [];
   if (settings.webhook_url) jobs.push(notify(settings.webhook_url, `${title}\n${project.name} · ${page}`));
   if (settings.alert_email && settings.owner_email && mailReady()) {
-    const words = title.replace(/^([A-Z][\w %]{1,30}) · /, "$1: ");
     jobs.push(
-      sendMail({ to: settings.owner_email, subject: `${project.name}: ${words}`.slice(0, 150), lines: [words, `You get this because you own ${project.name} in Tracewise. You can turn alert emails off on its Alerts page.`], button: { label: "Open alerts", url: page } })
+      sendMail(emails.alert({ to: settings.owner_email, project: project.name, title, page }))
         .then(() => ({ delivered: true }), (err) => (console.error("Alert email failed:", err.message), { delivered: false, error: "Email could not be sent" })),
     );
   }
