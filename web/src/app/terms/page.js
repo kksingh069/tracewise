@@ -6,7 +6,7 @@ export const metadata = {
   description: "The simple rules for using Tracewise.",
 };
 
-const CONTACT = "kantkrishna542@gmail.com";
+const CONTACT = "my.kk.works@gmail.com";
 
 export default function TermsPage() {
   return (

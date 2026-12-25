@@ -81,7 +81,7 @@ Short records of the important choices: what was decided, and why. Newest at the
 
 ## 21. Only Slack and Discord webhooks
 **Decision:** the webhook address must be `https://hooks.slack.com/…` or `https://discord.com/api/webhooks/…`, and redirects are refused.
-**Why:** otherwise anyone with owner access could make our server send requests to any address, including private ones (SSRF). Email needs a paid-or-account service; webhooks are free.
+**Why:** otherwise anyone with owner access could make our server send requests to any address, including private ones (SSRF). (Email was added later, see 34.)
 
 ## 22. Sessions are worked out, not sent
 **Decision:** a session = one user's calls with no gap longer than 30 minutes, worked out in SQL with window functions.
@@ -130,3 +130,7 @@ Short records of the important choices: what was decided, and why. Newest at the
 ## 33. Retention deletes in batches
 **Decision:** the nightly job deletes at most 20,000 expired traces per run.
 **Why:** one huge DELETE could run past the serverless time limit. Anything left over goes the next night.
+
+## 34. Alert emails go only to the project owner
+**Decision:** alerts can also be emailed, from our own Gmail address, to the email the owner signed in with. There is no box to type another address.
+**Why:** a free address box would let anyone use our server to send mail to strangers. Gmail with an app password is free, up to about 500 emails a day. If Gmail fails, the check carries on and the alert still shows on the page.

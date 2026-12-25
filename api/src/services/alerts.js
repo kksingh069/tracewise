@@ -8,6 +8,7 @@
 // For each rule: measure the metric over its window → compare with the threshold →
 // if it changed from ok to firing (or back), save an event and post to the webhook.
 import { config } from "../config.js";
+import { mailReady, sendMail } from "../lib/mail.js";
 import * as alerts from "../models/alerts.js";
 import * as overview from "../models/overview.js";
 import { costUsd } from "../lib/pricing.js";
@@ -81,6 +82,24 @@ export async function notify(webhookUrl, text) {
   }
 }
 
+// Sends one alert everywhere the project wants it: Slack or Discord, and the owner's email.
+// Counts as delivered when at least one arrived.
+async function deliver(settings, project, title) {
+  const page = link(project.slug);
+  const jobs = [];
+  if (settings.webhook_url) jobs.push(notify(settings.webhook_url, `${title}\n${project.name} · ${page}`));
+  if (settings.alert_email && settings.owner_email && mailReady()) {
+    const words = title.replace(/^([A-Z][\w %]{1,30}) · /, "$1: ");
+    jobs.push(
+      sendMail({ to: settings.owner_email, subject: `${project.name}: ${words}`.slice(0, 150), lines: [words, `You get this because you own ${project.name} in Tracewise. You can turn alert emails off on its Alerts page.`], button: { label: "Open alerts", url: page } })
+        .then(() => ({ delivered: true }), (err) => (console.error("Alert email failed:", err.message), { delivered: false, error: "Email could not be sent" })),
+    );
+  }
+  if (!jobs.length) return { delivered: false, error: "No webhook set" };
+  const results = await Promise.all(jobs);
+  return results.find((r) => r.delivered) ?? results[0];
+}
+
 // ---- Measuring ----
 
 async function measure(projectId, metric, windowMinutes, now) {
@@ -104,7 +123,7 @@ const link = (slug, page = "alerts") => `${config.webUrl}/${slug}/${page}`;
 export async function checkRules(project, { force = false, now = new Date() } = {}) {
   const rules = await alerts.claimDueRules(project.id, force);
   if (!rules.length) return [];
-  const { webhook_url } = await alerts.settings(project.id);
+  const settings = await alerts.settings(project.id);
   const changes = [];
 
   for (const rule of rules) {
@@ -126,7 +145,7 @@ export async function checkRules(project, { force = false, now = new Date() } = 
       next === "firing"
         ? `Firing · ${rule.name}: ${label} is ${formatValue(rule.metric, value)} over the last ${windowName(rule.window_minutes)} (limit ${formatValue(rule.metric, rule.threshold)})`
         : `Resolved · ${rule.name}. ${label} is back to ${formatValue(rule.metric, value)}`;
-    const sent = await notify(webhook_url, `${title}\n${project.name} · ${link(project.slug)}`);
+    const sent = await deliver(settings, project, title);
     await alerts.addEvent(project.id, {
       ruleId: rule.id,
       kind: next === "firing" ? "fired" : "resolved",
@@ -159,7 +178,7 @@ export async function checkBudget(project, { now = new Date() } = {}) {
       level === 100
         ? `Budget used up · ${project.name} has used its whole monthly budget: $${spent.toFixed(2)} of $${s.budget_usd.toFixed(2)}`
         : `Budget ${level}% · ${project.name} has used ${Math.floor(pct)}% of its monthly budget: $${spent.toFixed(2)} of $${s.budget_usd.toFixed(2)}`;
-    const sent = await notify(s.webhook_url, `${title}\n${link(project.slug)}`);
+    const sent = await deliver(s, project, title);
     await alerts.addEvent(project.id, {
       kind: level === 100 ? "budget_100" : "budget_80",
       title,

@@ -280,7 +280,7 @@ function BudgetCard({ budget, canEdit, onSave }) {
   );
 }
 
-function WebhookCard({ webhook, isOwner, onSave, onTest }) {
+function WebhookCard({ webhook, email, isOwner, onSave, onTest, onEmail }) {
   const [url, setUrl] = useState("");
   const [testing, setTesting] = useState(false);
   return (
@@ -291,7 +291,7 @@ function WebhookCard({ webhook, isOwner, onSave, onTest }) {
             <Webhook className="size-5 text-accent" aria-hidden="true" /> Where alerts go
           </CardTitle>
           <CardDescription>
-            Paste a Slack or Discord webhook address. Alerts always appear on this page too. Slack: Apps → Incoming Webhooks. Discord: channel settings → Integrations → Webhooks.
+            Alerts always appear on this page. They can also go to the owner&apos;s email, and to Slack or Discord with a webhook address. Slack: Apps → Incoming Webhooks. Discord: channel settings → Integrations → Webhooks.
           </CardDescription>
         </div>
       </CardHeader>
@@ -301,9 +301,19 @@ function WebhookCard({ webhook, isOwner, onSave, onTest }) {
             <CircleCheck className="size-4 text-ok-text" aria-hidden="true" /> Sending to <code className="font-mono text-muted">{webhook.display}</code>
           </>
         ) : (
-          <span className="text-muted">No webhook yet. Alerts only show here.</span>
+          <span className="text-muted">No Slack or Discord yet.</span>
         )}
       </div>
+      {email.ready && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+          <span className="min-w-0 break-words">{email.on ? <>Emailing {email.to ? <span className="text-muted">{email.to}</span> : "the owner"}</> : <span className="text-muted">Alert emails are off.</span>}</span>
+          {isOwner && (
+            <Button type="button" variant="outline" size="sm" onClick={() => onEmail(!email.on)}>
+              {email.on ? "Turn off emails" : "Turn on emails"}
+            </Button>
+          )}
+        </div>
+      )}
       {isOwner ? (
         <form
           onSubmit={async (e) => {
@@ -492,6 +502,8 @@ export default function AlertsScreen() {
             />
             <WebhookCard
               webhook={data.webhook}
+              email={data.email}
+              onEmail={(enabled) => run(() => api(`${base}/alert-email`, { method: "PUT", body: { enabled } }), enabled ? "Alert emails are on." : "Alert emails are off.")}
               isOwner={isOwner}
               onSave={(url) => run(() => api(`${base}/webhook`, { method: "PUT", body: { url } }), url ? "Webhook saved. Send a test to check it." : "Webhook removed.")}
               onTest={() => run(() => api(`${base}/webhook/test`, { method: "POST" }), "Test message sent. Check your Slack or Discord.")}

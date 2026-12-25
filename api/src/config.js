@@ -70,6 +70,12 @@ export const config = {
     endpoint: "https://generativelanguage.googleapis.com/v1beta", // tests point this at a stand-in
     timeoutMs: 40_000,
   },
+  // Email goes out from this Gmail address. The app password is made in the Google Account
+  // (Security → App passwords); Google shows it with spaces, which don't matter.
+  mail: {
+    user: (process.env.GMAIL_USER || "").trim(),
+    password: (process.env.GMAIL_APP_PASSWORD || "").replace(/\s/g, ""),
+  },
   webhooks: {
     allowedHosts: ["hooks.slack.com", "discord.com", "discordapp.com"],
     allowHttp: false, // tests switch this on for a local stand-in server

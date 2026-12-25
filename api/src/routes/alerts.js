@@ -6,6 +6,7 @@
 //   DELETE /v1/projects/:ref/alerts/:ruleId          → delete a rule                 (member)
 //   POST   /v1/projects/:ref/alerts/check            → check everything right now    (member)
 //   PUT    /v1/projects/:ref/budget       {budgetUsd} → set or clear the budget      (member)
+//   PUT    /v1/projects/:ref/alert-email  {enabled}   → owner's email on or off     (owner)
 //   PUT    /v1/projects/:ref/webhook      {url}       → set or clear Slack/Discord   (owner)
 //   POST   /v1/projects/:ref/webhook/test             → send a test message          (owner)
 //
@@ -20,6 +21,7 @@ import * as audit from "../models/audit.js";
 import * as overview from "../models/overview.js";
 import { costUsd } from "../lib/pricing.js";
 import { checkBudget, checkProject, checkWebhookUrl, maskWebhook, notify } from "../services/alerts.js";
+import { mailReady } from "../lib/mail.js";
 import { safeEqual } from "../lib/crypto.js";
 import { myProject } from "./projects.js";
 import { cleanup } from "../models/prompts.js";
@@ -48,6 +50,8 @@ alertsRouter.get(
       events,
       budget: { usd: s.budget_usd, spentUsd: spent, month: new Date().toISOString().slice(0, 7) },
       webhook: { set: Boolean(s.webhook_url), display: maskWebhook(s.webhook_url) },
+      // The address itself is shown only to the owner.
+      email: { ready: mailReady() && Boolean(s.owner_email), on: s.alert_email, to: project.role === "owner" ? s.owner_email : null },
       limit: config.limits.alertRulesPerProject,
     });
   }),
@@ -107,6 +111,17 @@ alertsRouter.put(
     await audit.record(project.id, req.user.id, budgetUsd ? "budget.set" : "budget.cleared", { usd: budgetUsd });
     await checkBudget(project); // warn straight away if you're already past it
     res.json({ budget: { usd: budgetUsd } });
+  }),
+);
+
+alertsRouter.put(
+  "/projects/:ref/alert-email",
+  route(async (req, res) => {
+    const project = await myProject(req, "owner");
+    const { enabled } = validate(enabledBody, req.body);
+    await alerts.setAlertEmail(project.id, enabled);
+    await audit.record(project.id, req.user.id, enabled ? "alert_email.on" : "alert_email.off");
+    res.json({ enabled });
   }),
 );
 

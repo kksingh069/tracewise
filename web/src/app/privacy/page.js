@@ -5,11 +5,11 @@ export const metadata = {
   description: "What Tracewise stores, why, and how to delete it.",
 };
 
-const CONTACT = "kantkrishna542@gmail.com";
+const CONTACT = "my.kk.works@gmail.com";
 
 export default function PrivacyPage() {
   return (
-    <LegalPage label="Privacy" title="Privacy policy" updated="24 December 2026">
+    <LegalPage label="Privacy" title="Privacy policy" updated="26 December 2026">
       <p>
         Tracewise is an open-source tool for seeing what your app&apos;s AI calls did. This page says, in plain words, what it stores about you and your
         app, and how to get rid of it.
@@ -57,6 +57,7 @@ export default function PrivacyPage() {
           "Neon stores the database (Postgres).",
           "GitHub and Google handle sign-in.",
           "Groq and Google's Gemini API answer Prompt Lab and eval requests.",
+          "Gmail sends alert emails to the project owner. The owner can turn them off on the Alerts page.",
           "Slack or Discord receive alert messages, only if you add a webhook.",
         ]}
       />

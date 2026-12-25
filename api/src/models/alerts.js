@@ -73,12 +73,18 @@ export const listEvents = (projectId, limit = 50) => sql`
 
 export async function settings(projectId) {
   const [row] = await sql`
-    SELECT webhook_url, budget_usd::float8 AS budget_usd, budget_month, budget_level FROM projects WHERE id = ${projectId}`;
+    SELECT p.webhook_url, p.alert_email, u.email AS owner_email,
+           p.budget_usd::float8 AS budget_usd, p.budget_month, p.budget_level
+    FROM projects p JOIN users u ON u.id = p.owner_id WHERE p.id = ${projectId}`;
   return row;
 }
 
 export async function setWebhook(projectId, url) {
   await sql`UPDATE projects SET webhook_url = ${url} WHERE id = ${projectId}`;
+}
+
+export async function setAlertEmail(projectId, on) {
+  await sql`UPDATE projects SET alert_email = ${on} WHERE id = ${projectId}`;
 }
 
 // A new budget starts with no warnings sent, so the 80% / 100% messages can go out again.

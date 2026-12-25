@@ -18,6 +18,7 @@ const users = await import("../src/models/users.js");
 const sessions = await import("../src/models/sessions.js");
 const traces = await import("../src/models/traces.js");
 const apiKeys = await import("../src/models/apiKeys.js");
+const { useMailForTests } = await import("../src/lib/mail.js");
 const { checkWebhookUrl } = await import("../src/services/alerts.js");
 
 let pg, server, hook, base, hookUrl, cookie, viewerCookie, apiKey;
@@ -235,4 +236,38 @@ test("the project shows how many alerts are firing (for the red dot)", async () 
   await pg.sql`UPDATE alert_rules SET status = 'firing', enabled = true`;
   const { body } = await call("GET", "/v1/projects/career-os");
   assert.ok(body.project.firing_alerts >= 1);
+});
+
+test("alerts are emailed to the owner, who can turn that off", async () => {
+  const letters = [];
+  useMailForTests((m) => letters.push(m));
+  await pg.sql`UPDATE users SET email = 'owner@example.com' WHERE login = 'owner'`;
+  await pg.sql`UPDATE projects SET webhook_url = NULL`;
+  await pg.sql`DELETE FROM alert_rules`;
+  await call("POST", "/v1/projects/career-os/alerts", { name: "Any <b>calls</b>", metric: "calls", threshold: 0, windowMinutes: 60, minCalls: 1 });
+  const check = () => call("POST", "/v1/projects/career-os/alerts/check");
+  await ingest(["success"]);
+  await check();
+  assert.equal(letters.length, 1);
+  assert.equal(letters[0].to, "owner@example.com");
+  assert.match(letters[0].subject, /^Career OS: Firing: /);
+  assert.doesNotMatch(letters[0].html, /<b>/);
+  let { body } = await call("GET", "/v1/projects/career-os/alerts");
+  assert.deepEqual([body.email.on, body.email.to, body.events[0].delivered], [true, "owner@example.com", true]);
+  assert.equal((await call("GET", "/v1/projects/career-os/alerts", undefined, viewerCookie)).body.email.to, null);
+
+  assert.equal((await call("PUT", "/v1/projects/career-os/alert-email", { enabled: false }, viewerCookie)).status, 403);
+  await call("PUT", "/v1/projects/career-os/alert-email", { enabled: false });
+  await pg.sql`UPDATE alert_rules SET status = 'ok'`;
+  await check();
+  assert.equal(letters.length, 1);
+
+  // Gmail fails: written down, and the check carries on.
+  await call("PUT", "/v1/projects/career-os/alert-email", { enabled: true });
+  useMailForTests(() => { throw new Error("refused"); });
+  await pg.sql`UPDATE alert_rules SET status = 'ok'`;
+  assert.equal((await check()).status, 200);
+  ({ body } = await call("GET", "/v1/projects/career-os/alerts"));
+  assert.deepEqual([body.events[0].delivered, body.events[0].delivery_error], [false, "Email could not be sent"]);
+  useMailForTests(null);
 });

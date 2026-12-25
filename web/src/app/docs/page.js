@@ -293,8 +293,8 @@ return Response.json(result);`}</Code>
           <H2 id="alerts">Alerts & budgets</H2>
           <P>
             On the <strong>Alerts</strong> page, create rules like &quot;error rate over the last hour above 5%&quot;, or for p95 latency, fallback rate,
-            number of calls or cost. Each rule notifies <strong>once when it breaks and once when it recovers</strong>. Paste a Slack or Discord webhook to
-            get messages there. A monthly budget warns at 80% and at 100%. Rules are checked when your app sends traces (at most once a minute), and once a
+            number of calls or cost. Each rule notifies <strong>once when it breaks and once when it recovers</strong>. The project owner gets an email
+            (you can turn that off), and a Slack or Discord webhook sends messages there too. A monthly budget warns at 80% and at 100%. Rules are checked when your app sends traces (at most once a minute), and once a
             day.
           </P>
 
