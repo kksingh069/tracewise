@@ -30,6 +30,9 @@ export const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, (c) 
 const e = escapeHtml;
 const { page, ink, soft, line, button: main, onButton, font } = BRAND;
 const table = (inside, style = "") => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;${style}">${inside}</table>`;
+// Gmail turns addresses into links by itself, in a blue that can't be read on a dark page.
+// Making the link first keeps our own colour.
+const linked = (words) => e(words).replace(/(https?:\/\/[^\s&<>]+)|([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g, (found, url) => `<a class="t" href="${url ? found : `mailto:${found}`}" style="color:${ink}">${found}</a>`);
 const small = (words) => `<span class="s" style="color:${soft}">${e(words)}</span>`;
 
 // Steps look like a trace: each bar starts where the one before it ended.
@@ -42,8 +45,8 @@ const steps = (items) => items.map(([head, words], i) => {
 const list = (items) => table(items.map((x) => `<tr><td class="l" style="padding:13px 0;border-bottom:1px solid ${line}"><b>${e(x.text)}</b>${x.note ? `<br>${small(x.note)}` : ""}</td></tr>`).join(""), "margin:2px 0 28px");
 
 function blockHtml(b, site) {
-  if (typeof b === "string") return `<p style="margin:0 0 18px">${e(b)}</p>`;
-  if (b.facts) return table(b.facts.map(([k, v]) => `<tr><td class="s l" width="130" style="width:130px;padding:12px 14px 12px 0;border-bottom:1px solid ${line};color:${soft};vertical-align:top">${e(k)}</td><td class="l" style="padding:12px 0;border-bottom:1px solid ${line};font-family:Consolas,Menlo,monospace;font-size:15px;word-break:break-word">${e(v)}</td></tr>`).join(""), "margin:2px 0 28px");
+  if (typeof b === "string") return `<p style="margin:0 0 18px">${linked(b)}</p>`;
+  if (b.facts) return table(b.facts.map(([k, v]) => `<tr><td class="s l" width="130" style="width:130px;padding:12px 14px 12px 0;border-bottom:1px solid ${line};color:${soft};vertical-align:top">${e(k)}</td><td class="l" style="padding:12px 0;border-bottom:1px solid ${line};font-family:Consolas,Menlo,monospace;font-size:15px;word-break:break-word">${linked(v)}</td></tr>`).join(""), "margin:2px 0 28px");
   if (b.list) return list(b.list, site);
   if (b.steps) return steps(b.steps, site);
   if (b.code) return `<p style="margin:4px 0 26px;font-family:Consolas,Menlo,monospace;font-size:52px;font-weight:700;letter-spacing:8px;line-height:1.1;color:${ink}" class="t">${e(b.code)}</p>`;
