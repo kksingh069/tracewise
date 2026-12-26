@@ -140,5 +140,5 @@ Short records of the important choices: what was decided, and why. Newest at the
 **Why:** project names and alert names are typed by people. With one escaping spot, no template can forget it. Sending happens after the page has opened (`waitUntil`), so a slow mailbox never slows a sign-in.
 
 ## 36. Emails are dark by default
-**Decision:** every email uses the app's dark colours, with a light version for mail apps that support it. The headline and the trace or chart at the top are one picture from `web/public/email`.
-**Why:** Gmail doesn't tell an email which theme the reader uses, so an email can't switch there. Dark matches the app. Mail apps also can't load our font, so the headline is drawn in the picture and repeated as its text for people who have pictures turned off.
+**Decision:** every email uses the app's dark colours, with a light version for mail apps that support it. A short picture with the logo and a trace or chart sits on top. The headline is real text in the reader's own device font.
+**Why:** Gmail doesn't tell an email which theme the reader uses, so an email can't switch there. Dark matches the app. Mail apps can't load our font. We first drew the headline inside a tall picture, but that pushed the message down and made everything look too spaced out.
