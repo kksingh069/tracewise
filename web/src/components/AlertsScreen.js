@@ -20,6 +20,7 @@ import { api } from "@/lib/api";
 import { cn, formatTime } from "@/lib/utils";
 import { can, useProject } from "./ProjectShell";
 import ConfirmButton from "./ConfirmButton";
+import SelectField from "./SelectField";
 import { ErrorNote } from "./brand";
 import { Button } from "./ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "./ui/card";
@@ -185,18 +186,7 @@ function NewRuleForm({ onCreate, onCancel }) {
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="rule-metric">Watch</Label>
-            <select
-              id="rule-metric"
-              value={form.metric}
-              onChange={(e) => set({ metric: e.target.value })}
-              className="h-11 rounded-full border border-line bg-card-2 px-4 text-sm outline-none focus-visible:border-accent"
-            >
-              {Object.entries(METRICS).map(([key, x]) => (
-                <option key={key} value={key}>
-                  {x.label}
-                </option>
-              ))}
-            </select>
+            <SelectField id="rule-metric" value={form.metric} onChange={(metric) => set({ metric })} options={Object.entries(METRICS).map(([value, x]) => ({ value, label: x.label }))} />
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="rule-threshold">Alert when above ({m.unit})</Label>

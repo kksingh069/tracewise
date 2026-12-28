@@ -8,6 +8,7 @@ import { X } from "lucide-react";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import DateField from "./DateField";
+import SelectField from "./SelectField";
 import { Button } from "./ui/button";
 import { Input, Label } from "./ui/input";
 
@@ -32,20 +33,18 @@ const LABELS = {
   to: (v) => `Until ${v}`,
 };
 
-const selectClass = "h-11 w-full rounded-full border border-line bg-card-2 px-4 text-sm outline-none focus-visible:border-accent";
+// "Any …" first, then the names from this project. A filter that came from the address
+// stays in the list even when the project has no such name (any more).
+const withAny = (any, names, current) => [
+  { value: "", label: any },
+  ...[...new Set(current ? [...names, current] : names)].map((n) => ({ value: n, label: n })),
+];
 
-function Select({ id, label, value, onChange, options, placeholder }) {
+function FilterSelect({ id, label, ...props }) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-2">
       <Label htmlFor={id}>{label}</Label>
-      <select id={id} value={value || ""} onChange={(e) => onChange(e.target.value)} className={selectClass}>
-        <option value="">{placeholder}</option>
-        {options.map((o) => (
-          <option key={o} value={o}>
-            {o}
-          </option>
-        ))}
-      </select>
+      <SelectField id={id} {...props} />
     </div>
   );
 }
@@ -102,19 +101,10 @@ export default function TraceFilters({ project, filters, onChange, onClose }) {
         onClose();
       }}
     >
-      <Select id="f-model" label="Model" value={draft.model} onChange={(v) => set("model", v)} options={facets.models} placeholder="Any model" />
-      <Select id="f-version" label="Prompt version" value={draft.version} onChange={(v) => set("version", v)} options={facets.versions} placeholder="Any version" />
-      <Select id="f-name" label="Feature (trace name)" value={draft.name} onChange={(v) => set("name", v)} options={facets.names} placeholder="Any feature" />
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="f-slow">Speed</Label>
-        <select id="f-slow" value={draft.minMs || ""} onChange={(e) => set("minMs", e.target.value)} className={selectClass}>
-          {SLOW.map((s) => (
-            <option key={s.value} value={s.value}>
-              {s.label}
-            </option>
-          ))}
-        </select>
-      </div>
+      <FilterSelect id="f-model" label="Model" value={draft.model} onChange={(v) => set("model", v)} options={withAny("Any model", facets.models, draft.model)} />
+      <FilterSelect id="f-version" label="Prompt version" value={draft.version} onChange={(v) => set("version", v)} options={withAny("Any version", facets.versions, draft.version)} />
+      <FilterSelect id="f-name" label="Feature (trace name)" value={draft.name} onChange={(v) => set("name", v)} options={withAny("Any feature", facets.names, draft.name)} />
+      <FilterSelect id="f-slow" label="Speed" value={draft.minMs} onChange={(v) => set("minMs", v)} options={SLOW} />
       <div className="flex flex-col gap-2">
         <Label htmlFor="f-user">User</Label>
         <Input id="f-user" placeholder="e.g. usr_170" value={draft.user || ""} onChange={(e) => set("user", e.target.value)} />

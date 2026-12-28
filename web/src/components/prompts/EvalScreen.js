@@ -24,6 +24,7 @@ import { cn, formatMs, formatNumber, formatTime } from "@/lib/utils";
 import { modelTier, per1k, shortModel } from "@/lib/prompts";
 import { can, useProject } from "../ProjectShell";
 import ConfirmButton from "../ConfirmButton";
+import SelectField from "../SelectField";
 import { ErrorNote } from "../brand";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
@@ -448,18 +449,13 @@ export default function EvalScreen() {
                 return (
                   <li key={i} className="tw-fade-in flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-card-2/30 p-2">
                     {c.type === "judge" ? <Gavel className="ml-2 size-4 text-accent" aria-hidden="true" /> : <Check className="ml-2 size-4 text-accent" aria-hidden="true" />}
-                    <select
+                    <SelectField
                       aria-label={`Rule ${i + 1} type`}
                       value={c.type}
-                      onChange={(e) => setCheck(i, { type: e.target.value, value: RULES[e.target.value].needs === null ? null : "" })}
-                      className="h-9 rounded-full border border-line bg-card-2 px-3 text-sm outline-none focus-visible:border-accent"
-                    >
-                      {Object.entries(RULES).map(([k, r]) => (
-                        <option key={k} value={k}>
-                          {r.label}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(type) => setCheck(i, { type, value: RULES[type].needs === null ? null : "" })}
+                      options={Object.entries(RULES).map(([value, r]) => ({ value, label: r.label }))}
+                      className="h-9 w-auto px-3"
+                    />
                     {rule.needs && (
                       <Input
                         aria-label={`Rule ${i + 1} value`}
