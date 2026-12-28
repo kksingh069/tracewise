@@ -161,7 +161,7 @@
 - [x] Calendar (shadcn, react-day-picker) in the trace filters
 - [x] New projects start with 4 alert rules; older ones get an "Add recommended rules" button
 - [x] 1 new test (92 in the API)
-- [ ] Run `npm run migrate` on Neon (011) **before** the new code goes live
+- [x] Migration 011 added on Neon
 
 ## Live addresses
 
