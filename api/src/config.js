@@ -84,6 +84,7 @@ export const config = {
     projectsPerUser: 3,
     activeKeysPerProject: 10,
     membersPerProject: 10,
+    waitingRequestsPerProject: 20, // so a leaked link can't flood the owner's inbox
     alertRulesPerProject: 10,
     tracesPerMonth: 10_000,
     labRunsPerDay: 20, // per project; each run is a few model calls on the shared key

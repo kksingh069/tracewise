@@ -431,6 +431,7 @@ A **slug** is a name made safe for an address: lowercase, letters and numbers, d
 |---|---|
 | `project_members` | "this person is in this project with this role" |
 | `invites` | "an invite link for this project, for this role" (only the hash of the link's secret) |
+| `join_requests` | "this person opened that link and asks to join": waiting, approved or declined |
 | `audit_log` | "this person did this thing, at this time" |
 
 ### Roles, checked on every request
@@ -443,7 +444,8 @@ The website hides buttons you can't use (`can(project, "member")`), but the API 
 ### How an invite link works
 1. The owner clicks **Create invite link** → the API makes `twinv_<random>`, stores only its SHA-256 hash, and returns the link once.
 2. The teammate opens `/invite/twinv_…`. If not signed in, they sign in with GitHub and come back to the same page (`?next=` → the `tw_next` cookie). Only addresses on our own site are allowed there, so the link can't send people elsewhere.
-3. **Join** runs one SQL statement that marks the link used *and* adds the member. Doing both together means two people can't use one link at the same moment.
+3. **Ask to join** adds a row to `join_requests` (status `waiting`) and emails the owner. The person still isn't a member, so every project address answers 404 to them. A link that reaches a stranger gives them nothing.
+4. The owner sees who is asking (name and email) on the Team page. **Approve** runs one SQL statement that marks the request approved *and* adds the member, so nobody is ever half in. **Decline** closes it, and that link won't work for that person again.
 
 ### The audit log
 Every route that changes something adds a row: `key.created`, `key.revoked`, `member.joined`, `member.role_changed`, `invite.created`… The Activity page turns each one into a sentence like "Ravi revoked API key Production".

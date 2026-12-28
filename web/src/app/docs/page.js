@@ -329,7 +329,7 @@ return Response.json(result);`}</Code>
             ]}
           />
           <P>
-            Owners invite people on the <strong>Team</strong> page with a link that works once and expires after 7 days. Every important change is recorded
+            Owners invite people on the <strong>Team</strong> page with a link that expires after 7 days. Opening the link only sends a request: the owner approves each person before they can see anything. Every important change is recorded
             on the <strong>Activity</strong> page.
           </P>
 

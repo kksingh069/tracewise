@@ -1,10 +1,11 @@
 "use client";
 
 // "/invite/<token>": "Krishna invited you to join Career OS as a viewer."
-import { useEffect, useState } from "react";
+// Opening it lets nobody in. It sends a request, and the owner approves each person.
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
-import { ArrowRight, CircleX, LoaderCircle, UserPlus } from "lucide-react";
+import { useParams } from "next/navigation";
+import { ArrowRight, CircleX, Clock, UserPlus } from "lucide-react";
 import { api } from "@/lib/api";
 import { Brand, ErrorNote } from "./brand";
 import { Button } from "./ui/button";
@@ -19,32 +20,43 @@ const CLOSED = {
   expired: "This invite link has expired.",
 };
 
+const ANSWERED = {
+  declined: "The owner declined your request.",
+  approved: "You're no longer in this project. Ask the owner for a new link.",
+};
+
 export default function InviteScreen() {
   const { token } = useParams();
-  const router = useRouter();
   const [state, setState] = useState({ loading: true });
-  const [joining, setJoining] = useState(false);
   const [error, setError] = useState("");
+
+  const load = useCallback(() => api(`/v1/invites/${token}`).then(({ invite }) => ({ invite })), [token]);
 
   useEffect(() => {
     let cancelled = false;
-    api(`/v1/invites/${token}`)
-      .then(({ invite }) => !cancelled && setState({ invite }))
+    load()
+      .then((next) => !cancelled && setState(next))
       .catch((e) => !cancelled && setState({ signedOut: e.status === 401, notFound: e.status !== 401 }));
     return () => {
       cancelled = true;
     };
-  }, [token]);
+  }, [load]);
 
-  async function join() {
-    setJoining(true);
+  // While the owner decides, look again every 10 seconds, so the page opens up by itself.
+  const waiting = state.invite?.request === "waiting" && !state.invite.alreadyMember;
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setInterval(() => document.visibilityState === "visible" && load().then(setState).catch(() => {}), 10_000);
+    return () => clearInterval(timer);
+  }, [waiting, load]);
+
+  async function ask() {
     setError("");
     try {
-      const { project } = await api(`/v1/invites/${token}/accept`, { method: "POST" });
-      router.replace(`/${project.slug}`);
+      await api(`/v1/invites/${token}/request`, { method: "POST" });
+      setState(await load());
     } catch (e) {
       setError(e.message);
-      setJoining(false);
     }
   }
 
@@ -70,7 +82,7 @@ export default function InviteScreen() {
             </span>
             <div>
               <h1 className="text-2xl font-semibold tracking-[-0.02em]">You&apos;ve been invited to a Tracewise project</h1>
-              <p className="mt-2 text-sm text-muted">Sign in with GitHub to see the invite and join.</p>
+              <p className="mt-2 text-sm text-muted">Sign in to see the invite and ask to join.</p>
             </div>
             <SignInButton next={`/invite/${token}`} />
           </>
@@ -96,7 +108,7 @@ export default function InviteScreen() {
                 as a <strong className="font-medium text-text">{role.label.toLowerCase()}</strong>: {role.can.toLowerCase()}.
               </p>
             </div>
-            <ErrorNote>{inv.alreadyMember ? null : CLOSED[inv.state]}</ErrorNote>
+            <ErrorNote>{inv.alreadyMember || waiting ? null : inv.request ? ANSWERED[inv.request] : CLOSED[inv.state]}</ErrorNote>
             <ErrorNote>{error}</ErrorNote>
             {inv.alreadyMember ? (
               <Button asChild className="w-fit">
@@ -104,10 +116,21 @@ export default function InviteScreen() {
                   You&apos;re already in. Open it <ArrowRight aria-hidden="true" />
                 </Link>
               </Button>
-            ) : inv.state === "open" ? (
-              <Button onClick={join} disabled={joining} className="w-fit">
-                {joining ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <UserPlus aria-hidden="true" />} Join {inv.project.name}
-              </Button>
+            ) : waiting ? (
+              <p className="flex items-start gap-3 rounded-2xl border border-line bg-card-2 p-4 text-sm" role="status">
+                <Clock className="mt-0.5 size-4 flex-none text-accent" aria-hidden="true" />
+                <span>
+                  <strong className="font-medium">Waiting for the owner to approve you.</strong>{" "}
+                  <span className="text-muted">You can close this page. We&apos;ll email you when you&apos;re in.</span>
+                </span>
+              </p>
+            ) : inv.state === "open" && !inv.request ? (
+              <>
+                <Button onClick={ask} className="w-fit">
+                  <UserPlus aria-hidden="true" /> Ask to join
+                </Button>
+                <p className="text-xs text-muted">The owner sees your name and email address, and decides.</p>
+              </>
             ) : (
               <Button variant="outline" asChild className="w-fit">
                 <Link href="/app">Go to your projects</Link>

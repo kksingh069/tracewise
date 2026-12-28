@@ -1,5 +1,6 @@
 // SQL for alert rules, alert history, budgets and the notification webhook.
 import { sql } from "../db.js";
+import { RECOMMENDED_RULES } from "../lib/recommendedRules.js";
 
 export const listRules = (projectId) => sql`
   SELECT id, name, metric, threshold::float8 AS threshold, window_minutes, min_calls, enabled, status,
@@ -23,6 +24,14 @@ export async function createRule(projectId, userId, r) {
     RETURNING id, name, metric, threshold::float8 AS threshold, window_minutes, min_calls, enabled, status,
               last_value::float8 AS last_value, last_checked_at, last_fired_at, created_at`;
   return rule;
+}
+
+// Adds the recommended rules, skipping what this project already watches. Returns the new names.
+export async function addRecommended(projectId, userId) {
+  const watched = new Set((await listRules(projectId)).map((r) => r.metric));
+  const missing = RECOMMENDED_RULES.filter((r) => !watched.has(r.metric));
+  for (const rule of missing) await createRule(projectId, userId, rule);
+  return missing.map((r) => r.name);
 }
 
 // Turning a rule off also puts it back to "ok", so turning it on again starts fresh.

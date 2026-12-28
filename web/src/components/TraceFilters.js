@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import DateField from "./DateField";
 import { Button } from "./ui/button";
 import { Input, Label } from "./ui/input";
 
@@ -124,11 +125,11 @@ export default function TraceFilters({ project, filters, onChange, onClose }) {
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="f-from">From</Label>
-        <Input id="f-from" type="date" value={draft.from || ""} max={draft.to || undefined} onChange={(e) => set("from", e.target.value)} />
+        <DateField id="f-from" value={draft.from} before={draft.to} onChange={(v) => set("from", v)} />
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="f-to">Until (not including)</Label>
-        <Input id="f-to" type="date" value={draft.to || ""} min={draft.from || undefined} onChange={(e) => set("to", e.target.value)} />
+        <DateField id="f-to" value={draft.to} after={draft.from} onChange={(v) => set("to", v)} />
       </div>
       <div className="flex flex-wrap items-center gap-2 md:col-span-2 xl:col-span-4">
         <Button type="submit" disabled={!tagOk}>

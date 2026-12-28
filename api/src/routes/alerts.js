@@ -2,6 +2,7 @@
 //
 //   GET    /v1/projects/:ref/alerts                  → rules, history, budget, webhook (masked)
 //   POST   /v1/projects/:ref/alerts       {rule}     → new rule                       (member)
+//   POST   /v1/projects/:ref/alerts/recommended      → add the usual rules           (member)
 //   PATCH  /v1/projects/:ref/alerts/:ruleId {enabled} → turn a rule on/off           (member)
 //   DELETE /v1/projects/:ref/alerts/:ruleId          → delete a rule                 (member)
 //   POST   /v1/projects/:ref/alerts/check            → check everything right now    (member)
@@ -15,6 +16,7 @@ import { Router } from "express";
 import { config } from "../config.js";
 import { HttpError, route, validate } from "../lib/http.js";
 import { alertRuleBody, budgetBody, enabledBody, idParam, webhookBody } from "../lib/schemas.js";
+import { RECOMMENDED_RULES } from "../lib/recommendedRules.js";
 import { requireUser, sameOrigin } from "../middleware/auth.js";
 import * as alerts from "../models/alerts.js";
 import * as audit from "../models/audit.js";
@@ -68,6 +70,18 @@ alertsRouter.post(
     const rule = await alerts.createRule(project.id, req.user.id, body);
     await audit.record(project.id, req.user.id, "alert.created", { name: rule.name });
     res.status(201).json({ rule });
+  }),
+);
+
+alertsRouter.post(
+  "/projects/:ref/alerts/recommended",
+  route(async (req, res) => {
+    const project = await myProject(req, "member");
+    const free = config.limits.alertRulesPerProject - (await alerts.countRules(project.id));
+    if (free < RECOMMENDED_RULES.length) throw new HttpError(409, "alert_limit", `A project can have ${config.limits.alertRulesPerProject} alert rules.`);
+    const added = await alerts.addRecommended(project.id, req.user.id);
+    for (const name of added) await audit.record(project.id, req.user.id, "alert.created", { name });
+    res.status(201).json({ added });
   }),
 );
 

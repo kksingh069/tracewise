@@ -57,6 +57,8 @@ before(async () => {
   const [{ id }] = await pg.sql`SELECT id FROM projects WHERE slug = 'career-os'`.then((r) => r.rows);
   await pg.sql`INSERT INTO project_members (project_id, user_id, role) VALUES (${id}, ${viewer.id}, 'viewer')`;
   apiKey = (await apiKeys.create(id, "Test")).key;
+  recommended = (await pg.sql`SELECT name, metric, threshold::float8 AS threshold, enabled FROM alert_rules ORDER BY id`).rows;
+  await pg.sql`DELETE FROM alert_rules`; // the tests below make their own rules
 });
 after(() => {
   server.close();
@@ -100,6 +102,7 @@ async function ingest(statuses, tokens = 0) {
 }
 
 // Lets the next ingest check rules again (normally they're checked at most once a minute).
+let recommended;
 const forgetLastCheck = () => pg.sql`UPDATE alert_rules SET last_checked_at = NULL`;
 
 test("only Slack and Discord webhook addresses are accepted", () => {
@@ -270,4 +273,14 @@ test("alerts are emailed to the owner, who can turn that off", async () => {
   ({ body } = await call("GET", "/v1/projects/career-os/alerts"));
   assert.deepEqual([body.events[0].delivered, body.events[0].delivery_error], [false, "Email could not be sent"]);
   useMailForTests(null);
+});
+
+test("a new project starts with the recommended rules; an older one can add them", async () => {
+  assert.deepEqual(recommended.map((r) => [r.metric, r.threshold, r.enabled]), [["error_rate", 5, true], ["p95_ms", 5000, true], ["fallback_rate", 20, true], ["cost_usd", 1, true]]);
+  await pg.sql`DELETE FROM alert_rules`;
+  await call("POST", "/v1/projects/career-os/alerts", { name: "Mine", metric: "error_rate", threshold: 30, windowMinutes: 60, minCalls: 1 });
+  const path = "/v1/projects/career-os/alerts/recommended";
+  assert.equal((await call("POST", path, undefined, viewerCookie)).status, 403);
+  assert.deepEqual((await call("POST", path)).body.added, ["Slow responses", "Many fallbacks", "Daily cost"], "keeps your own error rule");
+  assert.deepEqual((await call("POST", path)).body.added, [], "twice adds nothing");
 });

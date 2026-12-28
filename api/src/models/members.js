@@ -1,4 +1,4 @@
-// SQL for project members and invite links.
+// SQL for project members, invite links and requests to join.
 import { sql } from "../db.js";
 import { randomToken, sha256 } from "../lib/crypto.js";
 
@@ -75,21 +75,60 @@ export async function findInvite(token) {
   return row || null;
 }
 
-// Uses the invite: adds you to the project and marks the link as used — in one
-// statement, so two people can't both use a single-use link at the same moment.
-// Returns null if the link is used, revoked or expired.
-export async function acceptInvite(token, userId) {
+// ---- Requests to join ----
+// Opening a link never lets anyone in: it makes a request, and the owner decides.
+
+// Returns the new request, or null if this person already asked.
+export async function askToJoin(inv, userId) {
   const [row] = await sql`
-    WITH used AS (
-      UPDATE invites SET used_at = now(), used_by = ${userId}
-      WHERE token_hash = ${sha256(token)} AND used_at IS NULL AND revoked_at IS NULL AND expires_at > now()
-      RETURNING project_id, role
+    INSERT INTO join_requests (project_id, user_id, invite_id, role)
+    VALUES (${inv.project_id}, ${userId}, ${inv.id}, ${inv.role})
+    ON CONFLICT DO NOTHING
+    RETURNING id, role`;
+  return row || null;
+}
+
+// This person's request: the open one for the project, else the one made with this link.
+export async function findRequest(inv, userId) {
+  const [row] = await sql`
+    SELECT id, status FROM join_requests
+    WHERE user_id = ${userId} AND (invite_id = ${inv.id} OR (project_id = ${inv.project_id} AND status = 'waiting'))
+    ORDER BY (status = 'waiting') DESC LIMIT 1`;
+  return row || null;
+}
+
+export async function countWaiting(projectId) {
+  const [row] = await sql`SELECT count(*)::int AS n FROM join_requests WHERE project_id = ${projectId} AND status = 'waiting'`;
+  return row.n;
+}
+
+export const waitingRequests = (projectId) => sql`
+  SELECT r.id, r.role, r.created_at, u.login, u.name, u.email, u.avatar_url
+  FROM join_requests r JOIN users u ON u.id = r.user_id
+  WHERE r.project_id = ${projectId} AND r.status = 'waiting'
+  ORDER BY r.created_at`;
+
+// Approves a request and adds the person in one statement, so they are never half in.
+export async function approve(projectId, requestId) {
+  const [row] = await sql`
+    WITH r AS (
+      UPDATE join_requests SET status = 'approved', decided_at = now()
+      WHERE id = ${requestId} AND project_id = ${projectId} AND status = 'waiting'
+      RETURNING project_id, user_id, role
     ), joined AS (
       INSERT INTO project_members (project_id, user_id, role)
-      SELECT project_id, ${userId}, role FROM used
+      SELECT project_id, user_id, role FROM r
       ON CONFLICT (project_id, user_id) DO NOTHING
-      RETURNING project_id, role
     )
-    SELECT used.project_id, used.role, (SELECT count(*) FROM joined)::int AS added FROM used`;
+    SELECT r.user_id, r.role, u.login, u.name, u.email FROM r JOIN users u ON u.id = r.user_id`;
+  return row || null;
+}
+
+export async function decline(projectId, requestId) {
+  const [row] = await sql`
+    UPDATE join_requests r SET status = 'declined', decided_at = now()
+    FROM users u
+    WHERE r.id = ${requestId} AND r.project_id = ${projectId} AND r.status = 'waiting' AND u.id = r.user_id
+    RETURNING r.user_id, r.role, u.login`;
   return row || null;
 }

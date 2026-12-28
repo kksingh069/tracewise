@@ -355,7 +355,7 @@ export default function Home() {
 
           <div className="tw-reveal tw-edge tw-sheen grid gap-4 rounded-[28px] border border-line bg-card p-7 sm:grid-cols-2 md:col-span-7 sm:p-8">
             {[
-              [Users, "Teams & roles", "Owner, member, viewer. Single-use invite links and a full activity log."],
+              [Users, "Teams & roles", "Owner, member, viewer. The owner approves everyone who joins, and a full activity log."],
               [ShieldCheck, "Private by default", "Emails, phone numbers and keys are masked before they leave your app."],
               [Rows3, "Users & sessions", "Who calls the AI most, who hits errors, and what each user costs."],
               [ArrowUpRight, "Filters & CSV", "Model, user, prompt version, tag, speed and dates — then export."],

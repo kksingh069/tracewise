@@ -1,9 +1,9 @@
 "use client";
 
-// "/<project>/team": who's in this project, their roles, and invite links.
+// "/<project>/team": who's in this project, their roles, invite links and requests to join.
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Copy, Crown, Eye, Link2, LoaderCircle, LogOut, Minus, ShieldCheck, UserMinus, UserPlus, Users, X } from "lucide-react";
+import { Check, Copy, Crown, Eye, Link2, LoaderCircle, LogOut, Minus, ShieldCheck, UserMinus, UserPlus, UserRoundCheck, Users, X } from "lucide-react";
 import { api } from "@/lib/api";
 import { cn, formatDate } from "@/lib/utils";
 import { useProject } from "./ProjectShell";
@@ -90,7 +90,7 @@ const PERMISSIONS = [
     rows: [
       { what: "Connect the Slack or Discord webhook", from: "owner" },
       { what: "Choose how long traces are kept", from: "owner" },
-      { what: "Invite people and change their roles", from: "owner" },
+      { what: "Invite people, approve requests and change roles", from: "owner" },
       { what: "Rename or delete the project", from: "owner" },
     ],
   },
@@ -181,7 +181,7 @@ function RoleMatrix({ myRole }) {
 
 export default function TeamScreen() {
   const router = useRouter();
-  const { project, user } = useProject();
+  const { project, user, reload } = useProject();
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [inviteRole, setInviteRole] = useState("member");
@@ -244,6 +244,15 @@ export default function TeamScreen() {
       await load();
     });
 
+  const answer = (id, word) =>
+    run(async () => {
+      try {
+        await api(`/v1/projects/${project.id}/requests/${id}/${word}`, { method: "POST" });
+      } finally {
+        await Promise.all([load(), reload()]); // reload: the dot on the Team tab
+      }
+    });
+
   async function copy() {
     await navigator.clipboard.writeText(link);
     setCopied(true);
@@ -271,6 +280,36 @@ export default function TeamScreen() {
 
       <ErrorNote>{error}</ErrorNote>
 
+      {data.requests.length > 0 && (
+        <Card className="tw-rise gap-2 border-accent" style={{ animationDelay: "0.12s" }}>
+          <CardTitle className="flex items-center gap-2">
+            <UserRoundCheck className="size-5 text-accent" aria-hidden="true" /> Waiting for your approval
+          </CardTitle>
+          <CardDescription className="mb-2">They opened your invite link and can&apos;t see anything yet. Approve only people you know.</CardDescription>
+          <ul className="flex flex-col">
+            {data.requests.map((q) => (
+              <li key={q.id} className="flex flex-wrap items-center gap-4 border-t border-line py-3.5">
+                <Avatar person={q} />
+                <div className="flex min-w-0 flex-1 basis-52 flex-col">
+                  <span className="font-medium">{q.name || q.login}</span>
+                  <span className="font-mono text-xs break-all text-muted">
+                    {q.email || `@${q.login}`} · wants to be a {q.role}
+                  </span>
+                </div>
+                <div className="flex gap-2">
+                  <Button size="sm" onClick={() => answer(q.id, "approve")}>
+                    <Check aria-hidden="true" /> Approve
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={() => answer(q.id, "decline")}>
+                    <X aria-hidden="true" /> Decline
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
       {isOwner && (
         <Card className="tw-rise" style={{ animationDelay: "0.14s" }}>
           <CardHeader>
@@ -278,7 +317,7 @@ export default function TeamScreen() {
               <CardTitle className="flex items-center gap-2">
                 <UserPlus className="size-5 text-accent" aria-hidden="true" /> Invite someone
               </CardTitle>
-              <CardDescription>Make a link and send it to them. It works once and expires in 7 days. They sign in with GitHub or Google to join.</CardDescription>
+              <CardDescription>Make a link and send it to them. Whoever opens it can only ask to join: nobody sees this project until you approve them. The link expires in 7 days.</CardDescription>
             </div>
           </CardHeader>
           <div className="flex flex-wrap items-center gap-3">

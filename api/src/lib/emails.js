@@ -62,3 +62,27 @@ export function alert({ to, project, title, page }) {
     why: `You get this because you own ${project}. You can turn alert emails off on its Alerts page.`,
   });
 }
+
+export const joinRequest = ({ to, project, person, role, page }) =>
+  make(to, `${person.name || person.login} wants to join ${project}`.slice(0, 150), {
+    preview: "They can't see anything until you approve.",
+    title: "Someone asks to join",
+    picture: "top-signin.png",
+    blocks: [
+      `Someone opened your invite link and asks to join ${project}. They can't see anything in it until you approve.`,
+      { facts: [["Name", person.name || person.login], ["Username", `@${person.login}`], ["Email", person.email || "Not shared"], ["Would join as", role]] },
+    ],
+    button: { label: "Approve or decline", url: page },
+    after: ["Don't know this person? Decline, and cancel the invite link on the same page."],
+    why: `You get this because you own ${project}.`,
+  });
+
+export const joinApproved = ({ person, project, role, page }) =>
+  make(person.email, `You can open ${project} now`.slice(0, 150), {
+    preview: `The owner approved you as a ${role}.`,
+    title: "You're in",
+    picture: "top-welcome.png",
+    blocks: [`The owner of ${project} approved your request. You joined as a ${role}.`],
+    button: { label: "Open the project", url: page },
+    why: "You get this once, because you asked to join this project.",
+  });

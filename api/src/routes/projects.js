@@ -29,6 +29,7 @@ import * as apiKeys from "../models/apiKeys.js";
 import * as traces from "../models/traces.js";
 import * as audit from "../models/audit.js";
 import * as alerts from "../models/alerts.js";
+import * as members from "../models/members.js";
 import { buildOverview } from "../services/overview.js";
 
 export const v1Router = Router();
@@ -69,6 +70,7 @@ v1Router.post(
       throw new HttpError(409, "project_limit", `The free plan allows ${config.limits.projectsPerUser} projects.`);
     }
     const project = await projects.create(req.user.id, name);
+    await alerts.addRecommended(project.id, req.user.id); // so alerts work from the first trace
     await audit.record(project.id, req.user.id, "project.created", { name });
     res.status(201).json({ project });
   }),
@@ -78,12 +80,13 @@ v1Router.get(
   "/projects/:ref",
   route(async (req, res) => {
     const project = await myProject(req);
-    const [traceCount, firing, demoCount] = await Promise.all([
+    const [traceCount, firing, demoCount, waiting] = await Promise.all([
       traces.countForProject(project.id),
       alerts.countFiring(project.id),
       traces.countDemo(project.id),
+      project.role === "owner" ? members.countWaiting(project.id) : 0,
     ]);
-    res.json({ project: { ...project, trace_count: traceCount, firing_alerts: firing, demo_count: demoCount } });
+    res.json({ project: { ...project, trace_count: traceCount, firing_alerts: firing, demo_count: demoCount, waiting_requests: waiting } });
   }),
 );
 

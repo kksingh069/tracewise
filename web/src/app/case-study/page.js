@@ -198,7 +198,7 @@ export default function CaseStudyPage() {
             "Users and sessions, from an id your app sends (never a name or email)",
             "Prompt versions compared from real traffic; a Prompt Lab; evals with pass rules",
             "Alerts and monthly budgets to Slack or Discord",
-            "Teams with owner / member / viewer roles, single-use invite links, an activity log",
+            "Teams with owner / member / viewer roles, invite links the owner approves, an activity log",
             "GitHub and Google sign-in, retention of 7, 30 or 90 days, privacy policy and terms",
           ].map((x) => (
             <li key={x} className="flex gap-3">

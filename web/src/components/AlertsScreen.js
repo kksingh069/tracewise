@@ -447,7 +447,7 @@ export default function AlertsScreen() {
           {/* Status banner */}
           <div
             className={cn(
-              "tw-rise tw-edge flex items-center gap-4 rounded-3xl border p-5",
+              "tw-rise tw-edge flex flex-wrap items-center gap-4 rounded-3xl border p-5",
               firing.length ? "border-bad/60 bg-bad/10" : "border-line bg-card",
             )}
             style={{ animationDelay: "0.12s" }}
@@ -455,7 +455,7 @@ export default function AlertsScreen() {
             <span className={cn("flex size-12 flex-none items-center justify-center rounded-full", firing.length ? "bg-bad/20 text-bad-text" : "bg-ok/15 text-ok-text")}>
               {firing.length ? <BellRing className="size-6" aria-hidden="true" /> : <CircleCheck className="size-6" aria-hidden="true" />}
             </span>
-            <div>
+            <div className="min-w-0 flex-1 basis-52">
               <div className="text-lg font-medium">
                 {firing.length ? `${firing.length} alert${firing.length === 1 ? " is" : "s are"} firing` : data.rules.length ? "All clear" : "No alert rules yet"}
               </div>
@@ -464,9 +464,14 @@ export default function AlertsScreen() {
                   ? firing.map((r) => r.name).join(", ")
                   : data.rules.length
                     ? `${data.rules.filter((r) => r.enabled).length} rule${data.rules.length === 1 ? "" : "s"} watching ${project.name}.`
-                    : "Start with a preset like “High error rate”."}
+                    : "Add the four rules most projects need: errors, slow calls, fallbacks and daily cost."}
               </div>
             </div>
+            {canEdit && data.rules.length === 0 && (
+              <Button className="sm:ml-auto" onClick={() => run(() => api(`${base}/alerts/recommended`, { method: "POST" }), "Four rules are watching this project. Change or turn off any of them below.")}>
+                <Plus aria-hidden="true" /> Add recommended rules
+              </Button>
+            )}
           </div>
 
           {adding && (
