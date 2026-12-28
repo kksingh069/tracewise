@@ -39,7 +39,7 @@ export default function DateField({ id, value, onChange, before, after }) {
       </PopoverTrigger>
       <PopoverContent>
         <Calendar mode="single" autoFocus selected={date} defaultMonth={date || toDate(before) || toDate(after)} disabled={off} onSelect={(d) => pick(d ? toText(d) : "")} />
-        <div className="mt-3 flex justify-between border-t border-line pt-3 text-sm">
+        <div className="mt-2 flex justify-between border-t border-line pt-2 text-sm">
           <button type="button" className="rounded-full px-3 py-1.5 text-muted transition hover:bg-card-2 hover:text-text" onClick={() => pick("")}>
             Any date
           </button>

@@ -15,7 +15,7 @@ function PopoverContent({ className, align = "start", sideOffset = 8, ...props }
         align={align}
         sideOffset={sideOffset}
         collisionPadding={12}
-        className={cn("tw-fade-in tw-edge z-50 rounded-3xl border border-line bg-card p-4 text-text shadow-2xl outline-none", className)}
+        className={cn("tw-fade-in tw-edge z-50 max-h-(--radix-popover-content-available-height) overflow-y-auto rounded-3xl border border-line bg-card p-3.5 text-text shadow-2xl outline-none", className)}
         {...props}
       />
     </PopoverPrimitive.Portal>
