@@ -17,7 +17,6 @@ import { ROLES } from "./TeamScreen";
 const CLOSED = {
   used: "This invite link has already been used.",
   revoked: "This invite link was cancelled.",
-  expired: "This invite link has expired.",
 };
 
 const ANSWERED = {

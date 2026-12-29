@@ -442,7 +442,7 @@ A **slug** is a name made safe for an address: lowercase, letters and numbers, d
 The website hides buttons you can't use (`can(project, "member")`), but the API checks again. Never trust the browser alone.
 
 ### How an invite link works
-1. The owner clicks **Create invite link** → the API makes `twinv_<random>`, stores only its SHA-256 hash, and returns the link once.
+1. The owner clicks **Create invite link** → the API makes `twinv_<random>`, stores only its SHA-256 hash, and returns the link once. It works until the owner cancels it.
 2. The teammate opens `/invite/twinv_…`. If not signed in, they sign in with GitHub and come back to the same page (`?next=` → the `tw_next` cookie). Only addresses on our own site are allowed there, so the link can't send people elsewhere.
 3. **Ask to join** adds a row to `join_requests` (status `waiting`) and emails the owner. The person still isn't a member, so every project address answers 404 to them. A link that reaches a stranger gives them nothing.
 4. The owner sees who is asking (name and email) on the Team page. **Approve** runs one SQL statement that marks the request approved *and* adds the member, so nobody is ever half in. **Decline** closes it, and that link won't work for that person again.

@@ -10,13 +10,14 @@ import { cn, formatMs, formatNumber, formatTime } from "@/lib/utils";
 import { useProject } from "./ProjectShell";
 import { StatusBadge } from "./traceStatus";
 import { ErrorNote } from "./brand";
+import TraceText, { isEmpty } from "./TraceText";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "./ui/card";
 import { Skeleton } from "./ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 
-const pretty = (v) => (v == null ? "—" : typeof v === "string" ? v : JSON.stringify(v, null, 2));
+const pretty = (v) => (typeof v === "string" ? v : JSON.stringify(v, null, 2));
 
 const ERROR_LABELS = {
   rate_limit: "rate limit",
@@ -183,17 +184,19 @@ export default function TraceDetailScreen() {
           </TabsList>
           <TabsContent value="io" className="grid gap-4 lg:grid-cols-2">
             {[
-              ["Prompt", trace.input],
-              ["Response", trace.output],
-            ].map(([title, value]) => (
+              ["Prompt", trace.input, <>Your app didn&apos;t send this prompt. Send it as <code>input</code> with the next call.</>],
+              [
+                "Response",
+                trace.output,
+                trace.status === "error" ? "The call failed, so there is no answer to show." : <>Your app didn&apos;t send this answer. Send it as <code>output</code> with the next call.</>,
+              ],
+            ].map(([title, value, missing]) => (
               <div key={title} className="flex min-w-0 flex-col gap-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">{title}</span>
-                  {value != null && <CopyButton text={pretty(value)} />}
+                  {!isEmpty(value) && <CopyButton text={pretty(value)} />}
                 </div>
-                <pre className="max-h-[420px] overflow-auto rounded-2xl bg-card-2 p-4 font-mono text-[13px] leading-relaxed break-words whitespace-pre-wrap">
-                  {pretty(value)}
-                </pre>
+                <TraceText value={value} missing={missing} showHelp={title === "Prompt" || trace.status !== "error"} />
               </div>
             ))}
           </TabsContent>

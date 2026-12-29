@@ -245,6 +245,8 @@ return Response.json(result);`}</Code>
       "startedAt": "2026-12-24T10:15:00Z",
       "latencyMs": 2410,
       "finalModel": "gemini-3.7-flash",
+      "input": { "system": "Summarise the ticket in 2 sentences.", "user": "My order never arrived…" },
+      "output": "The customer is asking about a missing order.",
       "tokensIn": 812, "tokensOut": 240,
       "userRef": "usr_170",
       "tags": { "plan": "pro" },
@@ -263,7 +265,7 @@ return Response.json(result);`}</Code>
               ["startedAt", "yes", "ISO time with a time zone, e.g. 2026-12-24T10:15:00Z."],
               ["latencyMs", "yes", "Total time for the whole call, in milliseconds."],
               ["finalModel", "no", "The model that answered."],
-              ["input / output", "no", "Any JSON. Over 32,000 characters is cut, and marked as cut."],
+              ["input / output", "no", "The prompt and the answer, as text or any JSON. Leave them out and the trace page has no text to show. The HTTP API saves them as you send them, so mask private data first. Over 32,000 characters is cut, and marked as cut."],
               ["error", "no", "Error message, up to 2,000 characters."],
               ["tokensIn / tokensOut", "no", "Token counts, for the cost estimate."],
               ["promptVersion, userRef, tags", "no", "For filters, the Users page and prompt comparisons. Up to 20 tags."],
@@ -329,7 +331,7 @@ return Response.json(result);`}</Code>
             ]}
           />
           <P>
-            Owners invite people on the <strong>Team</strong> page with a link that expires after 7 days. Opening the link only sends a request: the owner approves each person before they can see anything. Every important change is recorded
+            Owners invite people on the <strong>Team</strong> page with a link that works until they cancel it. Opening the link only sends a request: the owner approves each person before they can see anything. Members stay until the owner removes them or they leave. Every important change is recorded
             on the <strong>Activity</strong> page.
           </P>
 

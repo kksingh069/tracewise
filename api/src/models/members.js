@@ -38,20 +38,22 @@ export async function remove(projectId, userId) {
 // ---- Invite links ----
 
 // Makes a link secret like "twinv_…". Only its hash is stored; the link is shown once.
-export async function createInvite(projectId, role, createdBy, days = 7) {
+// A link works until the owner cancels it. The table still has an expires_at column
+// from when links lasted 7 days; new links store 'infinity' there and nothing reads it.
+export async function createInvite(projectId, role, createdBy) {
   const token = `twinv_${randomToken(24)}`;
   const [record] = await sql`
     INSERT INTO invites (project_id, role, token_hash, created_by, expires_at)
-    VALUES (${projectId}, ${role}, ${sha256(token)}, ${createdBy}, now() + make_interval(days => ${days}))
-    RETURNING id, role, created_at, expires_at`;
+    VALUES (${projectId}, ${role}, ${sha256(token)}, ${createdBy}, 'infinity')
+    RETURNING id, role, created_at`;
   return { token, record };
 }
 
-// Invites still waiting to be used.
+// Links that still work.
 export const pendingInvites = (projectId) => sql`
-  SELECT i.id, i.role, i.created_at, i.expires_at, u.login AS created_by
+  SELECT i.id, i.role, i.created_at, u.login AS created_by
   FROM invites i LEFT JOIN users u ON u.id = i.created_by
-  WHERE i.project_id = ${projectId} AND i.used_at IS NULL AND i.revoked_at IS NULL AND i.expires_at > now()
+  WHERE i.project_id = ${projectId} AND i.used_at IS NULL AND i.revoked_at IS NULL
   ORDER BY i.created_at DESC
 `;
 
@@ -66,7 +68,7 @@ export async function revokeInvite(projectId, inviteId) {
 // What an invite link points to — for the "Join Career OS as viewer?" page.
 export async function findInvite(token) {
   const [row] = await sql`
-    SELECT i.id, i.role, i.expires_at, i.used_at, i.revoked_at, p.id AS project_id, p.slug, p.name AS project_name,
+    SELECT i.id, i.role, i.used_at, i.revoked_at, p.id AS project_id, p.slug, p.name AS project_name,
            u.login AS invited_by
     FROM invites i
     JOIN projects p ON p.id = i.project_id

@@ -19,15 +19,18 @@ const JS = `npm install tracewise-js
 import { createTracewise } from "tracewise-js";
 const tw = createTracewise({ apiKey: process.env.TRACEWISE_API_KEY });
 
-await tw.trace("my_feature", (span) =>
-  span.attempt("gemini-3.8-flash", () => callModel(prompt), { provider: "gemini" }));
+await tw.trace("my_feature", (span) => {
+  span.setInput({ prompt }); // the answer is saved by itself
+  return span.attempt("gemini-3.8-flash", () => callModel(prompt), { provider: "gemini" });
+});
 await tw.flush(); // on Vercel / serverless`;
 
 const curl = (key) => `curl -X POST ${API}/v1/ingest/traces \\
   -H "Authorization: Bearer ${key || "$TRACEWISE_API_KEY"}" \\
   -H "Content-Type: application/json" \\
   -d '{"traces":[{"id":"${"00000000-0000-4000-8000-000000000001"}","name":"hello","status":"success",
-       "startedAt":"${new Date().toISOString().slice(0, 19)}Z","latencyMs":420,"finalModel":"my-model"}]}'`;
+       "startedAt":"${new Date().toISOString().slice(0, 19)}Z","latencyMs":420,"finalModel":"my-model",
+       "input":"Say hello","output":"Hello!"}]}'`;
 
 function CopyButton({ text }) {
   const [done, setDone] = useState(false);

@@ -112,7 +112,6 @@ function inviteState(inv) {
   if (!inv) return "not_found";
   if (inv.revoked_at) return "revoked";
   if (inv.used_at) return "used";
-  if (new Date(inv.expires_at) <= new Date()) return "expired";
   return "open";
 }
 
@@ -132,7 +131,6 @@ teamsRouter.get(
         role: inv.role,
         project: { name: inv.project_name, slug: inv.slug },
         invitedBy: inv.invited_by,
-        expiresAt: inv.expires_at,
         alreadyMember: Boolean(already),
         request: request?.status ?? null, // waiting, approved or declined
       },
@@ -147,7 +145,7 @@ teamsRouter.post(
     if (!inv) throw new HttpError(404, "invite_not_found", "This invite link isn't valid.");
     if (await members.find(inv.project_id, req.user.id)) return res.json({ request: "approved" });
     if (inviteState(inv) !== "open") {
-      throw new HttpError(410, "invite_closed", "This invite was already used, cancelled or has expired.");
+      throw new HttpError(410, "invite_closed", "This invite link was already used or cancelled.");
     }
     const before = await members.findRequest(inv, req.user.id);
     if (before) return res.json({ request: before.status }); // asking twice changes nothing

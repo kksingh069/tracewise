@@ -68,7 +68,7 @@
 
 - [x] Migration 004: project slugs, `project_members` (owner/member/viewer), `invites`, `audit_log`
 - [x] Pages at `/career-os`, `/career-os/traces`…; old `/app/projects/1/…` links forward automatically
-- [x] Invite links: 7 days, stored hashed, shown once
+- [x] Invite links: stored hashed, shown once (first 7 days, now until cancelled)
 - [x] Roles checked on every API route; buttons hidden when you can't use them
 - [x] Team page, Activity page, invite page; sign-in returns you to the invite
 - [x] 8 new tests (46 in the API)
@@ -162,6 +162,8 @@
 - [x] New projects start with 4 alert rules; older ones get an "Add recommended rules" button
 - [x] 1 new test (92 in the API)
 - [x] Migration 011 added on Neon
+- [x] Invite links have no expiry date
+- [x] Trace page: prompts are readable, and a missing prompt or answer says why
 
 ## Live addresses
 

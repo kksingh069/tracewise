@@ -68,8 +68,8 @@ Short records of the important choices: what was decided, and why. Newest at the
 **Why:** covers the real need (share a project with a teammate, give read-only access) with one small table. An organisation layer can be added later if needed.
 
 ## 18. Invite links instead of emails
-**Decision:** owners create a single-use link (7 days) and send it themselves.
-**Why:** no email service, account or API key needed, and it works over WhatsApp, Slack or email alike. The link's secret is hashed like API keys.
+**Decision:** owners create a link and send it themselves. It has no expiry date and works until the owner cancels it.
+**Why:** no email service, account or API key needed, and it works over WhatsApp, Slack or email alike. The link's secret is hashed like API keys. No expiry is safe because a link only lets someone *ask*: the owner approves each person.
 
 ## 19. Alerts are checked when traces arrive
 **Decision:** after each ingest the API checks that project's rules (at most once a minute per rule), plus "Check now" and one daily scheduled check.

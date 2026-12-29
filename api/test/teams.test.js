@@ -138,6 +138,11 @@ test("members list, cancelling invites, removing and leaving", async () => {
   assert.equal(list.body.invites.length, 1, "owners see open invites");
   assert.equal((await call("ravi", "GET", "/v1/projects/career-os/members")).body.invites.length, 0, "others don't");
 
+  // A link has no expiry date, even one made when links still lasted 7 days.
+  await pg.sql`UPDATE invites SET expires_at = now() - interval '30 days' WHERE id = ${pending.body.record.id}`;
+  assert.equal((await call("owner", "GET", "/v1/projects/career-os/members")).body.invites.length, 1);
+  assert.equal((await call("maya", "GET", `/v1/invites/${tokenOf(pending.body.link)}`)).body.invite.state, "open");
+
   const inviteId = list.body.invites[0].id;
   assert.equal((await call("owner", "DELETE", `/v1/projects/career-os/invites/${inviteId}`)).status, 204);
   const cancelled = await call("maya", "POST", `/v1/invites/${tokenOf(pending.body.link)}/request`);

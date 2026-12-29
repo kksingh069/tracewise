@@ -317,7 +317,7 @@ export default function TeamScreen() {
               <CardTitle className="flex items-center gap-2">
                 <UserPlus className="size-5 text-accent" aria-hidden="true" /> Invite someone
               </CardTitle>
-              <CardDescription>Make a link and send it to them. Whoever opens it can only ask to join: nobody sees this project until you approve them. The link expires in 7 days.</CardDescription>
+              <CardDescription>Make a link and send it to them. Whoever opens it can only ask to join: nobody sees this project until you approve them. The link has no expiry date: it works until you cancel it.</CardDescription>
             </div>
           </CardHeader>
           <div className="flex flex-wrap items-center gap-3">
@@ -347,7 +347,7 @@ export default function TeamScreen() {
                   <Link2 className="size-4 text-muted" aria-hidden="true" />
                   <span className="flex-1">
                     Open link for a <strong className="font-medium">{ROLES[inv.role].label.toLowerCase()}</strong>
-                    <span className="text-muted"> · made by {inv.created_by} · expires {formatDate(inv.expires_at)}</span>
+                    <span className="text-muted"> · made by {inv.created_by} on {formatDate(inv.created_at)} · works until you cancel it</span>
                   </span>
                   <Button variant="ghost" size="sm" onClick={() => cancelInvite(inv.id)}>
                     <X aria-hidden="true" /> Cancel
