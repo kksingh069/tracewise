@@ -85,7 +85,7 @@
 - [x] Alerts page, red dot on the bell, alert events in the Activity log
 - [x] 10 new tests (56 in the API)
 - [x] Run `npm run migrate` on Neon
-- [ ] Optional: add `CRON_SECRET` in Vercel for the daily check
+- [x] `CRON_SECRET` in Vercel, so the daily check and clean-up can run
 
 ## Phase 7 checklist
 
@@ -174,7 +174,7 @@
 - [x] Only a prompt that wins without breaking a working call can be approved; the test is saved as an eval
 - [x] Works before the migration runs (alerts carry on, the page says it isn't ready)
 - [x] 13 new tests (105 in the API)
-- [ ] Run migration 012 on Neon
+- [x] Migration 012 is on Neon
 
 ## Live addresses
 
