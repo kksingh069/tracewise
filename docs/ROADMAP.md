@@ -165,6 +165,17 @@
 - [x] Invite links have no expiry date
 - [x] Trace page: prompts are readable, and a missing prompt or answer says why
 
+## Investigator
+
+- [x] Migration 012: `investigations`, `projects.ai_fixes`, cleanup with the traces
+- [x] A firing alert writes a report by itself; the email and Slack message say the likely reason
+- [x] The report uses SQL and fixed rules only: no AI, no cost, no prompt leaves the database
+- [x] "Suggest a fix" (owner allows it, 3 a day): a new prompt, tested against the current one on real calls
+- [x] Only a prompt that wins without breaking a working call can be approved; the test is saved as an eval
+- [x] Works before the migration runs (alerts carry on, the page says it isn't ready)
+- [x] 13 new tests (105 in the API)
+- [ ] Run migration 012 on Neon
+
 ## Live addresses
 
 | App | Address |

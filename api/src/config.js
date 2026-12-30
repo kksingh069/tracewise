@@ -93,5 +93,8 @@ export const config = {
     evalCases: 4, // test inputs per eval
     evalVariants: 2, // prompt versions per eval (v1 vs v2)
     evalChecks: 6,
+    investigationsPerDay: 30, // started by people; alerts start their own
+    fixesPerDay: 3, // per project; each is about 13 model calls on the shared free keys
+    fixTries: 2, // per report, if the first try failed
   },
 };

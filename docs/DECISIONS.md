@@ -142,3 +142,12 @@ Short records of the important choices: what was decided, and why. Newest at the
 ## 36. Emails are dark by default
 **Decision:** every email uses the app's dark colours, with a light version for mail apps that support it. A short picture with the logo and a trace or chart sits on top. The headline is real text in the reader's own device font.
 **Why:** Gmail doesn't tell an email which theme the reader uses, so an email can't switch there. Dark matches the app. Mail apps can't load our font. We first drew the headline inside a tall picture, but that pushed the message down and made everything look too spaced out.
+
+## 37. The Investigator's report uses rules, not AI
+**Decision:** `services/verdict.js` decides the cause with plain if-rules over SQL counts. AI is used only for "Suggest a fix", after the owner allows it.
+**Why:** the same numbers always give the same answer, it can be tested, it costs nothing, and it is quick enough to run while an alert is being sent. An AI could also invent a reason; a rule can only point at numbers that exist.
+
+## 38. A fix has to win on real calls
+**Decision:** both prompts run on up to 3 calls that failed and 1 that worked. If the current prompt passes them all, the report says the problem couldn't be repeated. A call the model couldn't answer (busy, free limit) isn't counted for either side.
+**Why:** a prompt that only sounds better is not a fix. Counting a rate limit as a failed answer would make the current prompt look bad and the new one look good by luck.
+**Limit:** the test uses this server's models and plain settings, not the app's own temperature, tools or answer schema. The page says so.

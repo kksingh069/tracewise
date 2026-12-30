@@ -6,13 +6,16 @@
 //   • once a day from Vercel's scheduler (GET /cron/alerts), so budgets are checked even on quiet days
 //
 // For each rule: measure the metric over its window → compare with the threshold →
-// if it changed from ok to firing (or back), save an event and post to the webhook.
+// if it changed from ok to firing, find out why (investigator.js); on any change, save an
+// event and post to the webhook.
 import { config } from "../config.js";
 import * as emails from "../lib/emails.js";
 import { mailReady, sendMail } from "../lib/mail.js";
 import * as alerts from "../models/alerts.js";
 import * as overview from "../models/overview.js";
 import { costUsd } from "../lib/pricing.js";
+import { linkEvent } from "../models/investigations.js";
+import { investigateAlert } from "./investigator.js";
 
 export const METRICS = {
   error_rate: { label: "Error rate", unit: "%" },
@@ -84,14 +87,15 @@ export async function notify(webhookUrl, text) {
 }
 
 // Sends one alert everywhere the project wants it: Slack or Discord, and the owner's email.
-// Counts as delivered when at least one arrived.
-async function deliver(settings, project, title) {
-  const page = link(project.slug);
+// Counts as delivered when at least one arrived. `report` is what the Investigator found.
+async function deliver(settings, project, title, report = null) {
+  const page = report ? link(project.slug, `investigator/${report.id}`) : link(project.slug);
+  const cause = report ? `Likely reason: ${report.verdict.title}` : null;
   const jobs = [];
-  if (settings.webhook_url) jobs.push(notify(settings.webhook_url, `${title}\n${project.name} · ${page}`));
+  if (settings.webhook_url) jobs.push(notify(settings.webhook_url, [title, cause, `${project.name} · ${page}`].filter(Boolean).join("\n")));
   if (settings.alert_email && settings.owner_email && mailReady()) {
     jobs.push(
-      sendMail(emails.alert({ to: settings.owner_email, project: project.name, title, page }))
+      sendMail(emails.alert({ to: settings.owner_email, project: project.name, title, page, cause }))
         .then(() => ({ delivered: true }), (err) => (console.error("Alert email failed:", err.message), { delivered: false, error: "Email could not be sent" })),
     );
   }
@@ -145,8 +149,9 @@ export async function checkRules(project, { force = false, now = new Date() } = 
       next === "firing"
         ? `Firing · ${rule.name}: ${label} is ${formatValue(rule.metric, value)} over the last ${windowName(rule.window_minutes)} (limit ${formatValue(rule.metric, rule.threshold)})`
         : `Resolved · ${rule.name}. ${label} is back to ${formatValue(rule.metric, value)}`;
-    const sent = await deliver(settings, project, title);
-    await alerts.addEvent(project.id, {
+    const report = next === "firing" ? await investigateAlert(project, rule, now) : null;
+    const sent = await deliver(settings, project, title, report);
+    const event = await alerts.addEvent(project.id, {
       ruleId: rule.id,
       kind: next === "firing" ? "fired" : "resolved",
       title,
@@ -155,6 +160,7 @@ export async function checkRules(project, { force = false, now = new Date() } = 
       delivered: sent.delivered,
       deliveryError: sent.error,
     });
+    if (report) await linkEvent(report.id, event.id);
     changes.push({ rule: rule.name, status: next });
   }
   return changes;

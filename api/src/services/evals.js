@@ -15,7 +15,8 @@ import { judge } from "./lab.js";
 export const CHECK_TYPES = ["contains", "not_contains", "json", "max_words", "min_words", "judge"];
 export const JUDGE_PASS = 7;
 
-export const fill = (template, input) => template.replaceAll("{{input}}", input);
+// The function keeps "$&" and friends in an input as plain text.
+export const fill = (template, input) => template.replaceAll("{{input}}", () => input);
 const wordCount = (s) => s.trim().split(/\s+/).filter(Boolean).length;
 
 export function runCheck(check, text) {
@@ -55,13 +56,13 @@ async function pool(items, limit, fn) {
   return out;
 }
 
-export async function runEval(set, models) {
+export async function runEval(set, models, options = {}) {
   const jobs = [];
   for (const v of set.variants)
     for (const [caseIndex, c] of set.cases.entries())
       for (const model of models) jobs.push({ variant: v.label, template: v.template, caseIndex, input: c.input, model });
 
-  const outs = await pool(jobs, 4, (j) => generate(j.model, fill(j.template, j.input)));
+  const outs = await pool(jobs, 4, (j) => generate(j.model, fill(j.template, j.input), options));
 
   const results = jobs.map((j, i) => {
     const o = outs[i];

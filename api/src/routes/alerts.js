@@ -19,6 +19,7 @@ import { alertRuleBody, budgetBody, enabledBody, idParam, webhookBody } from "..
 import { RECOMMENDED_RULES } from "../lib/recommendedRules.js";
 import { requireUser, sameOrigin } from "../middleware/auth.js";
 import * as alerts from "../models/alerts.js";
+import * as investigations from "../models/investigations.js";
 import * as audit from "../models/audit.js";
 import * as overview from "../models/overview.js";
 import { costUsd } from "../lib/pricing.js";
@@ -41,15 +42,17 @@ alertsRouter.get(
   "/projects/:ref/alerts",
   route(async (req, res) => {
     const project = await myProject(req);
-    const [rules, events, s, spent] = await Promise.all([
+    const [rules, events, s, spent, reports] = await Promise.all([
       alerts.listRules(project.id),
       alerts.listEvents(project.id),
       alerts.settings(project.id),
       monthSpend(project.id),
+      investigations.forEvents(project.id).catch(() => []), // before migration 012 there are none
     ]);
+    const reportOf = Object.fromEntries(reports.map((r) => [r.event_id, r.id]));
     res.json({
       rules,
-      events,
+      events: events.map((e) => ({ ...e, report_id: reportOf[e.id] ?? null })),
       budget: { usd: s.budget_usd, spentUsd: spent, month: new Date().toISOString().slice(0, 7) },
       webhook: { set: Boolean(s.webhook_url), display: maskWebhook(s.webhook_url) },
       // The address itself is shown only to the owner.

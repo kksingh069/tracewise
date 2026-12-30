@@ -46,7 +46,8 @@ export const signedIn = (p, { provider, userAgent, at = new Date() } = {}) =>
   });
 
 // `title` is the sentence the Alerts page shows, like "Firing · Too many errors: …".
-export function alert({ to, project, title, page }) {
+// `cause` is the Investigator's answer, when it has one; `page` is then its report.
+export function alert({ to, project, title, page, cause = null }) {
   const [, label, words] = /^([A-Z][\w %]{1,30}) · ([\s\S]*)$/.exec(title) || [null, "Alert", title];
   const [heading, picture] = {
     Firing: ["An alert is firing", "top-firing.png"],
@@ -57,8 +58,8 @@ export function alert({ to, project, title, page }) {
     preview: words,
     title: heading,
     picture,
-    blocks: [words, { facts: [["Project", project], ["Status", label], ["Checked", `${when.format(new Date())} (India)`]] }],
-    button: { label: "Open alerts", url: page },
+    blocks: [words, { facts: [["Project", project], ["Status", label], ...(cause ? [["Likely reason", cause.replace(/^Likely reason: /, "")]] : []), ["Checked", `${when.format(new Date())} (India)`]] }],
+    button: { label: cause ? "See what broke" : "Open alerts", url: page },
     why: `You get this because you own ${project}. You can turn alert emails off on its Alerts page.`,
   });
 }

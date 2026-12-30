@@ -2,6 +2,7 @@
 
 // "/<project>/alerts": alert rules, monthly budget, where notifications go, and history.
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import {
   BellRing,
   CircleCheck,
@@ -524,6 +525,11 @@ export default function AlertsScreen() {
                           {formatTime(e.created_at)} ·{" "}
                           {e.delivered ? <span className="text-ok-text">sent</span> : <span>{e.delivery_error === "No webhook set" ? "shown here only" : `not sent: ${e.delivery_error}`}</span>}
                         </span>
+                        {e.report_id && (
+                          <Link href={`/${project.slug}/investigator/${e.report_id}`} className="mt-1 w-fit text-sm text-accent underline-offset-4 hover:underline">
+                            See what broke
+                          </Link>
+                        )}
                       </div>
                     </li>
                   );

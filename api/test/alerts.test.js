@@ -148,7 +148,7 @@ test("a rule fires once, stays quiet while firing, and resolves once", async () 
   assert.equal(body.rules[0].last_value, 40);
   assert.equal(received.length, 1);
   assert.match(received[0].text, /\*Firing\* · Too many errors: Error rate is 40% over the last 1 hour \(limit 20%\)/);
-  assert.match(received[0].text, /localhost:3000\/career-os\/alerts/);
+  assert.match(received[0].text, /localhost:3000\/career-os\/investigator\/\d+/);
 
   // Still bad → no second message.
   await forgetLastCheck();

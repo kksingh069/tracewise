@@ -1,13 +1,13 @@
 "use client";
 
 // The frame around every project page, as in the design:
-//   left rail (logo, Overview, Traces, Users, Team, Activity, Alerts, Prompts, Settings, theme switch)
+//   left rail (logo, Overview, Traces, Users, Team, Activity, Alerts, Investigator, Prompts, Settings, theme switch)
 //   top bar (project switcher, you, sign out)
 // On phones the rail becomes a row of tabs under the top bar.
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
-import { Bell, Check, ChevronDown, CircleUserRound, FolderKanban, History, House, FlaskConical, LoaderCircle, LogOut, Plus, Rows3, Settings, Users } from "lucide-react";
+import { Bell, Check, ChevronDown, CircleUserRound, FolderKanban, History, House, FlaskConical, LoaderCircle, LogOut, Plus, Rows3, SearchCheck, Settings, Users } from "lucide-react";
 import { RoleBadge } from "./TeamScreen";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -143,6 +143,7 @@ export default function ProjectShell({ children }) {
     { href: `${base}/team`, label: "Team", Icon: Users, active: pathname.startsWith(`${base}/team`), dot: project?.waiting_requests || 0, dotWord: "waiting" },
     { href: `${base}/activity`, label: "Activity", Icon: History, active: pathname.startsWith(`${base}/activity`) },
     { href: `${base}/alerts`, label: "Alerts", Icon: Bell, active: pathname.startsWith(`${base}/alerts`), dot: project?.firing_alerts || 0 },
+    { href: `${base}/investigator`, label: "Investigator", Icon: SearchCheck, active: pathname.startsWith(`${base}/investigator`) },
     { href: `${base}/prompts`, label: "Prompts", Icon: FlaskConical, active: pathname.startsWith(`${base}/prompts`) },
     { href: `${base}/settings`, label: "Settings", Icon: Settings, active: pathname.startsWith(`${base}/settings`) },
   ];

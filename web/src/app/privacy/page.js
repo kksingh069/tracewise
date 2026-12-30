@@ -46,7 +46,7 @@ export default function PrivacyPage() {
 
       <H>The Prompt Lab and evals</H>
       <p>
-        Prompts you type into the Prompt Lab or evals are sent to Groq and to Google&apos;s Gemini API to count tokens and produce answers, under those companies&apos; terms.
+        Prompts you type into the Prompt Lab or evals are sent to Groq and to Google&apos;s Gemini API to count tokens and produce answers, under those companies&apos; terms. The Investigator&apos;s &quot;Suggest a fix&quot; sends up to 4 of a project&apos;s saved calls, with their prompts, to the same two companies. It is off until the project&apos;s owner allows it, and runs only when a member presses the button.
         Don&apos;t paste secrets or personal data there.
       </p>
 
@@ -56,7 +56,7 @@ export default function PrivacyPage() {
           "Vercel runs the website and the API.",
           "Neon stores the database (Postgres).",
           "GitHub and Google handle sign-in.",
-          "Groq and Google's Gemini API answer Prompt Lab and eval requests.",
+          "Groq and Google's Gemini API answer Prompt Lab, eval and suggested-fix requests.",
           "Gmail sends our emails: a welcome, a notice each time your account signs in, and alerts to the project owner (who can turn those off).",
           "Slack or Discord receive alert messages, only if you add a webhook.",
         ]}

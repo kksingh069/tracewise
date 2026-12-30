@@ -22,6 +22,7 @@ const SECTIONS = [
   ["http", "HTTP API (any language)"],
   ["status", "What the statuses mean"],
   ["alerts", "Alerts & budgets"],
+  ["investigator", "Investigator"],
   ["prompts", "Prompts, Lab & evals"],
   ["teams", "Teams & roles"],
   ["privacy", "Privacy & data"],
@@ -298,6 +299,19 @@ return Response.json(result);`}</Code>
             number of calls or cost. Each rule notifies <strong>once when it breaks and once when it recovers</strong>. The project owner gets an email
             (you can turn that off), and a Slack or Discord webhook sends messages there too. A monthly budget warns at 80% and at 100%. Rules are checked when your app sends traces (at most once a minute), and once a
             day.
+          </P>
+
+          <H2 id="investigator">Investigator</H2>
+          <P>
+            When an alert fires, Tracewise compares that period with the 7 days before it and writes a report: what broke, when it started, which users were
+            affected, and whether the cause is the AI company, your prompt or how much your app is used. The email and the Slack message say the likely reason too. You can also
+            start one yourself. Reports come from your saved numbers and fixed rules, <strong>not from an AI</strong>, so your prompts stay in Tracewise.
+          </P>
+          <P>
+            When a prompt can be the cause, <strong>Suggest a fix</strong> writes a new one and runs both prompts on up to 3 calls that failed and 1 that worked. You see how many
+            each one passed, and only a prompt that did better without breaking a call that works can be approved. Approving saves the test as an eval; you copy the prompt into your
+            app yourself. This needs <code className="font-mono">input</code> sent as <code className="font-mono">{"{ system, user }"}</code> or as chat messages, and the project&apos;s owner has to allow it, because
+            those calls are sent to Groq or Google. Each project gets 3 fixes a day.
           </P>
 
           <H2 id="prompts">Prompts, Lab & evals</H2>

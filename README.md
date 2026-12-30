@@ -18,6 +18,7 @@ Built for apps that run on free-tier models (Gemini, Groq, Ollama). Free and ope
 | **Fallback timeline** | Each model a call tried, in order, with the error (429, timeout) and the time it cost. |
 | **Overview** | Calls, success rate, p95 latency, tokens, cost at paid rates, endpoints and plain-language insights. |
 | **Users & sessions** | Which users make the most calls, hit the most errors and cost the most. |
+| **Investigator** | When an alert fires, a report says what broke, since when, for whom, and whether it is the AI company, your prompt or your traffic. No AI is used for it. **Suggest a fix** writes a better prompt and proves it: both prompts run on your real failed calls, and only a winner can be approved. |
 | **Prompts** | Compare prompt versions on real traffic. The **Prompt Lab** suggests the cheapest model that answers well and a shorter prompt. **Evals** check versions against your own inputs and rules. |
 | **Alerts & budgets** | Slack or Discord messages when error rate, latency or fallbacks cross a line, or a monthly budget runs low. |
 | **Teams** | Owner, member and viewer roles, with an audit log of who changed what. |
@@ -51,7 +52,7 @@ flowchart LR
   B -- "SQL" --> C[("Postgres<br/>Neon")]
   D["Dashboard<br/>Next.js 16 on Vercel"] -- "/api/... (same site)" --> B
   B -- "alerts" --> E["Slack / Discord"]
-  B -- "Prompt Lab & evals" --> F["Gemini API"]
+  B -- "Prompt Lab, evals & fixes" --> F["Gemini API"]
   G["Vercel cron<br/>(daily)"] --> B
 ```
 
@@ -115,7 +116,7 @@ Fill in `api/.env`:
 | `DATABASE_URL` | Yes | Neon → your project → Connect |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Yes (for sign-in) | GitHub → Settings → Developer settings → OAuth Apps. Callback: `http://localhost:3000/api/auth/github/callback` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional | Google Cloud → Credentials → OAuth client (Web). Callback: `http://localhost:3000/api/auth/google/callback` |
-| `GEMINI_API_KEY` | Optional | Free key from [Google AI Studio](https://aistudio.google.com/apikey). Turns on the Prompt Lab and evals |
+| `GEMINI_API_KEY` | Optional | Free key from [Google AI Studio](https://aistudio.google.com/apikey). Turns on the Prompt Lab, evals and suggested fixes |
 | `GROQ_API_KEY` | Optional | Free key from [Groq](https://console.groq.com/keys). The Lab then asks Groq first and uses Gemini as the backup |
 | `CRON_SECRET` | Optional | Any long random string. Protects the daily job |
 | `ADMIN_USER_IDS` | Optional | Your Tracewise user id (see `/api/v1/me` after signing in). Opens the admin page at `/app/admin` |
@@ -142,7 +143,7 @@ npm run dev                  # http://localhost:3000
 
 | Where | Command | Tests |
 |---|---|---|
-| `api/` | `npm test` | 88, on an in-memory Postgres (PGlite), no database needed |
+| `api/` | `npm test` | 105, on an in-memory Postgres (PGlite), no database needed |
 | `packages/sdk/` | `npm test` | 10 |
 | `packages/sdk-python/` | `python -m unittest discover -s tests` | 12 |
 

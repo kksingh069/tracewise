@@ -73,6 +73,13 @@ export const alertRuleBody = z.object({
   minCalls: z.number().int().min(0).max(10_000).default(5),
 });
 
+// "Investigate now": what to look at, over the last 15 minutes, hour, day or week.
+export const investigateBody = z.object({
+  metric: z.enum(["error_rate", "fallback_rate", "p95_ms", "calls", "cost_usd"]),
+  windowMinutes: z.union([z.literal(15), z.literal(60), z.literal(1440), z.literal(10_080)]),
+  threshold: z.number().min(100).max(3_600_000).optional(), // for p95_ms: what counts as slow
+});
+
 export const enabledBody = z.object({ enabled: z.boolean() });
 
 // null clears the budget / webhook.
