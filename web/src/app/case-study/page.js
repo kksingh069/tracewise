@@ -13,7 +13,7 @@ export const metadata = {
 const REPO = "https://github.com/kksingh069/tracewise";
 
 const NUMBERS = [
-  ["127", "automated tests (105 for the API, 10 for the JavaScript SDK, 12 for the Python SDK)"],
+  ["131", "automated tests (109 for the API, 10 for the JavaScript SDK, 12 for the Python SDK)"],
   ["12", "database migrations, all plain SQL"],
   ["2", "SDKs, JavaScript and Python, that don't need any other package"],
   ["₹0", "to run, because Vercel, Neon and the AI models are all on free plans"],
