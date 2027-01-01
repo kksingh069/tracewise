@@ -108,7 +108,7 @@ export default function UsersScreen() {
       <div className="tw-rise flex flex-wrap items-end justify-between gap-3" style={{ animationDelay: "0.1s" }}>
         <div>
           <h1 className="text-3xl font-semibold tracking-[-0.024em]">Users</h1>
-          <p className="mt-1 text-sm text-muted">The people using your app, from the user id your app sends with each call.</p>
+          <p className="mt-1 text-sm text-muted">The people using your app. You only see the id your app sends, not their names.</p>
         </div>
         <RangeSwitch value={range} onChange={setRange} />
       </div>
@@ -174,7 +174,7 @@ export default function UsersScreen() {
                     <TableHead className="text-right">Calls</TableHead>
                     <TableHead>Errors</TableHead>
                     <TableHead className="text-right">Fallbacks</TableHead>
-                    <TableHead className="text-right">p95</TableHead>
+                    <TableHead className="text-right">Slow (p95)</TableHead>
                     <TableHead className="text-right">Tokens</TableHead>
                     <TableHead className="text-right">Cost</TableHead>
                     <TableHead>Last seen</TableHead>

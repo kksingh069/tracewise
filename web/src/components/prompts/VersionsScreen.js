@@ -236,7 +236,7 @@ export default function VersionsScreen() {
 
   return (
     <section className="flex flex-col gap-5">
-      <PromptsNav title="Prompts" subtitle="Compare each prompt version your app has used: errors, fallbacks, speed, tokens and cost, from real calls.">
+      <PromptsNav title="Prompts" subtitle="Changed a prompt? See if the new one is really better: fewer errors, faster, cheaper. These numbers come from your real calls.">
         <Segmented options={RANGES} value={range} onChange={setRange} label="Time range" />
       </PromptsNav>
       <ErrorNote>{error}</ErrorNote>

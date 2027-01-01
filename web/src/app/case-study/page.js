@@ -7,60 +7,60 @@ import ThemeToggle from "@/components/ThemeToggle";
 
 export const metadata = {
   title: "Case study — Tracewise",
-  description: "How Tracewise was designed and built: the problem, the architecture, the decisions and what's next.",
+  description: "Why I built Tracewise, how it works, what was hard and what comes next.",
 };
 
 const REPO = "https://github.com/kksingh069/tracewise";
 
 const NUMBERS = [
-  ["127", "automated tests (105 API, 10 JavaScript SDK, 12 Python SDK)"],
-  ["12", "SQL migrations, with stored functions for every dashboard number"],
-  ["2", "SDKs, both with zero dependencies"],
-  ["₹0", "to run: Vercel, Neon and free model APIs"],
+  ["127", "automated tests (105 for the API, 10 for the JavaScript SDK, 12 for the Python SDK)"],
+  ["12", "database migrations, all plain SQL"],
+  ["2", "SDKs, JavaScript and Python, that don't need any other package"],
+  ["₹0", "to run, because Vercel, Neon and the AI models are all on free plans"],
 ];
 
 const DECISIONS = [
   {
-    t: "No proxy in the middle",
-    why: "Most tools sit between your app and the model, so they hold your model keys and add a hop to every call. Tracewise only hears what happened, after it happened. If Tracewise goes down, your app doesn't notice.",
+    t: "Tracewise never sits in the middle",
+    why: "Many tools like this stand between your app and the AI (a proxy). They hold your AI keys, and if they go down, so do you. I didn't want that. Your app talks to the AI itself and tells Tracewise afterwards. If Tracewise is down, your app doesn't even notice.",
   },
   {
-    t: "A fallback is its own status",
-    why: "Free tiers fail often, and apps quietly retry on another model. A log calls that a success. Tracewise records every model tried, so \"success after 310 ms lost to a 429\" is visible and can be alerted on.",
+    t: "Using a backup model is not a plain success",
+    why: "On free plans the first model often refuses, and the app quietly asks another one. Most logs call that a success. Tracewise gives it its own name, \"fallback\", keeps every model it tried, and can warn you when it happens too often.",
   },
   {
-    t: "Plain SQL, with stored functions for the numbers",
-    why: "Simple reads and writes are plain queries. Anything that adds things up (p95, error rates, sessions, prompt versions) is a Postgres function, so the maths happens next to the data in one round trip, and is tested on a real Postgres (PGlite) in CI.",
+    t: "Plain SQL, and the database does the maths",
+    why: "I wrote normal SQL so anyone can read it. Totals, averages and p95 are worked out by functions inside Postgres, so the server doesn't have to load thousands of rows just to add them up. The tests run the same SQL on a real Postgres (PGlite).",
   },
   {
-    t: "Mask before it leaves the app",
-    why: "Prompts contain people's data. Both SDKs mask emails, phone numbers and API keys on the user's server, before sending. The server never had them, so it can't leak them.",
+    t: "Hide private details before sending",
+    why: "People type personal things into AI apps. Both SDKs hide emails, phone numbers and API keys on your own server, before anything is sent. What Tracewise never receives, it can't leak.",
   },
   {
-    t: "Test models; don't guess",
-    why: "The Prompt Lab runs a prompt on several models and has a grader score the answers blind (shuffled, unlabelled). The pick is the cheapest answer within one point of the best: a 9/10 that costs ten times more is rarely worth it.",
+    t: "Try the models, don't guess",
+    why: "The Prompt Lab gives the same prompt to several models, and another AI marks the answers without knowing who wrote which. Then it picks the cheapest one that is almost as good as the best. Paying ten times more for one extra mark is rarely worth it.",
   },
   {
     t: "Rules find the cause, not AI",
-    why: "When an alert fires, the Investigator compares the bad calls with the 7 days before and says who has to act: the AI company, your prompt, or nobody, because traffic grew. Rules are free, give the same answer every time, and every sentence can be traced back to a number. AI is only used for the next step, writing a better prompt.",
+    why: "When an alert goes off, the Investigator compares the bad calls with the 7 days before. It then says whose problem it is: the AI company's, your prompt's, or nobody's, because more people are using the app. I used fixed rules here because they are free, they always give the same answer, and you can check every sentence against a number. AI only helps in the next step, writing a better prompt.",
   },
   {
-    t: "A fix needs proof",
-    why: "A suggested prompt runs next to the old one on real calls: up to three that failed, and one that worked. If it doesn't win, the report says so and it can't be approved. A suggestion that only sounds good is how the next problem starts.",
+    t: "A fix has to prove itself",
+    why: "Anyone can suggest a better prompt. So the new prompt and the old one both run on real calls: up to three that failed and one that worked. If the new one doesn't win, the report says so and you can't approve it.",
   },
   {
-    t: "Nothing made up",
-    why: "No demo data in real projects, costs labelled as estimates from an editable price list, and an \"Example\" label on the landing page's sample dashboard. Every number someone sees is real or says it isn't.",
+    t: "No made-up numbers",
+    why: "Example data is always marked as an example. Costs are marked as estimates. If Tracewise doesn't know something, it says so.",
   },
 ];
 
 const HARD_PARTS = [
-  ["Serverless freezes", "A Vercel function can stop as soon as it responds, before traces are sent. The JS SDK exposes flush(), and Career OS sends traces with Next.js after(), so users never wait."],
-  ["Fast paging over millions of rows", "Traces are paged with a (started_at, id) cursor instead of OFFSET, so page 500 is as fast as page 1."],
-  ["Webhooks without SSRF", "Alert webhooks only go to Slack or Discord hosts, never follow redirects, and time out after 5 seconds, so a webhook can't be used to reach internal addresses."],
-  ["CSV formula injection", "Exported cells starting with = + - @ are escaped, so a prompt like =HYPERLINK(...) can't run in someone's spreadsheet."],
-  ["A report that claims too much", "An early version said \"the AI answered, then your app failed\" when the app had never sent which models it tried. It was a guess. Now the report says the calls don't tell why they failed, and how to send that information."],
-  ["Alerts that don't spam", "Each rule notifies once when it breaks and once when it recovers, and rules are claimed in SQL so two servers never send the same message."],
+  ["The server goes to sleep too early", "On Vercel, a function can stop the moment it replies, before the record is sent. So the JavaScript SDK has flush(), which means \"send everything now\". Career OS does this after the reply, so the user never waits for it."],
+  ["Long lists get slow", "The usual way to open page 500 makes the database count through all the pages before it. I remember where the last page ended and carry on from there (a cursor), so page 500 opens as fast as page 1."],
+  ["Someone could misuse the alert address", "You can paste a web address for alerts. A bad person could paste a private one and make my server open it (this is called SSRF). So only Slack and Discord addresses work, redirects are not followed, and it gives up after 5 seconds."],
+  ["A prompt could run inside Excel", "A cell that starts with = is a formula in Excel. Someone could send a prompt like =HYPERLINK(...) and it would run when you open the download. Those cells are now made safe first."],
+  ["A report that said too much", "An early version said \"the AI answered, then your app failed\", but the app had never told us which models it tried. It was only a guess. Now the report says it doesn't know, and shows you how to send that information."],
+  ["Too many alert messages", "You get one message when something breaks and one when it's fine again. Even if two servers check at the same moment, only one sends it."],
 ];
 
 function Label({ children }) {
@@ -103,11 +103,11 @@ export default function CaseStudyPage() {
 
       <section className="mt-16 max-w-3xl">
         <Label>Case study · 2026 · Krishna Kant Singh</Label>
-        <h1 className="mt-5 text-[clamp(2.4rem,6vw,4rem)] font-medium">See what your AI calls actually did.</h1>
+        <h1 className="mt-5 text-[clamp(2.4rem,6vw,4rem)] font-medium">I wanted to know what the AI was really doing.</h1>
         <p className="mt-6 text-lg leading-relaxed text-muted">
-          Apps that call AI models fail quietly: a model hits its free quota, the code retries on another, and the user waits three seconds longer
-          for an answer that looks fine. Tracewise is an open-source tool that records every call, every model it tried, and what it cost, so
-          those quiet failures show up before users notice.
+          Apps that use AI can go wrong without anyone noticing. A free model says &quot;limit reached&quot;, the app asks another one, and the user
+          waits a few seconds longer for an answer that looks fine. Tracewise is a free, open-source tool that writes down every call, every model
+          it tried and what it cost, so you can see this happening.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/" className="inline-flex h-11 items-center gap-2 rounded-full bg-pill px-5 text-sm font-medium text-pill-ink">
@@ -131,38 +131,39 @@ export default function CaseStudyPage() {
       <section className="mt-20 grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
         <div>
           <Label>01 — The problem</Label>
-          <h2 className="mt-4 text-3xl font-semibold">A log line says &quot;success&quot;. The user waited 3 seconds.</h2>
+          <h2 className="mt-4 text-3xl font-semibold">The log said &quot;success&quot;. The user was still waiting.</h2>
         </div>
         <div className="flex flex-col gap-4 text-[15px] leading-relaxed text-muted">
           <p>
-            I built Career OS, an app that turns a goal into a plan with Gemini. On free tiers, the first model often answered{" "}
-            <code className="font-mono text-text">429</code>, so the app fell back to the next one. Everything &quot;worked&quot;, but I couldn&apos;t
-            answer basic questions: how often does that happen? How much time does it cost? Which prompt version is better? What does each user cost?
+            It started with Career OS, another app I built. You tell it your goal and it makes a plan with Gemini. On the free plan, the first model
+            often said no (error <code className="font-mono text-text">429</code>, &quot;too many requests&quot;), so my app asked the next one.
+            Everything seemed to work. But I couldn&apos;t answer simple questions. How often does this happen? How long do people wait? Is my new
+            prompt better than the old one? What does each user cost me?
           </p>
           <p>
-            Existing tools answered some of this, but most need a proxy in front of the model or a paid plan. I wanted something a small team could run
-            for free, that never touches their model keys, and that treats a fallback as a first-class event.
+            Some tools could answer part of this, but most wanted to sit between my app and the AI, or wanted money. I wanted something free that a
+            small team can use, that never touches their AI keys, and that shows clearly when a backup model had to step in.
           </p>
         </div>
       </section>
 
       <section className="mt-20">
         <Label>02 — How it fits together</Label>
-        <h2 className="mt-4 max-w-2xl text-3xl font-semibold">Three small parts, and nothing in your app&apos;s way.</h2>
+        <h2 className="mt-4 max-w-2xl text-3xl font-semibold">Three small parts, and none of them get in your app&apos;s way.</h2>
         <div className="mt-8 grid items-center gap-2 md:grid-cols-[1fr_auto_1fr_auto_1fr]">
-          <Box title="Your app + SDK" sub="JavaScript or Python. Wraps each model call, masks data, sends in the background." />
+          <Box title="Your app + SDK" sub="JavaScript or Python. Notes each AI call, hides private details, sends it in the background." />
           <Arrow label="HTTPS + API key" />
-          <Box title="Tracewise API" sub="Express on Vercel. Checks the key and the data, stores it, checks alert rules." accent />
+          <Box title="Tracewise API" sub="Express on Vercel. Checks the key, saves the call, looks at your alert limits." accent />
           <Arrow label="SQL" />
-          <Box title="Postgres (Neon)" sub="Traces, attempts, teams, alerts. Stored functions compute every chart." />
+          <Box title="Postgres (Neon)" sub="Keeps the calls, teams and alerts, and works out the numbers for every chart." />
         </div>
         <div className="mt-2 grid gap-2 md:grid-cols-3">
-          <Box title="Dashboard" sub="Next.js 16. Overview, traces, users, prompts, alerts, team, activity." />
-          <Box title="Slack / Discord" sub="Alert messages: once when a rule breaks, once when it recovers." />
-          <Box title="Groq, then Gemini" sub="Only for the Prompt Lab and evals, with the server's own keys." />
+          <Box title="Dashboard" sub="Next.js 16. The website where you look at everything." />
+          <Box title="Slack / Discord" sub="One message when something breaks, one when it's fine again." />
+          <Box title="Groq, then Gemini" sub="The AI models behind the Prompt Lab, the evals and the suggested fixes." />
         </div>
         <p className="mt-4 text-sm text-muted">
-          Your app keeps calling the model directly. Tracewise is told what happened afterwards, so it can never slow down or break a call.
+          Your app still talks to the AI directly. Tracewise is told afterwards, so your app never waits for it.
         </p>
       </section>
 
@@ -183,7 +184,7 @@ export default function CaseStudyPage() {
       <section className="mt-20 grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
         <div>
           <Label>04 — The hard parts</Label>
-          <h2 className="mt-4 text-3xl font-semibold">Small problems that would have bitten in production.</h2>
+          <h2 className="mt-4 text-3xl font-semibold">Small things that could have gone badly wrong.</h2>
         </div>
         <dl className="flex flex-col divide-y divide-line border-y border-line">
           {HARD_PARTS.map(([t, d]) => (
@@ -198,18 +199,18 @@ export default function CaseStudyPage() {
       <section className="mt-20 grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
         <div>
           <Label>05 — What it does today</Label>
-          <h2 className="mt-4 text-3xl font-semibold">Built in phases, each one shipped.</h2>
+          <h2 className="mt-4 text-3xl font-semibold">Built one piece at a time, all of it live.</h2>
         </div>
         <ul className="flex flex-col gap-2 text-[15px] text-muted">
           {[
-            "Overview with p95 latency, error and fallback rates, cost per model, in your own time zone",
-            "Traces with every attempt, filters, CSV export, and fast cursor paging",
-            "Users and sessions, from an id your app sends (never a name or email)",
-            "Prompt versions compared from real traffic; a Prompt Lab; evals with pass rules",
-            "Alerts and monthly budgets to Slack, Discord or email",
-            "Investigator: a report for every alert, and a better prompt tested on the calls that failed",
-            "Teams with owner / member / viewer roles, invite links the owner approves, an activity log",
-            "GitHub and Google sign-in, retention of 7, 30 or 90 days, privacy policy and terms",
+            "A home screen with the numbers that matter: how many calls, how slow, how many failed, and what they cost",
+            "A list of every call. Open one to see the question, the answer and each model it tried",
+            "A page for each user of your app, known only by an id, so no names or emails are needed",
+            "Old and new prompts side by side, a Lab to make prompts shorter, and saved tests to check them",
+            "Alerts and a monthly budget, sent to Slack, Discord or email",
+            "Investigator: says why something broke, and can test a better prompt on the calls that failed",
+            "Teams: the owner approves everyone who joins, and there is a record of who changed what",
+            "Sign-in with GitHub or Google, and old calls deleted after 7, 30 or 90 days, your choice",
           ].map((x) => (
             <li key={x} className="flex gap-3">
               <span className="mt-2.5 size-1.5 flex-none rounded-full bg-accent" aria-hidden="true" />
@@ -226,10 +227,10 @@ export default function CaseStudyPage() {
         </div>
         <ul className="flex flex-col gap-2 text-[15px] text-muted">
           {[
-            "Streaming responses: time to first token as its own number",
-            "Live prices pulled from each provider instead of an editable list",
-            "Multi-step agents shown as a tree of spans, not one flat call",
-            "Self-hosting in one command with Docker",
+            "For answers that appear word by word: how long until the first word shows up",
+            "Prices that update by themselves, instead of a list I edit by hand",
+            "AI agents that take many steps, shown step by step instead of as one call",
+            "Run it on your own computer or server with one Docker command",
           ].map((x) => (
             <li key={x} className="flex gap-3">
               <span className="mt-2.5 size-1.5 flex-none rounded-full bg-muted" aria-hidden="true" />

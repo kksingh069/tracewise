@@ -214,7 +214,7 @@ function Models({ result }) {
         </CardTitle>
         <CardDescription>
           {tested
-            ? "Real answers, scored 1–10 by a grader that didn't know which model wrote what. Cost is per 1,000 calls like this one."
+            ? "Real answers, marked 1 to 10 by another AI that didn't know which model wrote what. Cost is per 1,000 calls like this one."
             : `Estimated with ~${result.expectedOutTokens} answer tokens (a ${result.task.answerLength} answer). Turn on testing for real numbers.`}
         </CardDescription>
       </div>
@@ -423,7 +423,7 @@ export default function LabScreen() {
 
   return (
     <section className="flex flex-col gap-5">
-      <PromptsNav title="Prompt Lab" subtitle="Paste a prompt. See its token count, a shorter version, and which model gives a good answer for the least money." />
+      <PromptsNav title="Prompt Lab" subtitle="Paste a prompt. Get a shorter one, and find the cheapest model that still answers well." />
 
       {!info.enabled && <NotSetUp />}
 

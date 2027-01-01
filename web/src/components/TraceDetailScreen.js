@@ -60,7 +60,7 @@ function CopyButton({ text, label = "Copy" }) {
 // wasted time before the model that finally answered.
 function Timeline({ attempts, total }) {
   if (!attempts.length) {
-    return <p className="text-sm text-muted">This call didn&apos;t record individual model attempts.</p>;
+    return <p className="text-sm text-muted">Your app didn&apos;t say which models it tried for this call.</p>;
   }
   const span = Math.max(total, attempts.reduce((s, a) => s + a.latency_ms, 0), 1);
   // Where each bar starts: the total time of the attempts before it.
@@ -155,7 +155,7 @@ export default function TraceDetailScreen() {
 
       <div className="tw-rise grid grid-cols-2 gap-3 md:grid-cols-5" style={{ animationDelay: "0.1s" }}>
         <Stat Icon={Cpu} label="Model used">{trace.final_model || "none"}</Stat>
-        <Stat Icon={Clock} label="Total latency">{formatMs(trace.latency_ms)}</Stat>
+        <Stat Icon={Clock} label="Time taken">{formatMs(trace.latency_ms)}</Stat>
         <Stat Icon={Hash} label="Tokens in / out">
           {trace.tokens_in != null ? `${formatNumber(trace.tokens_in)} / ${formatNumber(trace.tokens_out)}` : "—"}
         </Stat>
@@ -169,7 +169,7 @@ export default function TraceDetailScreen() {
         <CardHeader>
           <div>
             <CardTitle>Timeline</CardTitle>
-            <CardDescription>Every model this call tried, in order. Red bars are time spent on models that failed.</CardDescription>
+            <CardDescription>Each model it tried, in order. Red is time lost on a model that failed.</CardDescription>
           </div>
         </CardHeader>
         <Timeline attempts={trace.attempts} total={trace.latency_ms} />

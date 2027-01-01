@@ -37,7 +37,7 @@ function StartForm({ project, onError }) {
     <Card className="tw-rise" style={{ animationDelay: "0.1s" }}>
       <div>
         <CardTitle>Investigate now</CardTitle>
-        <CardDescription>Compares the period you pick with the 7 days before it. When an alert fires, this runs by itself.</CardDescription>
+        <CardDescription>Compares the period you pick with the 7 days before it. When an alert goes off, this runs by itself.</CardDescription>
       </div>
       <div className="flex flex-wrap items-end gap-4">
         <div className="flex min-w-0 flex-1 basis-60 flex-col gap-2">
@@ -131,7 +131,7 @@ export default function InvestigatorScreen() {
     <section className="flex flex-col gap-5">
       <div className="tw-rise" style={{ animationDelay: "0.05s" }}>
         <h1 className="text-3xl font-semibold tracking-[-0.024em]">Investigator</h1>
-        <p className="mt-1 text-sm text-muted">Finds out what broke, since when and whose fault it is. Then it can test a better prompt on your real failed calls.</p>
+        <p className="mt-1 text-sm text-muted">Something broke? This tells you what, since when, and who needs to fix it. If it&apos;s your prompt, it can test a better one.</p>
       </div>
       <ErrorNote>{error}</ErrorNote>
       {!data ? (
@@ -145,7 +145,7 @@ export default function InvestigatorScreen() {
           <Card className="tw-rise gap-2" style={{ animationDelay: "0.18s" }}>
             <CardTitle className="mb-2">Reports</CardTitle>
             {data.investigations.length === 0 ? (
-              <p className="text-sm text-muted">No reports yet. The first one appears when an alert fires, or when you investigate a period yourself.</p>
+              <p className="text-sm text-muted">No reports yet. The first one appears when an alert goes off, or when you investigate a period yourself.</p>
             ) : (
               <ul className="-mx-2 flex flex-col">
                 {data.investigations.map((r) => (

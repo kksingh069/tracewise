@@ -191,7 +191,7 @@ export default function OverviewScreen() {
               <div className="grid grid-cols-2 gap-2.5">
                 {[
                   ["Success", s.calls ? pct(s.successes / s.calls) : "—", "var(--ok)"],
-                  ["p95 latency", formatMs(s.p95Ms), "var(--yellow)"],
+                  ["Slow calls (p95)", formatMs(s.p95Ms), "var(--yellow)"],
                   ["Tokens", compact(s.tokensIn + s.tokensOut), "var(--accent)"],
                   ["Fallbacks", formatNumber(s.fallbacks), "var(--muted)"],
                 ].map(([label, value, mark]) => (
@@ -303,7 +303,7 @@ export default function OverviewScreen() {
               <div className="mt-auto grid grid-cols-2 gap-2.5">
                 <div className="tw-edge flex flex-col gap-1.5 rounded-2xl border border-line bg-card-2 px-3.5 py-3">
                   <span className="flex items-center gap-1.5 text-xs text-muted">
-                    <Timer className="size-3.5" aria-hidden="true" /> Slowest endpoint
+                    <Timer className="size-3.5" aria-hidden="true" /> Slowest feature
                   </span>
                   <span className="truncate font-mono text-sm">{[...o.endpoints].sort((a, b) => b.p95Ms - a.p95Ms)[0]?.name || "—"}</span>
                 </div>
@@ -325,7 +325,7 @@ export default function OverviewScreen() {
             <Card className="tw-rise gap-4" style={{ animationDelay: "0.5s" }}>
               <div>
                 <span className="font-medium">Why models failed</span>
-                <p className="mt-1 text-[13px] text-muted">Every failed attempt, including ones a fallback rescued.</p>
+                <p className="mt-1 text-[13px] text-muted">Every time a model failed, even if a backup answered after it.</p>
               </div>
               {o.failures.length ? (
                 <ErrorDonut
@@ -339,7 +339,7 @@ export default function OverviewScreen() {
                   )}
                 />
               ) : (
-                <p className="text-sm text-muted">No failed attempts in this period.</p>
+                <p className="text-sm text-muted">No model failed in this period.</p>
               )}
             </Card>
 

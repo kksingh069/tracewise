@@ -1,6 +1,6 @@
 # Tracewise
 
-**Every AI call, in plain sight.** Tracewise records each AI call your app makes: the prompt, the response, which models were tried, which one answered, latency, tokens and cost at paid rates. You can find slow calls, catch silent fallbacks and test prompts before your users notice anything.
+**Every AI call, in plain sight.** When your app asks an AI something, Tracewise writes it down: the question, the answer, how long it took, what it would cost, and every model it tried. So when something goes wrong, you can open it and see exactly what happened.
 
 Built for apps that run on free-tier models (Gemini, Groq, Ollama). Free and open source (MIT).
 

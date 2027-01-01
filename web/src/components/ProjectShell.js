@@ -36,7 +36,7 @@ const RANK = { viewer: 1, member: 2, owner: 3 };
 export const can = (project, need) => Boolean(project) && RANK[project.role] >= RANK[need];
 
 // One rail icon. `soon` items are planned (Phase 6) and can't be clicked yet.
-function RailItem({ href, label, Icon, active, soon, dot, dotWord = "firing", pending, onTap }) {
+function RailItem({ href, label, Icon, active, soon, dot, dotWord = "over the limit", pending, onTap }) {
   const look = cn(
     "flex size-12 items-center justify-center rounded-full transition active:scale-90",
     pending ? "tw-pending bg-pill/70 text-pill-ink" : active ? "bg-pill text-pill-ink" : "text-muted hover:bg-card-2 hover:text-text",

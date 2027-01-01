@@ -117,7 +117,7 @@ export default function TracesScreen() {
       <div className="tw-rise flex flex-wrap items-end justify-between gap-4" style={{ animationDelay: "0.1s" }}>
         <div>
           <h1 className="text-3xl font-semibold tracking-[-0.024em]">Traces</h1>
-          <p className="mt-1 text-sm text-muted">One row per AI call. Open one to see every model it tried.</p>
+          <p className="mt-1 text-sm text-muted">Every row is one AI call (a trace). Open it to see what was asked, what came back and each model it tried.</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={() => load().catch((e) => setError(e.message))}>
@@ -202,7 +202,7 @@ export default function TracesScreen() {
                     <TableHead>Model</TableHead>
                     <TableHead>User</TableHead>
                     <TableHead>Models tried</TableHead>
-                    <TableHead className="text-right">Latency</TableHead>
+                    <TableHead className="text-right">Time taken</TableHead>
                     <TableHead className="text-right">Tokens</TableHead>
                     <TableHead><span className="sr-only">Open</span></TableHead>
                   </TableRow>

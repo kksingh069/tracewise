@@ -20,7 +20,7 @@ import { investigateAlert } from "./investigator.js";
 export const METRICS = {
   error_rate: { label: "Error rate", unit: "%" },
   fallback_rate: { label: "Fallback rate", unit: "%" },
-  p95_ms: { label: "p95 latency", unit: "ms" },
+  p95_ms: { label: "Slow-call time (p95)", unit: "ms" },
   calls: { label: "Calls", unit: "" },
   cost_usd: { label: "Cost", unit: "$" },
 };

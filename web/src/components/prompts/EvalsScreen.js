@@ -57,7 +57,7 @@ export default function EvalsScreen() {
 
   return (
     <section className="flex flex-col gap-5">
-      <PromptsNav title="Evals" subtitle="Saved tests for your prompts. Run a few inputs through each version on each model, and see which answers pass your rules.">
+      <PromptsNav title="Evals" subtitle="Saved tests for your prompts. Change a prompt, press Run, and see if the answers are still good.">
         {canEdit && (
           <Button onClick={() => router.push(`${base}/new`)} disabled={!data || full}>
             <Plus aria-hidden="true" /> New eval

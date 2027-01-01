@@ -87,7 +87,7 @@ export default function UserDetailScreen() {
             <Stat Icon={TriangleAlert} label="Errors">
               {d.user.errors} <span className="text-muted">· {pct(d.user.errorRate)}</span>
             </Stat>
-            <Stat Icon={Clock} label="p95 latency">{formatMs(d.user.p95Ms)}</Stat>
+            <Stat Icon={Clock} label="Slow calls (p95)">{formatMs(d.user.p95Ms)}</Stat>
             <Stat Icon={Hash} label="Tokens">{formatNumber(d.user.tokensIn + d.user.tokensOut)}</Stat>
             <Stat Icon={Coins} label="Cost estimate">{usd(d.user.costUsd)}</Stat>
           </div>
@@ -95,7 +95,7 @@ export default function UserDetailScreen() {
           <Card className="tw-rise gap-4" style={{ animationDelay: "0.16s" }}>
             <div>
               <CardTitle>Sessions</CardTitle>
-              <CardDescription>A session is a burst of use. After 30 minutes without a call, the next call starts a new one.</CardDescription>
+              <CardDescription>One visit to your app. After 30 quiet minutes, the next call counts as a new visit.</CardDescription>
             </div>
             <ol className="flex flex-col gap-3">
               {d.sessions.map((s, i) => (

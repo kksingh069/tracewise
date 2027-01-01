@@ -8,13 +8,14 @@ import DocsNav from "@/components/DocsNav";
 
 export const metadata = {
   title: "Docs — Tracewise",
-  description: "Connect any app to Tracewise in a few minutes: the JavaScript SDK, the HTTP API, alerts, teams and limits.",
+  description: "How to connect your app to Tracewise, step by step, in simple words.",
 };
 
 const API = "https://tracewise-api-ten.vercel.app";
 
 const SECTIONS = [
   ["start", "Quick start"],
+  ["words", "Words you'll see"],
   ["sdk", "JavaScript SDK"],
   ["python", "Python SDK"],
   ["users", "Users & tags"],
@@ -131,9 +132,9 @@ export default function DocsPage() {
         <article className="tw-rise min-w-0 max-w-3xl">
           <h1 className="text-[2.5rem] leading-tight font-semibold tracking-[-0.024em] sm:text-5xl">Connect your app</h1>
           <P>
-            Tracewise works with <strong>any app, in any language, hosted anywhere</strong>: Vercel, AWS, your own server. Your code can live on
-            GitHub, Bitbucket, GitLab or nowhere at all; Tracewise never reads it. Your app sends traces to Tracewise with an API key, and that&apos;s the
-            whole connection.
+            Tracewise works with <strong>any app, in any language, hosted anywhere</strong>: Vercel, AWS, your own server. Tracewise never
+            reads your code. After each AI call, your app sends a short record of what happened, using a key you copy from here. That&apos;s the whole
+            connection.
           </P>
 
           <H2 id="start">Quick start</H2>
@@ -147,15 +148,32 @@ export default function DocsPage() {
               shown once.
             </li>
             <li>
-              Put it in your app&apos;s environment as <code>TRACEWISE_API_KEY</code> (never in your code or in git).
+              Save it in your app&apos;s <code>.env</code> file as <code>TRACEWISE_API_KEY</code>. Don&apos;t put it in your code or on GitHub.
             </li>
-            <li>Install the SDK and wrap your AI calls (below). The first trace shows up on the Overview within seconds.</li>
+            <li>Install the SDK and put it around your AI calls (see below). Your first call shows up on the Overview within seconds.</li>
           </ol>
+
+          <H2 id="words">Words you&apos;ll see</H2>
+          <P>You don&apos;t need to know these to start. Come back here when one of them is new to you.</P>
+          <Table
+            head={["Word", "What it means"]}
+            rows={[
+              ["Trace", "The record of one AI call: what was asked, what came back, how long it took."],
+              ["Model", "The AI that answers, like Gemini or GPT."],
+              ["Prompt", "What your app tells the AI to do."],
+              ["Fallback", "The first model failed, so a backup model answered."],
+              ["Token", "A small piece of text, often part of a word. AI companies charge by the token."],
+              ["p95", "95 out of 100 calls were faster than this. It shows how long your slowest users wait."],
+              ["SDK", "The small package you install in your app. It sends the records for you."],
+              ["Eval", "A saved test for a prompt, so you can check it again after you change it."],
+            ]}
+          />
 
           <H2 id="sdk">JavaScript SDK</H2>
           <P>
-            Works in Node.js 18+ (Next.js, Express, workers). No dependencies. It sends traces in the background in batches, retries when the network
-            hiccups, and <strong>never breaks your app</strong>: if Tracewise is down, traces are dropped and your code carries on.
+            Works in Node.js 18 or newer (Next.js, Express and so on), and doesn&apos;t install anything else. It sends records in the background, a few
+            at a time, and tries again if the internet drops for a moment. <strong>It never breaks your app</strong>: if Tracewise is down, those
+            records are lost and your app carries on as normal.
           </P>
           <Code title="Terminal">npm install tracewise-js</Code>
           <Code title="Wrap a call — and every model you try">{`import { createTracewise } from "tracewise-js";
@@ -179,25 +197,25 @@ const plan = await tw.trace("roadmap_draft", async (span) => {
   throw new Error("All models failed");
 });`}</Code>
           <P>
-            <strong>Wrap each model you try</strong> with <code>span.attempt()</code>. Then a call that failed on one model and succeeded on the next shows up as a{" "}
-            <em>fallback</em>, with the time lost on the first model, instead of looking like a plain success.
+            <strong>Wrap each model you try</strong> with <code>span.attempt()</code>. If one model fails and the next one answers, you see it as a{" "}
+            <em>fallback</em>, with the time lost on the first one. Without this, it would just look like a success.
           </P>
           <Table
             head={["Option", "Default", "What it does"]}
             rows={[
-              ["apiKey", "—", "Your project's key. Without it, the SDK does nothing (handy in tests)."],
+              ["apiKey", "—", "Your project's key. Without it, the SDK simply does nothing, which is useful in tests."],
               ["endpoint", API, "Where traces go. Change it if you run Tracewise yourself."],
-              ["flushIntervalMs", "2000", "Send queued traces at least this often."],
-              ["maxBatch", "50", "…or as soon as this many are waiting."],
-              ["retries", "2", "Retries on network errors, 429 and 5xx. Other 4xx are dropped."],
-              ["redact", "true", "Mask emails, phone numbers and API keys before sending."],
-              ["debug", "false", "Log dropped traces to the console."],
+              ["flushIntervalMs", "2000", "How often to send the waiting records (2000 = every 2 seconds)."],
+              ["maxBatch", "50", "Send straight away once this many are waiting."],
+              ["retries", "2", "How many times to try again if sending fails (network errors, 429 and 5xx). Other 4xx errors are not tried again."],
+              ["redact", "true", "Hide emails, phone numbers and API keys before sending."],
+              ["debug", "false", "Print a message in the console when a record couldn't be sent."],
             ]}
           />
           <Table
             head={["Span method", "Use it to"]}
             rows={[
-              ["attempt(model, fn, opts)", "Wrap one model call. Records ok/failed, latency, HTTP status, tokens."],
+              ["attempt(model, fn, opts)", "Put around one model call. Saves whether it worked, how long it took, the HTTP status and the tokens."],
               ["setInput(v) / setOutput(v)", "Save the prompt and response (the return value is saved by default)."],
               ["setTokens(in, out)", "Save token counts if your model returns them."],
               ["setPromptVersion(v)", "Label which prompt you used, e.g. \"planner v2\"."],
@@ -208,8 +226,8 @@ const plan = await tw.trace("roadmap_draft", async (span) => {
 
           <H2 id="python">Python SDK</H2>
           <P>
-            Same idea, same masking, no dependencies (Python 3.9+). A background thread sends traces in batches, and anything left is sent when
-            your program exits.
+            Works the same way, and hides the same private details. You need Python 3.9 or newer and nothing else. Records are sent in the background,
+            and anything still waiting is sent when your program ends.
           </P>
           <Code title="Terminal">{`pip install "git+https://github.com/kksingh069/tracewise#subdirectory=packages/sdk-python"`}</Code>
           <Code title="One block = one AI call">{PY_CODE}</Code>
@@ -226,14 +244,14 @@ const plan = await tw.trace("roadmap_draft", async (span) => {
           </P>
 
           <H2 id="serverless">Serverless apps (Vercel, Netlify, Lambda)</H2>
-          <P>A serverless function can be frozen right after it responds, before the background send. Flush first:</P>
+          <P>On these, your code can be stopped the moment it replies, before the record is sent. So tell Tracewise to send everything first, with <code>flush()</code>:</P>
           <Code>{`const result = await tw.trace("roadmap_draft", run);
 await tw.flush();
 return Response.json(result);`}</Code>
 
           <H2 id="http">HTTP API (any language)</H2>
           <P>
-            No SDK for your language yet? Send traces with any HTTP client: PHP, Java, Go, Ruby, .NET. Up to 100 traces per request.
+            Using PHP, Java, Go, Ruby or .NET? There is no SDK for those yet, but you can send the records yourself with a normal web request, up to 100 at a time.
           </P>
           <Code title="curl">{`curl -X POST ${API}/v1/ingest/traces \\
   -H "Authorization: Bearer $TRACEWISE_API_KEY" \\
@@ -288,24 +306,24 @@ return Response.json(result);`}</Code>
             head={["Status", "When"]}
             rows={[
               ["success", "The first model answered."],
-              ["fallback", "A model failed, but a later one answered. Your user was fine, but it cost time."],
+              ["fallback", "A model failed, but a backup answered. Your user got an answer, just later."],
               ["error", "Every model failed, or your code threw an error."],
             ]}
           />
 
           <H2 id="alerts">Alerts & budgets</H2>
           <P>
-            On the <strong>Alerts</strong> page, create rules like &quot;error rate over the last hour above 5%&quot;, or for p95 latency, fallback rate,
-            number of calls or cost. Each rule notifies <strong>once when it breaks and once when it recovers</strong>. The project owner gets an email
-            (you can turn that off), and a Slack or Discord webhook sends messages there too. A monthly budget warns at 80% and at 100%. Rules are checked when your app sends traces (at most once a minute), and once a
-            day.
+            On the <strong>Alerts</strong> page, make rules like &quot;tell me if more than 5% of calls failed in the last hour&quot;. You can do the same for slow calls, backup
+            models, number of calls or cost. You get <strong>one message when it goes over and one when it&apos;s fine again</strong>. The owner gets it by
+            email (you can turn that off), and you can add Slack or Discord too. You can also set a monthly budget: it warns you at 80% and again at 100%. Rules are checked when your app sends
+            records (at most once a minute), and once a day.
           </P>
 
           <H2 id="investigator">Investigator</H2>
           <P>
-            When an alert fires, Tracewise compares that period with the 7 days before it and writes a report: what broke, when it started, which users were
+            When an alert goes off, Tracewise compares that time with the 7 days before it and writes a report: what broke, when it started, which users were
             affected, and whether the cause is the AI company, your prompt or how much your app is used. The email and the Slack message say the likely reason too. You can also
-            start one yourself. Reports come from your saved numbers and fixed rules, <strong>not from an AI</strong>, so your prompts stay in Tracewise.
+            start one yourself. Reports are made with fixed rules and your saved numbers, <strong>not with AI</strong>, so your prompts stay in Tracewise.
           </P>
           <P>
             When a prompt can be the cause, <strong>Suggest a fix</strong> writes a new one and runs both prompts on up to 3 calls that failed and 1 that worked. You see how many
@@ -317,12 +335,12 @@ return Response.json(result);`}</Code>
           <H2 id="prompts">Prompts, Lab & evals</H2>
           <P>
             The <strong>Prompts</strong> section has three parts. <strong>Versions</strong> compares every prompt version your app has used (from{" "}
-            <code className="font-mono">span.setPromptVersion()</code>): errors, fallbacks, speed, tokens and cost per 1,000 calls, so you can see whether
-            &quot;planner v2&quot; really beat v1.
+            <code className="font-mono">span.setPromptVersion()</code>): errors, backup models, speed and cost, so you can see whether
+            &quot;planner v2&quot; is really better than v1.
           </P>
           <P>
             The <strong>Lab</strong> takes any prompt and gives you its token count on each model (exact for Gemini, estimated for GPT-OSS), a shorter version that asks for the same thing,
-            and a model to use. With testing on, both prompts run on every model and a grader scores each answer 1–10{" "}
+            and a model to use. With testing on, both prompts run on every model and another AI marks each answer from 1 to 10{" "}
             <strong>without knowing which model wrote it</strong>. Tracewise then picks the cheapest answer within 1 point of the best one.
           </P>
           <P>
@@ -352,7 +370,7 @@ return Response.json(result);`}</Code>
           <H2 id="privacy">Privacy & data</H2>
           <P>
             The SDK masks emails, phone numbers and API keys in prompts and responses <strong>before they leave your app</strong>. API keys and invite links are
-            stored only as hashes. Still, prompts can contain your users&apos; data: only connect an app you&apos;re allowed to send that data from, and check
+            saved in scrambled form (hashed), so nobody can read them back, not even us. Still, prompts can contain your users&apos; data: only connect an app you&apos;re allowed to send that data from, and check
             your company&apos;s rules first. Each project chooses to keep traces for 7, 30 or 90 days (Settings); older ones are deleted every night.
             Tracewise is open source, so you can also run it on your own servers.
           </P>

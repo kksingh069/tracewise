@@ -121,7 +121,7 @@ export default function GettingStarted({ project, onFirstTrace }) {
         <div>
           <span className="font-mono text-xs tracking-[0.08em] text-accent uppercase">Getting started</span>
           <h2 className="mt-1 text-2xl font-semibold tracking-[-0.02em]">Connect {project.name} in three steps</h2>
-          <p className="mt-1 text-sm text-muted">Any app, any language, code on GitHub, Bitbucket or anywhere.</p>
+          <p className="mt-1 text-sm text-muted">Three small steps. It works with any app, in any language.</p>
         </div>
         <Button variant="outline" asChild>
           <Link href="/docs">
@@ -138,7 +138,7 @@ export default function GettingStarted({ project, onFirstTrace }) {
             <div className="tw-fade-in flex flex-wrap items-center gap-3 rounded-xl border border-accent bg-accent/10 p-3">
               <code className="min-w-0 flex-1 font-mono text-sm break-all text-accent">{newKey}</code>
               <CopyButton text={newKey} />
-              <span className="w-full text-xs text-muted">Copy it now: it won&apos;t be shown again. Put it in your app&apos;s environment as TRACEWISE_API_KEY.</span>
+              <span className="w-full text-xs text-muted">Copy it now: it won&apos;t be shown again. Save it in your app&apos;s .env file as TRACEWISE_API_KEY.</span>
             </div>
           ) : hasKey ? (
             <span className="flex items-center gap-2 text-sm text-muted">
@@ -157,7 +157,7 @@ export default function GettingStarted({ project, onFirstTrace }) {
           )}
         </Step>
 
-        <Step n={2} active={hasKey} title="Send traces from your app">
+        <Step n={2} active={hasKey} title="Add this to your app">
           <div className="flex items-center justify-between gap-3">
             <div role="radiogroup" aria-label="Language" className="inline-flex rounded-full border border-line bg-card p-1">
               {[
@@ -181,14 +181,14 @@ export default function GettingStarted({ project, onFirstTrace }) {
           <pre className="overflow-x-auto rounded-xl bg-card p-4 font-mono text-[12.5px] leading-relaxed">{code}</pre>
         </Step>
 
-        <Step n={3} active={hasKey} title="See your first trace">
+        <Step n={3} active={hasKey} title="See your first call">
           <div className="flex flex-wrap items-center gap-3">
             <span className="flex items-center gap-2.5 text-sm text-muted">
               <span className="relative flex size-3">
                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60" />
                 <span className="relative inline-flex size-3 rounded-full bg-accent" />
               </span>
-              Waiting for your first trace… this page opens the dashboard when it arrives.
+              Waiting for your first call… your dashboard opens by itself when it arrives.
             </span>
           </div>
         </Step>

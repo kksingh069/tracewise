@@ -10,7 +10,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata = {
   title: "Tracewise — every AI call, in plain sight",
-  description: "Open-source tracing for apps that call AI models: prompts, responses, latency, cost and fallbacks.",
+  description: "See what your app asked the AI, what came back, how long it took and what it cost. Free and open source.",
 };
 
 // Runs before the page paints: applies the saved light/dark choice (see ThemeToggle).

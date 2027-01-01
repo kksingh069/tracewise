@@ -57,7 +57,7 @@ function FallbackVisual() {
           <span className="flex justify-between"><span>0s</span><span>2.4s</span></span>
         </div>
       </div>
-      <span className="text-[11px] text-muted">A plain log would call this a success. Tracewise shows the 310 ms lost to the first model.</span>
+      <span className="text-[11px] text-muted">Most logs just say &quot;success&quot; here. Tracewise also shows the first model that failed.</span>
     </div>
   );
 }
@@ -90,7 +90,7 @@ function AlertVisual() {
           </span>
         </div>
       </div>
-      <span className="text-[11px] text-muted">One message when it breaks, one when it&apos;s fixed. No spam.</span>
+      <span className="text-[11px] text-muted">One message when it breaks, one when it&apos;s fine again. That&apos;s all.</span>
     </div>
   );
 }
@@ -116,7 +116,7 @@ function LabVisual() {
           <span className="rounded-lg bg-accent px-2 py-1 font-semibold text-accent-ink">93% cheaper</span>
         </div>
       </div>
-      <span className="text-[11px] text-muted">Example result. Answers are scored blind, then the cheapest good one wins.</span>
+      <span className="text-[11px] text-muted">Example result. Another AI marks the answers without knowing who wrote them. The cheapest good one wins.</span>
     </div>
   );
 }
@@ -162,16 +162,16 @@ function ReportVisual() {
 }
 
 const STEPS = [
-  { tag: "Minute 1", title: "Make a project, copy one key", body: "Sign in with GitHub or Google and name the project after your app. The key is shown once and stored hashed.", Visual: KeyVisual },
-  { tag: "Minute 5", title: "Wrap your AI calls", body: "Wrap each model you try. When one fails and the next one answers, you see it as a fallback, with the time it cost.", Visual: FallbackVisual },
-  { tag: "Every day", title: "Hear about problems first", body: "Set limits on errors, fallbacks, speed or cost. Slack or Discord tells you when it breaks, before your users do.", Visual: AlertVisual },
-  { tag: "Every week", title: "Spend less on each call", body: "Compare prompt versions from real traffic, then test a shorter prompt on cheaper models in the Lab.", Visual: LabVisual },
+  { tag: "Minute 1", title: "Make a project, copy one key", body: "Sign in with GitHub or Google and name the project after your app. Copy the key straight away, because we only show it once.", Visual: KeyVisual },
+  { tag: "Minute 5", title: "Add it around your AI calls", body: "Put a few lines around the code that asks the AI. If one model fails and a backup answers, you see both, and how long your user waited.", Visual: FallbackVisual },
+  { tag: "Every day", title: "Get a message when it breaks", body: "Choose your limits for errors, slow calls or cost. If one is crossed, you get a message on Slack, Discord or email.", Visual: AlertVisual },
+  { tag: "Every week", title: "Pay less for the same answer", body: "Paste a prompt into the Lab. It writes a shorter one, tries it on cheaper models and shows you if the answers are still good.", Visual: LabVisual },
 ];
 
 const NUMBERS = [
-  { n: "₹0", t: "Runs entirely on free tiers: Neon Postgres, Vercel and free model APIs." },
-  { n: "5", t: "Minutes from sign-up to your first trace. No proxy, and your model keys stay yours." },
-  { n: "100%", t: "Open source. Read every line, or run it on your own servers." },
+  { n: "₹0", t: "What it costs you. Tracewise itself runs on free plans, and there is no card to add." },
+  { n: "5", t: "Minutes, roughly, from signing in to seeing your first call. Your AI keys stay with you." },
+  { n: "100%", t: "Open source. You can read all the code, or run it on your own server." },
 ];
 
 function Word({ children, delay, pill = false }) {
@@ -205,7 +205,7 @@ function ProductShot() {
             </div>
             <div className="grid grid-cols-2 gap-3.5">
               <div className="tw-edge flex flex-col gap-2 rounded-2xl border border-line bg-card-2 p-4">
-                <span className="text-[13px] text-muted">p95</span>
+                <span className="text-[13px] text-muted">Slow calls</span>
                 <span className="font-mono text-[26px]">3.8s</span>
               </div>
               <div className="tw-edge flex flex-col gap-2 rounded-2xl border border-line bg-card-2 p-4">
@@ -300,7 +300,7 @@ export default function Home() {
         <div className="relative flex flex-col items-center gap-7 text-center">
           <Link href="/docs#investigator" className="tw-rise tw-edge inline-flex items-center gap-2.5 rounded-full border border-line bg-card py-2 pr-4 pl-2.5 text-[13px]">
             <span className="rounded-full bg-accent px-2 py-0.5 font-mono text-[11px] font-semibold text-accent-ink">NEW</span>
-            Investigator: every alert says why <ArrowRight className="size-3.5" aria-hidden="true" />
+            It now tells you why something broke <ArrowRight className="size-3.5" aria-hidden="true" />
           </Link>
           <h1 className="max-w-6xl text-[clamp(3.25rem,10vw,8rem)] leading-[0.94] font-medium tracking-[-0.032em]">
             <Word delay={0.05}>Every</Word> <Word delay={0.12}>AI</Word> <Word delay={0.19}>call,</Word>
@@ -308,8 +308,8 @@ export default function Home() {
             <Word delay={0.3}>in</Word> <Word delay={0.42} pill>plain</Word> <Word delay={0.54}>sight.</Word>
           </h1>
           <p className="tw-rise max-w-2xl text-lg leading-relaxed text-pretty text-muted sm:text-xl" style={{ animationDelay: "0.6s" }}>
-            Tracewise records each prompt, response, model, latency and cost, so you can find slow calls, catch silent failures and
-            see every fallback between models before your users notice.
+            When your app asks an AI something, Tracewise writes it down: the question, the answer, how long it took and what it cost.
+            So when something goes wrong, you can open it and see exactly what happened.
           </p>
           <div className="tw-rise flex flex-col items-center gap-3" style={{ animationDelay: "0.7s" }}>
             <Suspense fallback={null}>
@@ -343,16 +343,16 @@ export default function Home() {
         <div className="tw-reveal flex flex-wrap items-end justify-between gap-10">
           <div className="flex flex-col gap-4">
             <span className="font-mono text-[13px] tracking-[0.08em] text-muted uppercase">01 — Product</span>
-            <h2 className="max-w-3xl text-[clamp(2.5rem,6vw,4.5rem)] leading-[0.98] font-semibold tracking-[-0.036em]">Stop guessing what your model did.</h2>
+            <h2 className="max-w-3xl text-[clamp(2.5rem,6vw,4.5rem)] leading-[0.98] font-semibold tracking-[-0.036em]">Stop guessing what the AI did.</h2>
           </div>
-          <p className="max-w-sm text-[17px] leading-relaxed text-muted">Built for apps that run on free tiers and fall back between models, where most failures are quiet.</p>
+          <p className="max-w-sm text-[17px] leading-relaxed text-muted">Free AI models often say &quot;limit reached&quot;. Your app quietly asks another one, and your user just waits longer. Here you can see it.</p>
         </div>
 
         <div className="grid gap-4 md:grid-cols-12">
           <div className="tw-reveal tw-edge tw-sheen flex flex-col gap-6 rounded-[28px] border border-line bg-card p-7 md:col-span-7 sm:p-8">
             <div className="flex flex-col gap-2">
-              <span className="font-mono text-[13px] tracking-[0.08em] text-accent uppercase">Fallbacks</span>
-              <h3 className="text-[28px] font-semibold tracking-[-0.02em]">See every retry, not just the answer.</h3>
+              <span className="font-mono text-[13px] tracking-[0.08em] text-accent uppercase">Backup models</span>
+              <h3 className="text-[28px] font-semibold tracking-[-0.02em]">See every model it tried, not just the answer.</h3>
             </div>
             <div className="mt-auto flex flex-col gap-3.5">
               {[
@@ -368,7 +368,7 @@ export default function Home() {
                 </div>
               ))}
               <div className="flex flex-wrap gap-2.5">
-                <span className="rounded-full bg-bad/15 px-3 py-1.5 font-mono text-xs text-bad-text">429 · quota used up</span>
+                <span className="rounded-full bg-bad/15 px-3 py-1.5 font-mono text-xs text-bad-text">429 · free limit used up</span>
                 <span className="rounded-full bg-ok/15 px-3 py-1.5 font-mono text-xs text-ok-text">200 · answered</span>
               </div>
             </div>
@@ -379,7 +379,7 @@ export default function Home() {
             <span className="text-[clamp(4rem,9vw,7.5rem)] leading-[0.9] font-medium tracking-[-0.04em]">
               5<span className="text-[0.35em] opacity-50">%</span>
             </span>
-            <span className="text-[15px] opacity-70">Error rate, p95, fallbacks or cost over a limit you choose. Notified once in Slack or Discord when it breaks, and once when it&apos;s fixed.</span>
+            <span className="text-[15px] opacity-70">Pick a limit, like 5% failed calls. Go over it and you get one message on Slack, Discord or email. You get one more when it&apos;s fine again.</span>
           </div>
 
           <div className="tw-reveal tw-edge tw-sheen grid gap-8 rounded-[28px] border border-line bg-card p-7 md:col-span-12 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] sm:p-8">
@@ -387,11 +387,11 @@ export default function Home() {
               <span className="font-mono text-[13px] tracking-[0.08em] text-accent uppercase">Investigator</span>
               <h3 className="text-[clamp(1.9rem,4vw,2.9rem)] leading-[1.02] font-semibold tracking-[-0.03em]">What broke, and who has to fix it.</h3>
               <p className="max-w-sm text-[15px] leading-relaxed text-muted">
-                When an alert fires, Tracewise compares the bad calls with the week before and answers in one sentence: the AI company, your prompt, or
-                simply more traffic. Plain rules do this, not AI, so it costs nothing and the same numbers always give the same answer.
+                When an alert goes off, Tracewise compares the bad calls with the week before. Then it tells you in one sentence what happened: the AI
+                company had a problem, your prompt did, or more people are using your app. It uses fixed rules, not AI, so you can check how it got there.
               </p>
               <Link href="/docs#investigator" className="group mt-auto inline-flex w-fit items-center gap-1.5 text-sm text-accent">
-                How it decides <ArrowRight className="size-4 transition group-hover:translate-x-1" aria-hidden="true" />
+                See how it works it out <ArrowRight className="size-4 transition group-hover:translate-x-1" aria-hidden="true" />
               </Link>
             </div>
             <ReportVisual />
@@ -400,7 +400,7 @@ export default function Home() {
           <div id="how" className="tw-reveal tw-edge tw-sheen flex scroll-mt-10 flex-col gap-5 rounded-[28px] border border-line bg-card p-7 md:col-span-5 sm:p-8">
             <div className="flex flex-col gap-2">
               <span className="font-mono text-[13px] tracking-[0.08em] text-accent uppercase">Setup</span>
-              <h3 className="text-[28px] font-semibold tracking-[-0.02em]">A few lines. Any model.</h3>
+              <h3 className="text-[28px] font-semibold tracking-[-0.02em]">A few lines of code. Any AI model.</h3>
             </div>
             <pre className="tw-edge overflow-hidden rounded-2xl border border-line bg-card-2 p-5 font-mono text-[12.5px] leading-7 break-words whitespace-pre-wrap">{CODE}</pre>
             <Link href="/docs" className="group inline-flex w-fit items-center gap-1.5 text-sm text-accent">
@@ -410,10 +410,10 @@ export default function Home() {
 
           <div className="tw-reveal tw-edge tw-sheen grid gap-4 rounded-[28px] border border-line bg-card p-7 sm:grid-cols-2 md:col-span-7 sm:p-8">
             {[
-              [Users, "Teams & roles", "Owner, member, viewer. The owner approves everyone who joins, and a full activity log."],
-              [ShieldCheck, "Private by default", "Emails, phone numbers and keys are masked before they leave your app."],
-              [Rows3, "Users & sessions", "Who calls the AI most, who hits errors, and what each user costs."],
-              [ArrowUpRight, "Filters & CSV", "Model, user, prompt version, tag, speed and dates — then export."],
+              [Users, "Work as a team", "Let people help, or only look. You approve everyone who joins, and you can see who changed what."],
+              [ShieldCheck, "Private details stay hidden", "Our SDK hides emails, phone numbers and keys before anything leaves your app."],
+              [Rows3, "See it per user", "Who uses the AI most, who keeps getting errors, and what each person costs you."],
+              [ArrowUpRight, "Find any call", "Search by model, user, date or speed. Download the list for Excel when you need it."],
             ].map(([Icon, title, body]) => (
               <div key={title} className="flex flex-col gap-2">
                 <Icon className="size-5 text-accent" aria-hidden="true" />
@@ -436,7 +436,7 @@ export default function Home() {
               <span className="text-muted">from your code to</span> <span className="text-accent">a cheaper prompt.</span>
             </h2>
             <p className="tw-reveal mt-5 max-w-md text-[15px] leading-relaxed text-muted">
-              No proxy in the middle and no model keys handed over. Your app keeps calling the model itself; Tracewise only hears what happened.
+              Your app still talks to the AI directly. Tracewise doesn&apos;t sit in between and never sees your AI keys. It only gets told what happened.
             </p>
           </div>
 
@@ -483,12 +483,12 @@ export default function Home() {
         <div className="tw-edge tw-on-accent relative flex flex-col gap-8 overflow-hidden rounded-[40px] bg-accent px-7 py-14 text-accent-ink sm:px-16 sm:py-[72px]">
           <div aria-hidden="true" className="absolute inset-0 bg-[repeating-linear-gradient(135deg,rgba(23,8,0,0.12)_0_1px,transparent_1px_7px)]" />
           <h2 className="relative text-[clamp(4rem,13vw,9.5rem)] leading-[0.88] font-semibold tracking-[-0.036em]">
-            Start
+            See for
             <br />
-            tracing.
+            yourself.
           </h2>
           <div className="relative flex flex-wrap items-end justify-between gap-6">
-            <p className="max-w-md text-lg leading-relaxed">Sign in, create a project, and your first trace shows up in under a minute.</p>
+            <p className="max-w-md text-lg leading-relaxed">Sign in, make a project and send one call from your app. It shows up within seconds.</p>
             <Suspense fallback={null}>
               <SignInButton tone="ink" />
             </Suspense>

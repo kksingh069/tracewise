@@ -32,7 +32,7 @@ import { Skeleton } from "./ui/skeleton";
 const METRICS = {
   error_rate: { label: "Error rate", unit: "%", step: 0.5, toStore: (v) => v, toShow: (v) => v, fmt: (v) => `${round(v)}%` },
   fallback_rate: { label: "Fallback rate", unit: "%", step: 0.5, toStore: (v) => v, toShow: (v) => v, fmt: (v) => `${round(v)}%` },
-  p95_ms: { label: "p95 latency", unit: "s", step: 0.1, toStore: (v) => v * 1000, toShow: (v) => v / 1000, fmt: (v) => (v >= 1000 ? `${(v / 1000).toFixed(1)}s` : `${Math.round(v)}ms`) },
+  p95_ms: { label: "Slow-call time (p95)", unit: "s", step: 0.1, toStore: (v) => v * 1000, toShow: (v) => v / 1000, fmt: (v) => (v >= 1000 ? `${(v / 1000).toFixed(1)}s` : `${Math.round(v)}ms`) },
   calls: { label: "Number of calls", unit: "calls", step: 1, toStore: (v) => v, toShow: (v) => v, fmt: (v) => `${Math.round(v)}` },
   cost_usd: { label: "Cost", unit: "$", step: 0.1, toStore: (v) => v, toShow: (v) => v, fmt: (v) => `$${Number(v).toFixed(2)}` },
 };
@@ -113,7 +113,7 @@ function RuleCard({ rule, canEdit, onToggle, onDelete, delay }) {
           </span>
         </div>
         <span className={cn("rounded-full px-2.5 py-1 text-xs font-medium", firing ? "bg-bad/15 text-bad-text" : rule.enabled ? "bg-ok/15 text-ok-text" : "bg-card-2 text-muted")}>
-          {firing ? "Firing" : rule.enabled ? "OK" : "Off"}
+          {firing ? "Over the limit" : rule.enabled ? "OK" : "Off"}
         </span>
       </div>
 
@@ -199,7 +199,7 @@ function NewRuleForm({ onCreate, onCancel }) {
           </div>
           {!["calls", "cost_usd"].includes(form.metric) && (
             <div className="flex flex-col gap-2">
-              <Label htmlFor="rule-min">Only judge when there are at least</Label>
+              <Label htmlFor="rule-min">Wait until there are at least</Label>
               <div className="flex items-center gap-2">
                 <Input id="rule-min" type="number" min="0" className="w-28" value={form.minCalls} onChange={(e) => set({ minCalls: e.target.value })} />
                 <span className="text-sm text-muted">calls (so 1 error in 2 calls doesn&apos;t count as 50%)</span>
@@ -448,14 +448,14 @@ export default function AlertsScreen() {
             </span>
             <div className="min-w-0 flex-1 basis-52">
               <div className="text-lg font-medium">
-                {firing.length ? `${firing.length} alert${firing.length === 1 ? " is" : "s are"} firing` : data.rules.length ? "All clear" : "No alert rules yet"}
+                {firing.length ? `${firing.length} thing${firing.length === 1 ? " needs" : "s need"} a look` : data.rules.length ? "All clear" : "No alert rules yet"}
               </div>
               <div className="text-sm text-muted">
                 {firing.length
                   ? firing.map((r) => r.name).join(", ")
                   : data.rules.length
                     ? `${data.rules.filter((r) => r.enabled).length} rule${data.rules.length === 1 ? "" : "s"} watching ${project.name}.`
-                    : "Add the four rules most projects need: errors, slow calls, fallbacks and daily cost."}
+                    : "Start with the four most apps need: errors, slow calls, backup models and daily cost."}
               </div>
             </div>
             {canEdit && data.rules.length === 0 && (
@@ -509,7 +509,7 @@ export default function AlertsScreen() {
           <Card className="tw-rise gap-0" style={{ animationDelay: "0.28s" }}>
             <CardTitle className="mb-4">History</CardTitle>
             {data.events.length === 0 ? (
-              <p className="text-sm text-muted">Nothing yet. When a rule fires or recovers, or a budget warning goes out, it shows here.</p>
+              <p className="text-sm text-muted">Nothing yet. When something goes over its limit, or is fine again, you&apos;ll see it here.</p>
             ) : (
               <ol className="flex flex-col">
                 {data.events.map((e) => {
