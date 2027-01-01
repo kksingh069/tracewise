@@ -13,8 +13,8 @@ export const metadata = {
 const REPO = "https://github.com/kksingh069/tracewise";
 
 const NUMBERS = [
-  ["110", "automated tests (88 API, 10 JavaScript SDK, 12 Python SDK)"],
-  ["8", "SQL migrations, with stored functions for every dashboard number"],
+  ["127", "automated tests (105 API, 10 JavaScript SDK, 12 Python SDK)"],
+  ["12", "SQL migrations, with stored functions for every dashboard number"],
   ["2", "SDKs, both with zero dependencies"],
   ["₹0", "to run: Vercel, Neon and free model APIs"],
 ];
@@ -41,6 +41,14 @@ const DECISIONS = [
     why: "The Prompt Lab runs a prompt on several models and has a grader score the answers blind (shuffled, unlabelled). The pick is the cheapest answer within one point of the best: a 9/10 that costs ten times more is rarely worth it.",
   },
   {
+    t: "Rules find the cause, not AI",
+    why: "When an alert fires, the Investigator compares the bad calls with the 7 days before and says who has to act: the AI company, your prompt, or nobody, because traffic grew. Rules are free, give the same answer every time, and every sentence can be traced back to a number. AI is only used for the next step, writing a better prompt.",
+  },
+  {
+    t: "A fix needs proof",
+    why: "A suggested prompt runs next to the old one on real calls: up to three that failed, and one that worked. If it doesn't win, the report says so and it can't be approved. A suggestion that only sounds good is how the next problem starts.",
+  },
+  {
     t: "Nothing made up",
     why: "No demo data in real projects, costs labelled as estimates from an editable price list, and an \"Example\" label on the landing page's sample dashboard. Every number someone sees is real or says it isn't.",
   },
@@ -51,6 +59,7 @@ const HARD_PARTS = [
   ["Fast paging over millions of rows", "Traces are paged with a (started_at, id) cursor instead of OFFSET, so page 500 is as fast as page 1."],
   ["Webhooks without SSRF", "Alert webhooks only go to Slack or Discord hosts, never follow redirects, and time out after 5 seconds, so a webhook can't be used to reach internal addresses."],
   ["CSV formula injection", "Exported cells starting with = + - @ are escaped, so a prompt like =HYPERLINK(...) can't run in someone's spreadsheet."],
+  ["A report that claims too much", "An early version said \"the AI answered, then your app failed\" when the app had never sent which models it tried. It was a guess. Now the report says the calls don't tell why they failed, and how to send that information."],
   ["Alerts that don't spam", "Each rule notifies once when it breaks and once when it recovers, and rules are claimed in SQL so two servers never send the same message."],
 ];
 
@@ -197,7 +206,8 @@ export default function CaseStudyPage() {
             "Traces with every attempt, filters, CSV export, and fast cursor paging",
             "Users and sessions, from an id your app sends (never a name or email)",
             "Prompt versions compared from real traffic; a Prompt Lab; evals with pass rules",
-            "Alerts and monthly budgets to Slack or Discord",
+            "Alerts and monthly budgets to Slack, Discord or email",
+            "Investigator: a report for every alert, and a better prompt tested on the calls that failed",
             "Teams with owner / member / viewer roles, invite links the owner approves, an activity log",
             "GitHub and Google sign-in, retention of 7, 30 or 90 days, privacy policy and terms",
           ].map((x) => (

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Bell, CircleCheck, FlaskConical, KeyRound, Rows3, ShieldCheck, TriangleAlert, Users } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Bell, CircleCheck, FlaskConical, KeyRound, Rows3, ShieldCheck, TriangleAlert, Users, Wrench } from "lucide-react";
 import { Brand, GitHubIcon } from "@/components/brand";
 import SignInButton from "@/components/SignInButton";
 import SignInNotice from "@/components/SignInNotice";
@@ -117,6 +117,46 @@ function LabVisual() {
         </div>
       </div>
       <span className="text-[11px] text-muted">Example result. Answers are scored blind, then the cheapest good one wins.</span>
+    </div>
+  );
+}
+
+// What a report looks like: the sentence, who has to act, the proof and the tested fix.
+// The words are the ones the real report uses. `bad` of `calls`, hour by hour.
+const HOURS = [[6, 0], [7, 0], [5, 0], [8, 0], [7, 1], [9, 6], [10, 8], [8, 7], [9, 8]];
+
+function ReportVisual() {
+  return (
+    <div className="flex flex-col gap-4 rounded-2xl border border-line bg-card-2 p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <span className="max-w-sm text-xl leading-tight font-semibold tracking-[-0.02em]">It started with a new prompt version: v4</span>
+        <span className="inline-flex items-center gap-2 rounded-xl bg-accent/15 px-3 py-1.5 text-[13px] font-medium text-accent">
+          <Wrench className="size-4" aria-hidden="true" /> Your prompt or app
+        </span>
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <div className="flex h-16 items-end gap-1" role="img" aria-label="Example: almost no failed calls, then most of them fail after version 4">
+          {HOURS.map(([calls, bad], i) => (
+            <span key={i} className="flex h-full flex-1 flex-col justify-end overflow-hidden rounded-t">
+              <span className="bg-muted/35" style={{ height: `${(calls - bad) * 10}%` }} />
+              <span className="bg-bad" style={{ height: `${bad * 10}%` }} />
+            </span>
+          ))}
+        </div>
+        <div className="grid grid-cols-9 font-mono text-[11px] text-muted">
+          <span className="col-span-4">v3</span>
+          <span className="text-accent">v4</span>
+        </div>
+      </div>
+      <p className="border-l-2 border-line pl-3 text-[13px] text-muted">30 of 43 calls with this version failed. It wasn&apos;t used in the 7 days before.</p>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card p-3 text-[13px]">
+        <span className="inline-flex items-center gap-2"><CircleCheck className="size-4 text-ok-text" aria-hidden="true" /> Better prompt, tested on your real calls</span>
+        <span className="flex gap-2 font-mono text-xs whitespace-nowrap">
+          <span className="rounded-lg border border-line px-2 py-1 text-muted">old 1/4</span>
+          <span className="rounded-lg bg-accent px-2 py-1 font-semibold text-accent-ink">new 4/4</span>
+        </span>
+      </div>
+      <span className="text-[11px] text-muted">Example report.</span>
     </div>
   );
 }
@@ -258,9 +298,9 @@ export default function Home() {
       <section className="relative mx-auto max-w-7xl px-5 pt-10 sm:px-10 sm:pt-14">
         <div aria-hidden="true" className="pointer-events-none absolute top-[380px] left-1/2 h-[700px] w-[1100px] -translate-x-1/2 bg-[radial-gradient(closest-side,rgba(255,106,43,0.42),rgba(255,106,43,0))] blur-[30px]" />
         <div className="relative flex flex-col items-center gap-7 text-center">
-          <Link href="/docs#prompts" className="tw-rise tw-edge inline-flex items-center gap-2.5 rounded-full border border-line bg-card py-2 pr-4 pl-2.5 text-[13px]">
+          <Link href="/docs#investigator" className="tw-rise tw-edge inline-flex items-center gap-2.5 rounded-full border border-line bg-card py-2 pr-4 pl-2.5 text-[13px]">
             <span className="rounded-full bg-accent px-2 py-0.5 font-mono text-[11px] font-semibold text-accent-ink">NEW</span>
-            Prompt Lab and evals are here <ArrowRight className="size-3.5" aria-hidden="true" />
+            Investigator: every alert says why <ArrowRight className="size-3.5" aria-hidden="true" />
           </Link>
           <h1 className="max-w-6xl text-[clamp(3.25rem,10vw,8rem)] leading-[0.94] font-medium tracking-[-0.032em]">
             <Word delay={0.05}>Every</Word> <Word delay={0.12}>AI</Word> <Word delay={0.19}>call,</Word>
@@ -340,6 +380,21 @@ export default function Home() {
               5<span className="text-[0.35em] opacity-50">%</span>
             </span>
             <span className="text-[15px] opacity-70">Error rate, p95, fallbacks or cost over a limit you choose. Notified once in Slack or Discord when it breaks, and once when it&apos;s fixed.</span>
+          </div>
+
+          <div className="tw-reveal tw-edge tw-sheen grid gap-8 rounded-[28px] border border-line bg-card p-7 md:col-span-12 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] sm:p-8">
+            <div className="flex flex-col gap-4">
+              <span className="font-mono text-[13px] tracking-[0.08em] text-accent uppercase">Investigator</span>
+              <h3 className="text-[clamp(1.9rem,4vw,2.9rem)] leading-[1.02] font-semibold tracking-[-0.03em]">What broke, and who has to fix it.</h3>
+              <p className="max-w-sm text-[15px] leading-relaxed text-muted">
+                When an alert fires, Tracewise compares the bad calls with the week before and answers in one sentence: the AI company, your prompt, or
+                simply more traffic. Plain rules do this, not AI, so it costs nothing and the same numbers always give the same answer.
+              </p>
+              <Link href="/docs#investigator" className="group mt-auto inline-flex w-fit items-center gap-1.5 text-sm text-accent">
+                How it decides <ArrowRight className="size-4 transition group-hover:translate-x-1" aria-hidden="true" />
+              </Link>
+            </div>
+            <ReportVisual />
           </div>
 
           <div id="how" className="tw-reveal tw-edge tw-sheen flex scroll-mt-10 flex-col gap-5 rounded-[28px] border border-line bg-card p-7 md:col-span-5 sm:p-8">
