@@ -13,6 +13,7 @@ import { Card } from "./ui/card";
 import { Input } from "./ui/input";
 import { Skeleton } from "./ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
+import Blob from "@/components/Blob";
 
 export const RANGES = [
   { id: "24h", label: "24h" },
@@ -155,7 +156,7 @@ export default function UsersScreen() {
 
           {users.length === 0 && !search ? (
             <Card className="tw-rise items-start gap-3 py-10" style={{ animationDelay: "0.32s" }}>
-              <CircleUserRound className="size-8 text-accent" aria-hidden="true" />
+              <Blob who="claude" wave delay={0.5} />
               <h2 className="text-xl font-semibold">No users yet</h2>
               <p className="max-w-lg text-sm text-muted">
                 Your app hasn&apos;t sent a user id with its calls in this period. In the SDK, add <code className="font-mono text-text">span.setUser(user.id)</code> inside{" "}

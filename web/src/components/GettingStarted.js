@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BookOpen, Check, Copy, KeyRound, LoaderCircle, Plus, Sparkles } from "lucide-react";
+import Blob from "@/components/Blob";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { can } from "./ProjectShell";
@@ -184,10 +185,7 @@ export default function GettingStarted({ project, onFirstTrace }) {
         <Step n={3} active={hasKey} title="See your first call">
           <div className="flex flex-wrap items-center gap-3">
             <span className="flex items-center gap-2.5 text-sm text-muted">
-              <span className="relative flex size-3">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60" />
-                <span className="relative inline-flex size-3 rounded-full bg-accent" />
-              </span>
+              <Blob size="5.5rem" wave delay={0.5} />
               Waiting for your first call… your dashboard opens by itself when it arrives.
             </span>
           </div>

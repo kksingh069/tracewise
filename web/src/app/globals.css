@@ -233,3 +233,36 @@ a, button, [role="radio"], [role="tab"] { -webkit-tap-highlight-color: transpare
   .tw-progress.is-on > span { animation: none; transform: scaleX(0.6); }
   .tw-pending::after { animation: none; opacity: 0.5; }
 }
+
+/* ---- Blobs: the clay characters (components/Blob.js) ---- */
+.tw-blob { position: relative; display: inline-block; flex: none; width: var(--size); height: var(--size); }
+.tw-blob-body { position: absolute; inset: 0; transform-origin: 50% 94%; }
+.tw-blob img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; user-select: none; pointer-events: none; }
+.tw-blob-left { transform-origin: var(--left); }
+.tw-blob-right { transform-origin: var(--right); }
+
+/* Hello: one arm goes up and waves, then both arms keep swinging softly. */
+@keyframes tw-blob-hello { 0%, 100% { transform: none; } 14% { transform: rotate(-128deg); } 28% { transform: rotate(-98deg); } 42% { transform: rotate(-130deg); } 56% { transform: rotate(-98deg); } 72% { transform: rotate(-126deg); } }
+@keyframes tw-blob-swing-left { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(20deg); } }
+@keyframes tw-blob-swing-right { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-20deg); } }
+@keyframes tw-blob-sway { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg) scaleY(1.015); } }
+.tw-blob.is-waving .tw-blob-body { animation: tw-blob-sway 3.2s ease-in-out var(--delay) infinite; }
+.tw-blob.is-waving .tw-blob-left { animation: tw-blob-swing-left 3.2s ease-in-out var(--delay) infinite; }
+.tw-blob.is-waving .tw-blob-right { animation: tw-blob-hello 2.6s ease-in-out var(--delay) 1, tw-blob-swing-right 3.2s ease-in-out calc(var(--delay) + 2.6s) infinite; }
+.tw-blob.is-waving:hover .tw-blob-right { animation: tw-blob-hello 1.8s ease-in-out infinite; }
+
+/* Home page: they climb up from behind the dashboard. */
+@keyframes tw-blob-climb { from { transform: translateY(102%); } 65% { transform: translateY(-5%); } to { transform: none; } }
+.tw-blob-climb { display: flex; animation: tw-blob-climb 0.9s cubic-bezier(0.3, 0.8, 0.3, 1) both; }
+
+/* A model that failed: a wobble, then it tips over and its eyes close. */
+@keyframes tw-blob-fall { 0%, 25% { transform: none; } 38% { transform: rotate(7deg); } 52% { transform: rotate(-9deg); } 80% { transform: translate(6%, 2%) rotate(-94deg); } 90% { transform: translate(6%, 2%) rotate(-82deg); } 100% { transform: translate(6%, 2%) rotate(-88deg); } }
+@keyframes tw-blob-hide { 0%, 60% { opacity: 1; } 70%, 100% { opacity: 0; } }
+@keyframes tw-blob-show { 0%, 60% { opacity: 0; } 70%, 100% { opacity: 1; } }
+.tw-blob.is-failed .tw-blob-body { transform-origin: 50% 64%; animation: tw-blob-fall 1.5s ease-in-out var(--delay) both; }
+.tw-blob.is-failed .tw-blob-awake { animation: tw-blob-hide 1.5s linear var(--delay) both; }
+.tw-blob.is-failed .tw-blob-asleep { animation: tw-blob-show 1.5s linear var(--delay) both; }
+@media (prefers-reduced-motion: reduce) {
+  .tw-blob.is-waving .tw-blob-body, .tw-blob.is-waving img, .tw-blob.is-waving:hover img, .tw-blob-climb { animation: none; }
+  .tw-blob.is-failed .tw-blob-body, .tw-blob.is-failed img { animation-delay: 0s; }
+}

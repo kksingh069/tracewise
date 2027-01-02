@@ -17,6 +17,7 @@ import { Segmented, Toggle } from "../ui/controls";
 import { Label } from "../ui/input";
 import { Skeleton } from "../ui/skeleton";
 import { FIX_RESULTS, METRICS, metricNoun, PERIODS, SIDES } from "./labels";
+import Blob from "@/components/Blob";
 
 function StartForm({ project, onError }) {
   const router = useRouter();
@@ -145,7 +146,10 @@ export default function InvestigatorScreen() {
           <Card className="tw-rise gap-2" style={{ animationDelay: "0.18s" }}>
             <CardTitle className="mb-2">Reports</CardTitle>
             {data.investigations.length === 0 ? (
-              <p className="text-sm text-muted">No reports yet. The first one appears when an alert goes off, or when you investigate a period yourself.</p>
+              <div className="flex items-center gap-4">
+                <Blob who="groq" size="5.5rem" wave delay={0.5} />
+                <p className="text-sm text-muted">No reports yet. The first one appears when an alert goes off, or when you investigate a period yourself.</p>
+              </div>
             ) : (
               <ul className="-mx-2 flex flex-col">
                 {data.investigations.map((r) => (

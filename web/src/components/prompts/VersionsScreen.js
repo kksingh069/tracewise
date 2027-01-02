@@ -4,7 +4,7 @@
 // Your app labels calls with span.setPromptVersion("planner v2"); this page compares them.
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowDownRight, ArrowUpRight, Crown, FlaskConical, GitCompareArrows } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Crown, FlaskConical } from "lucide-react";
 import { api } from "@/lib/api";
 import { cn, formatDate, formatMs, formatNumber } from "@/lib/utils";
 import { per1k, pct, shortModel } from "@/lib/prompts";
@@ -16,6 +16,7 @@ import { Card, CardDescription, CardTitle } from "../ui/card";
 import { Segmented } from "../ui/controls";
 import { Skeleton } from "../ui/skeleton";
 import PromptsNav from "./PromptsNav";
+import Blob from "@/components/Blob";
 
 const RANGES = [
   { value: "7d", label: "7 days" },
@@ -187,9 +188,7 @@ function Stat({ label, children }) {
 function Empty({ base }) {
   return (
     <Card className="tw-rise items-start gap-4" style={{ animationDelay: "0.15s" }}>
-      <span className="flex size-12 items-center justify-center rounded-2xl bg-accent/15 text-accent">
-        <GitCompareArrows className="size-6" aria-hidden="true" />
-      </span>
+      <Blob who="gpt" wave delay={0.5} />
       <div>
         <CardTitle>No prompt versions yet</CardTitle>
         <CardDescription>

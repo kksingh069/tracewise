@@ -16,6 +16,7 @@ import { Button } from "./ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "./ui/card";
 import { Skeleton } from "./ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
+import Blob, { blobFor } from "@/components/Blob";
 
 const pretty = (v) => (typeof v === "string" ? v : JSON.stringify(v, null, 2));
 
@@ -71,7 +72,8 @@ function Timeline({ attempts, total }) {
         const left = (starts[i] / span) * 100;
         const width = Math.max((a.latency_ms / span) * 100, 1.5);
         return (
-          <div key={a.position} className="grid grid-cols-[minmax(150px,220px)_1fr_64px] items-center gap-4">
+          <div key={a.position} className="grid grid-cols-[44px_minmax(110px,220px)_1fr_56px] items-center gap-3 sm:grid-cols-[56px_minmax(150px,220px)_1fr_64px] sm:gap-4">
+            <Blob who={blobFor(a.model, a.provider)} size="100%" className="aspect-square h-auto!" failed={!a.ok} delay={0.3 + i * 0.25} />
             <div className="flex min-w-0 flex-col gap-1">
               <span className="truncate font-mono text-[13px]">{a.model}</span>
               <span className={cn("text-xs", a.ok ? "text-ok-text" : "text-bad-text")}>

@@ -6,6 +6,7 @@ import SignInButton from "@/components/SignInButton";
 import SignInNotice from "@/components/SignInNotice";
 import ThemeToggle from "@/components/ThemeToggle";
 import ApiStatus from "@/components/ApiStatus";
+import Blob from "@/components/Blob";
 
 // The public home page, from the design ("Landing" screen).
 // Everything here describes what Tracewise really does today.
@@ -183,9 +184,29 @@ function Word({ children, delay, pill = false }) {
 }
 
 // A static picture of the dashboard (made with HTML, not a screenshot), clearly labelled as an example.
+// The crew stands on the top edge of the dashboard and waves when you arrive.
+function Crew() {
+  const pair = (names, first) => (
+    <span className="flex sm:gap-1 lg:gap-3">
+      {names.map((who, i) => (
+        <span key={who} className="tw-blob-climb" style={{ animationDelay: `${1.3 + (first + i) * 0.16}s` }}>
+          <Blob who={who} size="var(--crew)" wave delay={2 + (first + i) * 0.22} />
+        </span>
+      ))}
+    </span>
+  );
+  return (
+    <div className="absolute inset-x-0 bottom-[calc(100%-var(--crew)*0.06)] flex justify-center overflow-hidden pt-3 [--crew:76px] sm:[--crew:104px] lg:justify-between lg:px-8 lg:[--crew:130px] xl:[--crew:150px]">
+      {pair(["gemini", "claude"], 0)}
+      {pair(["gpt", "groq"], 2)}
+    </div>
+  );
+}
+
 function ProductShot() {
   return (
-    <div className="tw-rise relative mx-auto mt-16 max-w-5xl" style={{ animationDelay: "0.9s" }}>
+    <div className="tw-rise relative mx-auto mt-28 max-w-5xl sm:mt-36 lg:mt-16" style={{ animationDelay: "0.9s" }}>
+      <Crew />
       <div className="tw-edge tw-sheen rounded-[36px] border border-line bg-card p-3 shadow-[0_60px_120px_-50px_rgba(0,0,0,0.7)] sm:p-3.5">
         <div className="grid gap-3.5 md:grid-cols-[4fr_8fr]">
           <div className="flex flex-col gap-3.5">
@@ -242,7 +263,7 @@ function ProductShot() {
           <span className="text-xs text-muted">fell back to gemini-3.7 in 0.3s</span>
         </span>
       </div>
-      <div className="tw-float tw-edge absolute -top-9 right-2 hidden rotate-3 items-center gap-3 rounded-2xl border border-line bg-card p-3.5 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.6)] sm:flex md:-right-10" style={{ animationDelay: "-3s" }}>
+      <div className="tw-float tw-edge absolute top-24 right-2 hidden rotate-3 items-center gap-3 rounded-2xl border border-line bg-card p-3.5 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.6)] sm:flex md:-right-10" style={{ animationDelay: "-3s" }}>
         <Bell className="size-5 text-accent" aria-hidden="true" />
         <span className="flex flex-col gap-0.5">
           <span className="text-[13px]">Error rate back to 0.8%</span>

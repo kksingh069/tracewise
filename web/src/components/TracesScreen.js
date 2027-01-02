@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowDown, ChevronRight, Code, Download, LoaderCircle, RefreshCw, Search, SlidersHorizontal, Sparkles } from "lucide-react";
+import { ArrowDown, ChevronRight, Code, Download, LoaderCircle, RefreshCw, Search, SlidersHorizontal } from "lucide-react";
 import TraceFilters, { FILTER_KEYS, FilterChips } from "./TraceFilters";
 import { API_BASE, api } from "@/lib/api";
 import { cn, formatMs, formatNumber, formatTime } from "@/lib/utils";
@@ -16,6 +16,7 @@ import { Card } from "./ui/card";
 import { Input } from "./ui/input";
 import { Skeleton } from "./ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
+import Blob from "@/components/Blob";
 
 const FILTERS = ["all", "success", "fallback", "error"];
 
@@ -130,9 +131,7 @@ export default function TracesScreen() {
 
       {empty ? (
         <Card className="tw-rise items-start gap-4 py-10" style={{ animationDelay: "0.14s" }}>
-          <span className="flex size-12 items-center justify-center rounded-full bg-accent/15 text-accent">
-            <Sparkles className="size-6" aria-hidden="true" />
-          </span>
+          <Blob who="gemini" wave delay={0.5} />
           <div>
             <h2 className="text-xl font-semibold">No traces yet</h2>
             <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted">
