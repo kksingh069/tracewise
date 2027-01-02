@@ -14,7 +14,6 @@ import { Button } from "./ui/button";
 import { Card } from "./ui/card";
 import { Input, Label } from "./ui/input";
 import { Skeleton } from "./ui/skeleton";
-import Blob from "@/components/Blob";
 
 const LIMIT = 3;
 
@@ -91,9 +90,7 @@ export default function ProjectsScreen() {
             </Link>
           ))}
           {projects.length === 0 && (
-            <Card className="tw-rise flex-row items-center gap-4 text-muted sm:col-span-2 lg:col-span-3">
-              <Blob wave delay={0.5} /> No projects yet. Create your first one below.
-            </Card>
+            <Card className="tw-rise text-muted sm:col-span-2 lg:col-span-3">No projects yet. Create your first one below.</Card>
           )}
         </div>
       )}
