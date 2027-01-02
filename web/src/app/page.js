@@ -196,7 +196,7 @@ function Crew() {
     </span>
   );
   return (
-    <div className="absolute inset-x-0 bottom-[calc(100%-var(--crew)*0.06)] flex justify-center overflow-hidden pt-3 [--crew:76px] sm:[--crew:104px] lg:justify-between lg:px-8 lg:[--crew:130px] xl:[--crew:150px]">
+    <div className="absolute inset-x-0 bottom-[calc(100%-var(--crew)*0.096)] flex justify-center overflow-hidden pt-3 [--crew:76px] sm:[--crew:104px] lg:justify-between lg:px-8 lg:[--crew:130px] xl:[--crew:150px]">
       {pair(["gemini", "claude"], 0)}
       {pair(["gpt", "groq"], 2)}
     </div>

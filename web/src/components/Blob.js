@@ -1,18 +1,18 @@
-// The little clay characters, one for each AI company.
+// The little white characters, one for each AI company. Only the outline is different.
 //
-// Each one is a few pictures on top of each other (body, left arm, right arm), so
+// Each one is a few pictures on top of each other (two arms, then the body), so
 // plain CSS can swing the arms. The moves are in globals.css under "Blobs".
-// The pictures were made in Blender and live in public/blobs/.
+// The pictures were made in Blender and live in public/blobs/. To change them, see art/blobs.py.
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 // Where each arm joins the body: [left x, left y, right x, right y], in % of the picture.
 const SHOULDERS = {
-  gemini: [26.7, 57.5, 73, 58],
-  gpt: [28.8, 68.7, 70.9, 69.2],
-  claude: [20.5, 61.2, 79.4, 61.8],
-  groq: [27.2, 65, 72.5, 65.5],
-  other: [27.8, 65, 72, 65.5],
+  gemini: [30.5, 50.5, 70.5, 50.7],
+  gpt: [32.2, 52.8, 68.8, 53.0],
+  claude: [25.6, 50.5, 75.5, 50.8],
+  groq: [31.1, 51.6, 69.9, 51.8],
+  other: [32.2, 48.3, 68.8, 48.5],
 };
 
 // Which character belongs to a model. Groq hosts other companies' models, so it's checked first.
@@ -30,7 +30,7 @@ export function blobFor(model = "", provider = "") {
 // Always decoration: the words beside it say the same thing.
 export default function Blob({ who = "other", size = "7rem", wave = false, failed = false, delay = 0, className }) {
   const [lx, ly, rx, ry] = SHOULDERS[who];
-  const layer = (part, cls) => <Image src={`/blobs/${who}-${part}.webp`} alt="" width={360} height={360} unoptimized loading="eager" className={cls} />;
+  const layer = (part, cls) => <Image src={`/blobs/${who}-${part}.webp`} alt="" width={400} height={400} unoptimized loading="eager" className={cls} />;
   return (
     <span
       aria-hidden="true"
@@ -38,10 +38,10 @@ export default function Blob({ who = "other", size = "7rem", wave = false, faile
       style={{ "--size": size, "--delay": `${delay}s`, "--left": `${lx}% ${ly}%`, "--right": `${rx}% ${ry}%` }}
     >
       <span className="tw-blob-body">
-        {layer("ok", "tw-blob-awake")}
-        {failed && layer("off", "tw-blob-asleep")}
         {layer("left", "tw-blob-left")}
         {layer("right", "tw-blob-right")}
+        {layer("ok", "tw-blob-awake")}
+        {failed && layer("off", "tw-blob-asleep")}
       </span>
     </span>
   );

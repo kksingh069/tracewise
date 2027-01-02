@@ -1,141 +1,120 @@
-# Makes the clay characters in web/public/blobs/ (shown by components/Blob.js).
-#   pip install bpy      (Blender as a Python package, free)
+# Makes the white characters in web/public/blobs/ (shown by components/Blob.js).
+#   pip install bpy scikit-image      (bpy is Blender as a Python package, free)
 #   python web/art/blobs.py
-# To add a character: write one more function like gemini() and add it to ALL.
+# Every body is one mathematical shape, so there are no seams or lumps.
+# To add a character: add its shape to SHAPES and its shoulder to SHOULDERS.
+import math, sys
 from pathlib import Path
+import bpy, numpy as np
+from bpy_extras.object_utils import world_to_camera_view
+from mathutils import Vector
+from skimage.measure import marching_cubes
+
 OUT = Path(__file__).resolve().parent.parent / "public" / "blobs"
-import bpy, math, sys
-from mathutils import Vector, Euler
+SIZE, SAMPLES = 400, 96
 
-def srgb(h):
-    c=[int(h[i:i+2],16)/255 for i in (1,3,5)]
-    return tuple(x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4 for x in c)+(1,)
+# ---- shapes: distance formulas, joined softly ------------------------------
+def ball(p, c, r):  # an ellipsoid
+    c, r = np.array(c), np.array(r); q = p - c
+    k0 = np.linalg.norm(q / r, axis=-1); k1 = np.linalg.norm(q / (r * r), axis=-1)
+    return k0 * (k0 - 1) / np.maximum(k1, 1e-9)
+def cone(p, a, b, ra, rb):  # a stick that gets thinner, with round ends
+    a, b = np.array(a), np.array(b); ab = b - a
+    t = np.clip(((p - a) @ ab) / (ab @ ab), 0, 1)
+    return np.linalg.norm(p - a - t[..., None] * ab, axis=-1) - (ra + (rb - ra) * t)
+def box(p, c, half, r):  # a box with very round edges
+    q = np.abs(p - np.array(c)) - (np.array(half) - r)
+    return np.linalg.norm(np.maximum(q, 0), axis=-1) + np.minimum(q.max(axis=-1), 0) - r
+def join(a, b, k):  # soft union: k is how soft
+    h = np.clip(0.5 + 0.5 * (b - a) / k, 0, 1)
+    return b * (1 - h) + a * h - k * h * (1 - h)
+def feet(p, d, w=0.19):
+    for s in (-1, 1): d = join(d, ball(p, (s * w, -0.06, 0.09), (0.145, 0.17, 0.085)), 0.1)
+    return d
 
-def reset():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    s=bpy.context.scene; s.render.engine='CYCLES'; s.cycles.device='CPU'; s.cycles.use_denoising=True
-    try: s.cycles.denoiser='OPENIMAGEDENOISE'
-    except Exception: s.cycles.use_denoising=False
-    s.view_settings.view_transform='Standard'; s.view_settings.look='None'
-    w=bpy.data.worlds.new('w'); s.world=w; w.use_nodes=True
-    w.node_tree.nodes['Background'].inputs[0].default_value=(1,1,1,1); w.node_tree.nodes['Background'].inputs[1].default_value=.28
-    return s
+SHAPES = {
+    # Gemini means twins: two small ears that match
+    "gemini": lambda p: feet(p, join(join(ball(p, (0, 0, 0.58), (0.46, 0.4, 0.5)), ball(p, (0, 0, 0.8), (0.39, 0.35, 0.4)), 0.2), join(ball(p, (-0.27, 0, 1.13), (0.12, 0.1, 0.13)), ball(p, (0.27, 0, 1.13), (0.12, 0.1, 0.13)), 0.01), 0.09)),
+    # GPT: a round head on a round body
+    "gpt": lambda p: feet(p, join(ball(p, (0, 0, 0.47), (0.43, 0.38, 0.4)), ball(p, (0, 0, 1.06), (0.36, 0.34, 0.34)), 0.09)),
+    # Claude: low and wide, calm
+    "claude": lambda p: feet(p, join(ball(p, (0, 0, 0.56), (0.56, 0.45, 0.46)), ball(p, (0, 0, 0.76), (0.47, 0.4, 0.42)), 0.2), 0.23),
+    # Groq: a drop, leaning into its own speed
+    "groq": lambda p: feet(p, join(ball(p, (0, 0, 0.54), (0.45, 0.4, 0.45)), cone(p, (0.02, 0, 0.72), (0.17, 0, 1.31), 0.35, 0.07), 0.34)),
+    # Any other model: the plain one
+    "other": lambda p: feet(p, box(p, (0, 0, 0.72), (0.41, 0.36, 0.61), 0.3)),
+}
+EYES = {"gemini": 0.84, "gpt": 1.08, "claude": 0.82, "groq": 0.8, "other": 0.95}
+SHOULDERS = {"gemini": (0.36, 0.7), "gpt": (0.33, 0.66), "claude": (0.45, 0.7), "groq": (0.35, 0.68), "other": (0.33, 0.74)}
 
-def clay(name,hexc):
-    m=bpy.data.materials.new(name); m.use_nodes=True; n=m.node_tree; b=n.nodes['Principled BSDF']
-    b.inputs['Base Color'].default_value=srgb(hexc); b.inputs['Roughness'].default_value=.78
-    b.inputs['Subsurface Weight'].default_value=.18; b.inputs['Subsurface Radius'].default_value=(.12,.07,.05)
-    b.inputs['Sheen Weight'].default_value=.04
-    t=n.nodes.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value=34; t.inputs['Detail'].default_value=5
-    bump=n.nodes.new('ShaderNodeBump'); bump.inputs['Strength'].default_value=.16; bump.inputs['Distance'].default_value=.02
-    n.links.new(t.outputs[0],bump.inputs['Height']); n.links.new(bump.outputs[0],b.inputs['Normal'])
+def solid(f, mat, lo=(-0.8, -0.65, -0.06), hi=(0.8, 0.6, 1.6), step=0.0125):
+    axes = [np.arange(a, b, step) for a, b in zip(lo, hi)]
+    d = f(np.stack(np.meshgrid(*axes, indexing="ij"), -1))
+    v, faces, _, _ = marching_cubes(d, 0, spacing=(step,) * 3)
+    m = bpy.data.meshes.new("m"); m.from_pydata((v + np.array(lo)).tolist(), [], faces[:, ::-1].tolist()); m.update()
+    m.polygons.foreach_set("use_smooth", [True] * len(m.polygons)); m.materials.append(mat)
+    o = bpy.data.objects.new("o", m); bpy.context.collection.objects.link(o)
+    s = o.modifiers.new("s", "SMOOTH"); s.factor = 0.5; s.iterations = 6
+    return o
+
+def material(rgb, rough, soft=0.0):
+    m = bpy.data.materials.new("m"); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (*rgb, 1); b.inputs["Roughness"].default_value = rough
+    b.inputs["Subsurface Weight"].default_value = soft; b.inputs["Subsurface Radius"].default_value = (0.06, 0.055, 0.05)
     return m
-def gloss(hexc,r=.12):
-    m=bpy.data.materials.new('g'); m.use_nodes=True; b=m.node_tree.nodes['Principled BSDF']
-    b.inputs['Base Color'].default_value=srgb(hexc); b.inputs['Roughness'].default_value=r; return m
 
-def ball(loc,size,rot=(0,0,0)):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=48,ring_count=32,location=loc,rotation=[math.radians(a) for a in rot])
-    o=bpy.context.object; o.scale=size; return o
-
-def chain(a,b,ra,rb,n=14,bend=0):
-    out=[]
-    for i in range(n+1):
-        t=i/n; r=ra+(rb-ra)*t**.8
-        out.append(((a[0]+(b[0]-a[0])*t,0,a[2]+(b[2]-a[2])*t+bend*math.sin(math.pi*t)),(r,r*.95,r)))
-    return out
-def melt(parts,mat,soft=14,voxel=.022):
-    """Join balls into one lump and smooth the seams, like pressing clay together."""
-    obs=[ball(*p) for p in parts]; bpy.ops.object.select_all(action='DESELECT')
-    for o in obs:o.select_set(True)
-    bpy.context.view_layer.objects.active=obs[0]
-    if len(obs)>1: bpy.ops.object.join()
-    bpy.ops.object.transform_apply(location=True,rotation=True,scale=True)
-    o=bpy.context.object
-    r=o.modifiers.new('r','REMESH'); r.mode='VOXEL'; r.voxel_size=voxel
-    s=o.modifiers.new('s','SMOOTH'); s.factor=.5; s.iterations=soft
-    for m in list(o.modifiers): bpy.ops.object.modifier_apply(modifier=m.name)
-    bpy.ops.object.shade_smooth(); o.data.materials.clear(); o.data.materials.append(mat); return o
-
-def face(body,cx,cz,gap=.2,size=.05,mood='ok',turn=0,tilt=0,mouth=False):
-    made=[]; black=gloss('#0b0b0d')
-    def hit(x,z):
-        ok,loc,nor,_=body.ray_cast(Vector((x,-6,z)),Vector((0,1,0))); return (loc,nor) if ok else (None,None)
-    for s in (-1,1):
-        x=cx+s*gap/2+turn; z=cz+s*tilt; loc,nor=hit(x,z)
-        if loc is None: print('eye missed',x,z); continue
-        if mood=='off':                      # asleep: a small curved line
-            c=bpy.data.curves.new('e','CURVE'); c.dimensions='3D'; c.bevel_depth=size*.26; c.bevel_resolution=4
-            sp=c.splines.new('BEZIER'); sp.bezier_points.add(2)
-            for i,t in enumerate((-1,0,1)):
-                l,_n=hit(x+t*size*1.15,z-(1-abs(t))*size*.75); p=sp.bezier_points[i]; p.co=(l if l else loc)+Vector((0,-.004,0)); p.handle_left_type=p.handle_right_type='AUTO'
-            o=bpy.data.objects.new('e',c); bpy.context.collection.objects.link(o); c.materials.append(black); c.use_fill_caps=True
+def eyes(body, z, asleep, mat):
+    dg = bpy.context.evaluated_depsgraph_get(); ev = body.evaluated_get(dg)
+    hit = lambda x, zz: ev.ray_cast(Vector((x, -3, zz)), Vector((0, 1, 0)))[1:3]
+    out = []
+    for s in (-1, 1):
+        x = s * 0.115; loc, nor = hit(x, z)
+        if asleep:
+            c = bpy.data.curves.new("e", "CURVE"); c.dimensions = "3D"; c.bevel_depth = 0.0125; c.bevel_resolution = 6; c.use_fill_caps = True
+            sp = c.splines.new("POLY"); n = 20; sp.points.add(n)
+            for i in range(n + 1):
+                t = -1 + 2 * i / n; q = hit(x + t * 0.05, z - 0.03 * math.sqrt(max(0, 1 - t * t)))[0]; sp.points[i].co = (q.x, q.y - 0.002, q.z, 1)
+            o = bpy.data.objects.new("e", c); c.materials.append(mat); bpy.context.collection.objects.link(o)
         else:
-            h=.52 if mood=='slow' else 1.25
-            o=ball(loc+nor*.004,(size,size*.45,size*h)); o.rotation_euler=(nor.to_track_quat('-Y','Z')).to_euler(); bpy.ops.object.shade_smooth(); o.data.materials.append(black)
-            if mood=='ok':
-                g=ball(loc+nor*(size*.42)+Vector((-size*.3,-size*.16,size*.45)),(size*.24,size*.12,size*.28)); w=bpy.data.materials.new('w'); w.use_nodes=True
-                e=w.node_tree.nodes['Principled BSDF']; e.inputs['Emission Color'].default_value=(1,1,1,1); e.inputs['Emission Strength'].default_value=.9; g.data.materials.append(w); made.append(g)
-        made.append(o)
-    if mouth:
-        loc,nor=hit(cx+turn,cz-size*1.5)
-        if loc: o=ball(loc,(size*.34,size*.16,size*.16)); o.data.materials.append(black); made.append(o)
-    return made
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=32, location=loc); o = bpy.context.object
+            o.scale = (0.036, 0.014, 0.05); o.rotation_euler = nor.to_track_quat("-Y", "Z").to_euler(); bpy.ops.object.shade_smooth(); o.data.materials.append(mat)
+        out.append(o)
+    return out
 
-def group(obs,x=0,y=0,rz=0,tip=0,sink=0):
-    e=bpy.data.objects.new('p',None); bpy.context.collection.objects.link(e)
-    for o in obs:o.parent=e
-    e.location=(x,y,sink); e.rotation_euler=(0,math.radians(tip),math.radians(rz)); return e
-def area(loc,size,power,col=(1,1,1),at=(0,0,.5)):
-    l=bpy.data.lights.new('l','AREA'); l.size=size; l.energy=power; l.color=col; o=bpy.data.objects.new('l',l); o.location=loc
-    o.rotation_euler=(Vector(at)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); bpy.context.collection.objects.link(o); o.visible_glossy=False
-def lights(w=1,back=1):
-    area((-2.6*w,-3,3.6),2.6,150*w*w); area((3*w,-2,1.8),3,22*w*w,(1,.93,.86)); area((1.2*w,2.6,3),2,max(120*w*w*back,.01),(.95,.97,1))
-def cam(target,dist,width,height=1.3):
-    c=bpy.data.cameras.new('c'); c.type='PERSP'; c.lens=85; o=bpy.data.objects.new('c',c); bpy.context.collection.objects.link(o)
-    o.location=(target[0],-dist,height); o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler()
-    c.sensor_width=width/dist*85; bpy.context.scene.camera=o
-def shoot(path,w,h,samples,alpha):
-    s=bpy.context.scene; s.render.resolution_x=w; s.render.resolution_y=h; s.cycles.samples=samples; s.render.film_transparent=alpha
-    s.render.image_settings.file_format='WEBP'; s.render.image_settings.quality=84; s.render.image_settings.color_mode='RGBA' if alpha else 'RGB'; s.render.filepath=path; bpy.ops.render.render(write_still=True)
+def light(loc, size, power, shiny=False):
+    l = bpy.data.lights.new("l", "AREA"); l.size = size; l.energy = power
+    o = bpy.data.objects.new("l", l); o.location = loc; o.rotation_euler = (Vector((0, 0, 0.7)) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+    o.visible_glossy = shiny; bpy.context.collection.objects.link(o)
 
-from bpy_extras.object_utils import world_to_camera_view as w2c
-def feet(w=.2,y=-.08,r=.19): return [((-w,y,.08),(r,r*1.15,.11)),((w,y,.08),(r,r*1.15,.11))]
-def arm(side,sx,sz,mat,l=.21,r=.135,y=-.05,out=17):
-    # A soft drop shape: narrow at the shoulder, round at the hand.
-    a=math.radians(out); dx,dz=side*math.sin(a),-math.cos(a)
-    o=melt([((side*(sx+.045*math.sin(math.pi*t))+dx*l*1.5*t,y-.07*t,sz+dz*l*1.5*t),(r*(.62+.5*t)*.92,r*(.62+.5*t),r*(.62+.5*t))) for t in [i/12 for i in range(13)]],mat,16,.014)
-    return o,Vector((side*sx,y,sz))
-def gemini(m):
-    c=clay('a','#37b8a5'); b=melt([((0,0,.46),(.5,.42,.42)),((0,0,.8),(.42,.36,.42)),((-.17,0,1.08),(.24,.25,.28)),((.2,0,1.0),(.21,.23,.24))]+feet(),c,44)
-    return [b]+face(b,0,.9,.3,.047,m), c,(.44,.72)
-def gpt(m):
-    c=clay('a','#93b18c'); g=clay('g','#4f8a5b')
-    b=melt([((0,0,.42),(.45,.38,.38))]+feet(),c,16); h=melt([((0,-.02,1.03),(.41,.37,.36))],c,4)
-    st=melt([((0,0,1.4),(.022,.022,.08)),((-.1,0,1.5),(.12,.045,.05),(0,24,0)),((.1,0,1.5),(.12,.045,.05),(0,-24,0))],g,3,.011)
-    return [b,h,st]+face(h,0,1.04,.3,.047,m),c,(.4,.6)
-def claude(m):
-    c=clay('a','#b85a84'); b=melt([((0,0,.55),(.58,.46,.46)),((0,0,.78),(.54,.42,.4)),((-.36,0,1.13),(.13,.12,.15),(0,-20,0)),((.36,0,1.13),(.13,.12,.15),(0,20,0))]+feet(.25,-.1,.21),c,16)
-    return [b]+face(b,0,.84,.38,.05,m,mouth=True),c,(.56,.68)
-def groq(m):
-    c=clay('a','#f7be2c'); b=melt([((0,0,.44),(.46,.4,.4)),((0,0,.72),(.4,.36,.38))]+feet()+chain((0,0,.85),(.46,0,1.38),.35,.085,20,-.06),c,24)
-    return [b]+face(b,-.05,.82,.28,.048,m),c,(.43,.64)
-def other(m):
-    c=clay('a','#aeb2b8'); g=clay('g','#ff6a2b')
-    b=melt([((x,y,z),(.25,.25,.25)) for x in(-.2,-.1,0,.1,.2) for y in(-.08,.08) for z in [.34+.058*i for i in range(11)]]+feet(),c,26)
-    st=melt([((0,0,1.2),(.026,.026,.12)),((0,0,1.35),(.08,.08,.08))],g,3,.012)
-    return [b,st]+face(b,0,.82,.26,.046,m),c,(.42,.64)
-ALL=dict(gemini=gemini,gpt=gpt,claude=claude,groq=groq,other=other)
-if __name__=='__main__':
-    N, S, piv = 360, 72, {}
-    for n,f in ALL.items():
-        for part in ('ok','off','left','right'):
-            reset(); obs,mat,(sx,sz)=f('off' if part=='off' else 'ok'); arms=[arm(-1,sx,sz,mat),arm(1,sx,sz,mat)]
-            e=group(obs+[a[0] for a in arms],0,0,-5)
-            bpy.context.scene.view_settings.exposure=.5; lights(1,.12 if part in('left','right') else .6); cam((0,0,.8),9,1.9,1.25); bpy.context.view_layer.update()
-            if part=='ok':
-                piv[n]=[[round(v*100,1) for v in (p.x,1-p.y)] for p in (w2c(bpy.context.scene,bpy.context.scene.camera,e.matrix_world@a[1]) for a in arms)]
-            for o in obs: o.hide_render=part in('left','right')
-            arms[0][0].hide_render=part!='left'; arms[1][0].hide_render=part!='right'
-            shoot(f'{OUT}/{n}-{part}.webp',N,N,S,True)
-    print('Shoulders for Blob.js:', piv)
+def draw(name, part):
+    bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene
+    s.render.engine = "CYCLES"; s.cycles.samples = SAMPLES; s.cycles.use_denoising = True; s.view_settings.view_transform = "Standard"
+    w = bpy.data.worlds.new("w"); s.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (0.9, 0.93, 1, 1); w.node_tree.nodes["Background"].inputs[1].default_value = 0.3
+    white, black = material((0.86, 0.86, 0.855), 0.42, 0.25), material((0.006, 0.006, 0.007), 0.16)
+    body = solid(SHAPES[name], white); bpy.context.view_layer.update()
+    parts = {"body": [body] + eyes(body, EYES[name], part == "off", black)}
+    sx, sz = SHOULDERS[name]
+    for side, key in ((-1, "left"), (1, "right")):  # the arms sit behind the body, so no joint shows
+        a = math.radians(24); end = (side * (sx + 0.34 * math.sin(a)), 0.1, sz - 0.34 * math.cos(a))
+        parts[key] = [solid(lambda p: cone(p, (side * sx, 0.12, sz), end, 0.085, 0.118), white)]
+    root = bpy.data.objects.new("r", None); bpy.context.collection.objects.link(root)
+    for group in parts.values():
+        for o in group: o.parent = root
+    root.rotation_euler.z = math.radians(-4)
+    show = {"ok": "body", "off": "body"}.get(part, part)
+    for key, group in parts.items():
+        for o in group:
+            o.hide_render = key != show
+    light((-2.2, -2.4, 3.6), 2.8, 168, True); light((2.6, -2.4, 0.6), 3.2, 24); light((0.8, 2.6, 3.0), 2.0, 40)
+    c = bpy.data.cameras.new("c"); cam = bpy.data.objects.new("c", c); bpy.context.collection.objects.link(cam); cam.location = (0, -11, 1.5)
+    cam.rotation_euler = (Vector((0, 0, 0.72)) - cam.location).to_track_quat("-Z", "Y").to_euler(); c.lens = 100; c.sensor_width = 1.78 / 11.03 * 100; s.camera = cam
+    r = s.render; r.resolution_x = r.resolution_y = SIZE; r.film_transparent = True; r.image_settings.file_format = "WEBP"; r.image_settings.color_mode = "RGBA"; r.image_settings.quality = 90
+    r.filepath = str(OUT / f"{name}-{part}.webp"); bpy.context.view_layer.update(); bpy.ops.render.render(write_still=True)
+    spot = lambda v: [round(k * 100, 1) for k in (lambda q: (q.x, 1 - q.y))(world_to_camera_view(s, cam, root.matrix_world @ Vector(v)))]
+    return spot((-sx, 0.12, sz)) + spot((sx, 0.12, sz)) + spot((0, 0, 0))
+
+if __name__ == "__main__":
+    OUT.mkdir(parents=True, exist_ok=True)
+    for name in SHAPES:
+        spots = [draw(name, part) for part in ("ok", "off", "left", "right")][0]
+        print(name, "shoulders", spots[:4], "feet", spots[4:])
