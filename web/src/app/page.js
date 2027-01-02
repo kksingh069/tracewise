@@ -266,7 +266,7 @@ const CODE = (
 
 export default function Home() {
   return (
-    <div className="w-full overflow-hidden">
+    <div className="w-full overflow-clip">{/* clip, not hidden: hidden would stop the sticky heading below */}
       {/* Nav */}
       <header className="relative z-10 mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-6 sm:px-10">
         <Brand />
