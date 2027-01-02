@@ -56,7 +56,7 @@ Short records of the important choices: what was decided, and why. Newest at the
 **Why:** the page appears in one go instead of seven boxes loading one by one, and each SQL function stays small and answers one question.
 
 ## 15. Prices live in code, not the database
-**Decision:** model prices are a short list in `api/src/lib/pricing.js`; the cost on the dashboard is labelled an estimate.
+**Decision:** model prices are a list in `api/src/lib/prices.js`, refreshed with `npm run prices` from LiteLLM's open price list; the cost on the dashboard is labelled an estimate.
 **Why:** prices change often and differ by provider. Free tiers cost $0, so the useful number is "what this would cost on a paid plan". Unknown models show "no price" instead of a fake $0.
 
 ## 16. Project names in addresses (slugs)

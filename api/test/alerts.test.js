@@ -19,6 +19,7 @@ const sessions = await import("../src/models/sessions.js");
 const traces = await import("../src/models/traces.js");
 const apiKeys = await import("../src/models/apiKeys.js");
 const { useMailForTests } = await import("../src/lib/mail.js");
+const { costUsd } = await import("../src/lib/pricing.js");
 const { checkWebhookUrl } = await import("../src/services/alerts.js");
 
 let pg, server, hook, base, hookUrl, cookie, viewerCookie, apiKey;
@@ -199,15 +200,19 @@ test("turning a rule off resets it; members can manage rules, viewers can't", as
 
 test("budget: warns once at 80%, once at 100%", async () => {
   await pg.sql`DELETE FROM traces`;
-  // gemini-3.8-flash: $0.30 in + $2.50 out per million tokens.
-  // One call with 100k in + 100k out = $0.03 + $0.25 = $0.28.
-  await call("PUT", "/v1/projects/career-os/budget", { budgetUsd: 1 });
+  // Prices change, so the budget is set from today's price: three calls use 84% of it.
+  const one = costUsd("gemini-3.8-flash", 100_000, 100_000);
+  const budgetUsd = Number(((one * 3) / 0.84).toFixed(2));
+  await call("PUT", "/v1/projects/career-os/budget", { budgetUsd });
   received = [];
-  await ingest(["success", "success", "success"], 100_000); // $0.84 → 84%
+  await ingest(["success", "success", "success"], 100_000); // 84%
   assert.equal(received.length, 1);
-  assert.match(received[0].text, /\*Budget 80%\* · Career OS has used 84% of its monthly budget: \$0\.84 of \$1\.00/);
+  assert.ok(
+    received[0].text.includes(`*Budget 80%* · Career OS has used 84% of its monthly budget: $${(one * 3).toFixed(2)} of $${budgetUsd.toFixed(2)}`),
+    received[0].text,
+  );
 
-  await ingest(["success"], 100_000); // $1.12 → over 100%
+  await ingest(["success"], 100_000); // 112%
   assert.equal(received.length, 2);
   assert.match(received[1].text, /\*Budget used up\* · Career OS has used its whole monthly budget/);
 
@@ -215,8 +220,8 @@ test("budget: warns once at 80%, once at 100%", async () => {
   assert.equal(received.length, 2, "no more budget messages this month");
 
   const { body } = await call("GET", "/v1/projects/career-os/alerts");
-  assert.equal(body.budget.usd, 1);
-  assert.ok(Math.abs(body.budget.spentUsd - 1.4) < 1e-9);
+  assert.equal(body.budget.usd, budgetUsd);
+  assert.ok(Math.abs(body.budget.spentUsd - one * 5) < 1e-9);
 });
 
 test("a broken webhook is recorded, not a crash", async () => {

@@ -17,6 +17,7 @@ delete process.env.GEMINI_API_KEY;
 const { setClientForTests } = await import("../src/db.js");
 const { config } = await import("../src/config.js");
 const { createApp } = await import("../src/app.js");
+const { costUsd } = await import("../src/lib/pricing.js");
 const users = await import("../src/models/users.js");
 const sessions = await import("../src/models/sessions.js");
 const apiKeys = await import("../src/models/apiKeys.js");
@@ -316,7 +317,7 @@ test("Groq is asked first to shorten and score; any Groq failure goes to Gemini"
     assert.ok(r.results.every((x) => x.ok && x.scoreReason === "groq"));
     const own = r.results.find((x) => x.model === GPT && x.variant === "original");
     assert.equal(own.text, "Groq answer");
-    assert.ok(Math.abs(own.costUsd - (20 * 0.15 + 10 * 0.6) / 1e6) < 1e-12);
+    assert.ok(Math.abs(own.costUsd - costUsd(GPT, 20, 10)) < 1e-12);
     const helper = asked.find((a) => a.body.response_format);
     assert.equal(helper.auth, "Bearer test-groq-key");
     assert.equal(helper.url, "/chat/completions");

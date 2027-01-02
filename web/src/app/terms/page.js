@@ -34,7 +34,7 @@ export default function TermsPage() {
 
       <H>No warranty</H>
       <p>
-        Tracewise is provided &quot;as is&quot;, without any warranty. Cost figures are estimates from an example price list, and Prompt Lab scores come
+        Tracewise is provided &quot;as is&quot;, without any warranty. Cost figures are estimates from a public price list, and Prompt Lab scores come
         from an AI grader; check anything important yourself. To the extent the law allows, the author isn&apos;t liable for losses from using it.
       </p>
 

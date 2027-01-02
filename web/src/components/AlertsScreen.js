@@ -229,7 +229,7 @@ function BudgetCard({ budget, canEdit, onSave }) {
           <CardTitle className="flex items-center gap-2">
             <Coins className="size-5 text-accent" aria-hidden="true" /> Monthly budget
           </CardTitle>
-          <CardDescription>A warning at 80% and again at 100%. Uses the same example prices as the Overview&apos;s cost estimate.</CardDescription>
+          <CardDescription>A warning at 80% and again at 100%. Uses the same prices as the Overview&apos;s cost estimate.</CardDescription>
         </div>
       </CardHeader>
       <div className="flex items-baseline gap-2">

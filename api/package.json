@@ -12,6 +12,7 @@
     "dev": "node --watch --env-file=.env src/index.js",
     "start": "node src/index.js",
     "migrate": "node --env-file=.env scripts/migrate.js",
+    "prices": "node scripts/updatePrices.js",
     "test": "node --test"
   },
   "dependencies": {

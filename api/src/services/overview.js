@@ -4,6 +4,7 @@
 // so the cards can say "+12% vs previous 7 days".
 import * as overview from "../models/overview.js";
 import { costUsd } from "../lib/pricing.js";
+import { PRICES_UPDATED } from "../lib/prices.js";
 import { RANGES } from "../lib/schemas.js";
 
 const rate = (part, whole) => (whole ? part / whole : 0);
@@ -44,6 +45,7 @@ export async function buildOverview(projectId, { range, tz }, now = new Date()) 
   return {
     range,
     step,
+    pricesUpdated: PRICES_UPDATED,
     from: from.toISOString(),
     to: to.toISOString(),
     summary: {

@@ -287,7 +287,8 @@ export default function OverviewScreen() {
                 ))}
               </ul>
               <p className="mt-auto text-xs leading-relaxed text-muted">
-                {compact(s.tokensIn)} tokens in · {compact(s.tokensOut)} out. What these calls would cost on a paid plan, using example rates.
+                {compact(s.tokensIn)} tokens in · {compact(s.tokensOut)} out. What these calls would cost at each company&apos;s normal price
+                {o.pricesUpdated ? `, checked ${new Date(o.pricesUpdated).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : ""}.
               </p>
             </Card>
 
