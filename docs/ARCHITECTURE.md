@@ -19,7 +19,7 @@ Tracewise has three parts: a small **SDK** inside your app, an **API** that stor
 ## How one trace flows
 
 1. Your app wraps an AI call: `trace("roadmap_draft", span => ...)`.
-2. Inside, each model it tries is wrapped in `span.attempt(model, fn)`. A 429 on Gemini 3.8 followed by a success on Gemini 3.7 becomes **two attempts** — that's how fallbacks become visible.
+2. Inside, each model it tries is wrapped in `span.attempt(model, fn)`. A 429 on Gemini 3.8 followed by a success on Gemini 3.7 becomes **two attempts** - that's how fallbacks become visible.
 3. The SDK masks emails, phone numbers and secrets, then queues the trace in memory. It **never blocks or breaks your app**: if Tracewise is down, the trace is dropped.
 4. Every few seconds the SDK sends queued traces in one batch to `POST /v1/traces` with the project's API key.
 5. The API checks the key (by its SHA-256 hash), validates the body, and inserts rows into `traces` and `attempts`.

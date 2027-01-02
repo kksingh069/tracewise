@@ -103,7 +103,7 @@ function Running({ calls }) {
       </span>
       <div className="flex-1">
         <p className="font-medium">Running {calls} answers and checking each one…</p>
-        <p className="text-sm text-muted">Usually 15–45 seconds. {s}s so far.</p>
+        <p className="text-sm text-muted">Usually 15-45 seconds. {s}s so far.</p>
       </div>
     </Card>
   );
@@ -199,7 +199,7 @@ function Results({ run, set }) {
                             className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px]", ch.pass ? "bg-ok/15 text-ok-text" : "bg-bad/15 text-bad-text")}
                           >
                             {ch.pass ? <Check className="size-3" aria-hidden="true" /> : <X className="size-3" aria-hidden="true" />}
-                            {ch.type === "judge" ? `judge ${ch.score ?? "–"}/10` : ruleText(ch)}
+                            {ch.type === "judge" ? `judge ${ch.score ?? "-"}/10` : ruleText(ch)}
                           </li>
                         ))}
                       </ul>
@@ -441,7 +441,7 @@ export default function EvalScreen() {
           )}
         </Section>
 
-        <Section n="3" title="Pass rules" hint="Every answer is checked against all of them. The AI judge scores 1–10 and passes at 7 or more." delay="0.16s">
+        <Section n="3" title="Pass rules" hint="Every answer is checked against all of them. The AI judge scores 1-10 and passes at 7 or more." delay="0.16s">
           {draft.checks.length > 0 && (
             <ul className="flex flex-col gap-2">
               {draft.checks.map((c, i) => {

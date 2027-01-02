@@ -4,7 +4,7 @@ Plain-language notes on how Tracewise works. Each phase adds a section. Read it 
 
 ---
 
-## Part 1 — The big picture
+## Part 1 - The big picture
 
 Tracewise has three parts that talk to each other:
 
@@ -27,7 +27,7 @@ Browser (web)  --HTTP-->  Backend (api)  --SQL-->  Database (Neon)
 
 ---
 
-## Part 2 — What one request looks like
+## Part 2 - What one request looks like
 
 When the status page checks the backend, this happens:
 
@@ -46,7 +46,7 @@ If anything throws an error, `api/src/middleware/errors.js` catches it and sends
 
 ---
 
-## Part 3 — Every Phase 0 file, explained
+## Part 3 - Every Phase 0 file, explained
 
 ### Backend (`api/`)
 
@@ -77,7 +77,7 @@ If anything throws an error, `api/src/middleware/errors.js` catches it and sends
 
 ---
 
-## Part 4 — Tables and migrations
+## Part 4 - Tables and migrations
 
 **A table** is like an Excel sheet: columns are fixed (`id`, `name`, `created_at`), and each row is one record.
 
@@ -117,7 +117,7 @@ Words you'll see in the SQL:
 
 ---
 
-## Part 5 — How we write SQL: the "mixed" approach
+## Part 5 - How we write SQL: the "mixed" approach
 
 We use **two kinds** of SQL, both written by us, both stored in the project.
 
@@ -151,7 +151,7 @@ Never build SQL by gluing strings: `` `... WHERE name = '${name}'` `` ❌
 
 ---
 
-## Part 6 — Secrets and `.env`
+## Part 6 - Secrets and `.env`
 
 - **Secrets** (database password, API keys) go in `.env` files, never in code.
 - `.gitignore` lists files Git must never upload; `.env` is on it.
@@ -160,7 +160,7 @@ Never build SQL by gluing strings: `` `... WHERE name = '${name}'` `` ❌
 
 ---
 
-## Part 7 — Git, GitHub and deploying
+## Part 7 - Git, GitHub and deploying
 
 ### Git and GitHub
 - **Git** saves snapshots of your code on your computer. Each snapshot is a **commit**, with a message saying what changed.
@@ -190,7 +190,7 @@ Never build SQL by gluing strings: `` `... WHERE name = '${name}'` `` ❌
 
 ---
 
-## Part 8 — Sign in, sessions, projects and API keys (Phase 1)
+## Part 8 - Sign in, sessions, projects and API keys (Phase 1)
 
 ### How "Sign in with GitHub" works (OAuth)
 OAuth lets people sign in with GitHub without ever giving us their GitHub password.
@@ -284,7 +284,7 @@ From the browser, all of these start with `/api` (e.g. `/api/v1/projects`).
 
 ---
 
-## Part 9 — Traces: sending, storing and showing them (Phases 2 + 3)
+## Part 9 - Traces: sending, storing and showing them (Phases 2 + 3)
 
 ### The journey of one trace
 
@@ -321,7 +321,7 @@ Sending 100 traces with one `INSERT` each would be 100+ trips to the database. I
 1. The whole batch goes in as one JSON parameter (still parameterised, so no SQL injection).
 2. `jsonb_to_recordset` turns that JSON into rows Postgres can read like a table.
 3. `INSERT … ON CONFLICT (id) DO NOTHING RETURNING id` saves the traces. A trace id we already have is skipped, so if the SDK retries after a timeout, nothing is stored twice (**idempotent**).
-4. A second `INSERT` in the same statement (a **data-modifying CTE**, `WITH … AS (INSERT …)`) saves the attempts — but only for traces that were really inserted.
+4. A second `INSERT` in the same statement (a **data-modifying CTE**, `WITH … AS (INSERT …)`) saves the attempts - but only for traces that were really inserted.
 
 ### Keyset pagination ("Load more")
 
@@ -334,7 +334,7 @@ ORDER BY started_at DESC, id DESC
 LIMIT 51                            -- one extra tells us if there's another page
 ```
 
-The `id` breaks ties when two traces start at the same millisecond, so nothing is skipped or repeated — a test checks exactly that.
+The `id` breaks ties when two traces start at the same millisecond, so nothing is skipped or repeated - a test checks exactly that.
 
 ### The website pieces
 
@@ -342,7 +342,7 @@ The `id` breaks ties when two traces start at the same millisecond, so nothing i
 |---|---|
 | `components/ui/*` | shadcn/ui building blocks: Button, Card, Input, Badge, Table, Tabs, AlertDialog, Skeleton |
 | `lib/utils.js` | `cn()` merges Tailwind classes; small formatters for dates, ms and numbers |
-| `app/app/projects/[id]/layout.js` | Frame shared by every project page (header, breadcrumb, tabs) — `ProjectShell` loads the project once |
+| `app/app/projects/[id]/layout.js` | Frame shared by every project page (header, breadcrumb, tabs) - `ProjectShell` loads the project once |
 | `TracesScreen.js` | The list: filters, search (waits 300 ms after you stop typing), table, Load more, demo button |
 | `TraceDetailScreen.js` | One trace: stats, the timeline (red = time lost on failed models), prompt/response tabs |
 | `ConfirmButton.js` | "Are you sure?" dialog for revoke and delete |
@@ -359,15 +359,15 @@ The `id` breaks ties when two traces start at the same millisecond, so nothing i
 
 ---
 
-## Part 10 — The Overview dashboard and stored functions (Phase 4)
+## Part 10 - The Overview dashboard and stored functions (Phase 4)
 
 ### Why stored functions here?
 
-Phase 1–3 queries fetch a few rows ("this project", "50 traces"). The dashboard is different: it must **read every trace in the last 7 days and boil them down** to a few numbers. Doing that in JavaScript means sending thousands of rows over the network first. A stored function does the counting inside Postgres, right next to the data, and sends back only the answer.
+Phase 1-3 queries fetch a few rows ("this project", "50 traces"). The dashboard is different: it must **read every trace in the last 7 days and boil them down** to a few numbers. Doing that in JavaScript means sending thousands of rows over the network first. A stored function does the counting inside Postgres, right next to the data, and sends back only the answer.
 
-They live in `api/db/migrations/003_overview.sql`, so `npm run migrate` creates them — the same way it creates tables.
+They live in `api/db/migrations/003_overview.sql`, so `npm run migrate` creates them - the same way it creates tables.
 
-### The five functions — one question each
+### The five functions - one question each
 
 | Function | Question | Answer (one row per…) |
 |---|---|---|
@@ -387,7 +387,7 @@ SELECT * FROM overview_summary(1, now() - interval '7 days', now());
 
 | Piece | Means |
 |---|---|
-| `count(*) FILTER (WHERE status = 'error')` | Count only the rows that match — several counts in one pass |
+| `count(*) FILTER (WHERE status = 'error')` | Count only the rows that match - several counts in one pass |
 | `percentile_cont(0.95) WITHIN GROUP (ORDER BY latency_ms)` | **p95**: 95% of calls were faster than this. Better than the average, which hides slow outliers |
 | `coalesce(x, 0)` | Use 0 when there are no rows (instead of NULL) |
 | `GROUP BY final_model` | One result row per model |
@@ -420,7 +420,7 @@ The chart is plain SVG, with no chart library: each point is `x = position in ti
 
 ---
 
-## Part 11 — Teams, roles, invite links and the audit log (Phase 5)
+## Part 11 - Teams, roles, invite links and the audit log (Phase 5)
 
 ### Slugs: `/career-os/traces`
 A **slug** is a name made safe for an address: lowercase, letters and numbers, dashes between words. `"Career OS!"` → `career-os`. If it's taken, the next one is `career-os-2`. Words the site already uses (`app`, `invite`, `api`…) are skipped. The API accepts either `/v1/projects/1` or `/v1/projects/career-os`.
@@ -452,7 +452,7 @@ Every route that changes something adds a row: `key.created`, `key.revoked`, `me
 
 ---
 
-## Part 12 — Alerts and budgets (Phase 6)
+## Part 12 - Alerts and budgets (Phase 6)
 
 ### A rule, in plain words
 "Tell me when the **error rate** over the **last 1 hour** goes **above 5%**, but only if there were **at least 10 calls**." That's one row in `alert_rules`: `metric`, `window_minutes`, `threshold`, `min_calls`.
@@ -480,24 +480,24 @@ Each message is saved in `alert_events` with whether the webhook accepted it.
 Each check adds up this month's estimated cost. At 80% → 🟠 warning; at 100% → 🔴 warning. `budget_level` (0 → 80 → 100) records what was already sent, so each goes out once a month, and a new month starts again from 0.
 
 ### Webhooks (where messages go)
-A webhook is a secret address that posts into a Slack or Discord channel. Tracewise only accepts real Slack/Discord addresses (otherwise our server could be tricked into calling private addresses — an attack called **SSRF**), refuses redirects, gives up after 5 seconds, and only ever shows the address masked: `hooks.slack.com/…/x7Qa`.
+A webhook is a secret address that posts into a Slack or Discord channel. Tracewise only accepts real Slack/Discord addresses (otherwise our server could be tricked into calling private addresses - an attack called **SSRF**), refuses redirects, gives up after 5 seconds, and only ever shows the address masked: `hooks.slack.com/…/x7Qa`.
 
 ---
 
-## Part 13 — Users, sessions, filters and CSV export (Phase 7)
+## Part 13 - Users, sessions, filters and CSV export (Phase 7)
 
 ### Whose users?
-Not Tracewise members — the people using **your app**. Career OS tells Tracewise who made each call with `span.setUser("usr_170")`, stored as `user_ref`. Send an id, never an email.
+Not Tracewise members - the people using **your app**. Career OS tells Tracewise who made each call with `span.setUser("usr_170")`, stored as `user_ref`. Send an id, never an email.
 
-### `project_users()` — one row per user
+### `project_users()` - one row per user
 A `GROUP BY user_ref` with counts, `FILTER (WHERE …)` for errors and fallbacks, p95, first and last seen. It also returns each user's tokens **per model** as JSON, because each model has a different price; the API multiplies them by `lib/pricing.js`.
 
-### `user_sessions()` — window functions
+### `user_sessions()` - window functions
 A session is a burst of use. The trick, step by step, for one user's calls sorted by time:
 
 | Call at | Gap since previous | `is_start` | Running sum = session |
 |---|---|---|---|
-| 10:00 | — | 1 | 1 |
+| 10:00 | - | 1 | 1 |
 | 10:05 | 5 min | 0 | 1 |
 | 10:10 | 5 min | 0 | 1 |
 | 12:10 | 2 h (> 30 min) | 1 | 2 |
@@ -507,7 +507,7 @@ A session is a burst of use. The trick, step by step, for one user's calls sorte
 - `sum(is_start) OVER (ORDER BY started_at)` is a **running total**, which numbers the sessions.
 - Then `GROUP BY` the session number gives start, end, calls and errors for each session.
 
-### `filtered_traces()` — filters written once
+### `filtered_traces()` - filters written once
 The list, the counts on the tabs and the CSV export all call `filtered_traces(project, '{"user":"usr_1","minMs":3000}')`. Each filter is `(f->>'key' IS NULL OR column = f->>'key')`: a missing key means "don't filter on this". Postgres copies (inlines) this small function into the query that calls it, so indexes still work.
 
 ### Filters in the address
@@ -522,7 +522,7 @@ The list, the counts on the tabs and the CSV export all call `filtered_traces(pr
 
 ---
 
-## Part 14 — Open to everyone: Google sign-in, docs and onboarding (Phase 8)
+## Part 14 - Open to everyone: Google sign-in, docs and onboarding (Phase 8)
 
 ### Who can use Tracewise?
 Anyone. Signing in (GitHub or Google) is only how a person gets into the **dashboard**. Their app connects with an **API key**, so where the app's code lives (GitHub, Bitbucket, a laptop) never matters.
@@ -557,7 +557,7 @@ Step 2 checks "verified" on purpose: an unverified email could be anyone's.
 ### Getting started guide
 An empty project shows three steps: **create a key** (right there, shown once), **copy the code** (JavaScript or plain HTTP for any language), and **wait for the first trace**, which checks every 4 seconds and opens the dashboard by itself when it arrives.
 
-## Part 15 — Prompts: versions, the Lab and evals (Phase 9)
+## Part 15 - Prompts: versions, the Lab and evals (Phase 9)
 
 ### Three questions, three pages
 | Page | Question it answers | Where the data comes from |
@@ -571,7 +571,7 @@ An empty project shows three steps: **create a key** (right there, shown once), 
 your prompt ─► count tokens on each model (Google's free countTokens)
             └► helper model: "what kind of job is this? write it shorter" ─► count again
    test on? ─► run original + shorter on every model (6 calls for 3 models)
-            └► grader scores every answer 1–10, answers shuffled as A, B, C…
+            └► grader scores every answer 1-10, answers shuffled as A, B, C…
             └► pick = cheapest answer within 1 point of the best score
 ```
 - **Why count with Google?** Each model splits text into tokens its own way. Guessing (≈ 4 characters per token) is shown while you type; the real number comes from Google.
@@ -625,7 +625,7 @@ Each project picks 7, 30 or 90 days. Every night `/cron/daily` checks alerts, th
 | **Redaction** | Masking private data before it is stored or sent |
 | **Skeleton** | A grey shimmering placeholder shown while data loads |
 | **Stored function** | A named SQL query saved inside the database, called like `SELECT * FROM overview_summary(...)` |
-| **p95** | The time 95% of calls were faster than — shows the slow tail the average hides |
+| **p95** | The time 95% of calls were faster than - shows the slow tail the average hides |
 | **Slug** | A name made safe for an address: "Career OS" → `career-os` |
 | **Role** | What someone may do in a project: owner, member or viewer |
 | **Audit log** | A permanent list of who changed what, and when |
@@ -645,7 +645,7 @@ Each project picks 7, 30 or 90 days. Every night `/cron/daily` checks alerts, th
 | **Reverse proxy / rewrite** | Forwarding a request from one address to another behind the scenes |
 | **Commit / push / pull** | Save a snapshot / send it to GitHub / get new snapshots from GitHub |
 
-## Part 16 — Ready to show: Python SDK, case study, README (Phase 11)
+## Part 16 - Ready to show: Python SDK, case study, README (Phase 11)
 
 **Python SDK.** It does the same job as the JavaScript one. `with tw.trace("name") as span:` starts a record, `span.attempt(model, fn)` wraps each model you try, and a background thread sends the records in batches, so your code never waits. It uses only Python's standard library, so installing it pulls in nothing else.
 
@@ -657,7 +657,7 @@ Each project picks 7, 30 or 90 days. Every night `/cron/daily` checks alerts, th
 
 **In one line:** Phase 11 didn't add features; it made Tracewise easy to understand, try and trust.
 
-## Part 17 — The admin page (Phase 12)
+## Part 17 - The admin page (Phase 12)
 
 **What it is.** A page at `/app/admin` that shows the person running Tracewise how it's used: how many people signed up (and when), who came back this week, GitHub vs Google sign-ins, and how many projects and traces each account has.
 

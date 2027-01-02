@@ -1,4 +1,4 @@
-// SQL for the users of YOUR app (user_ref on traces) — not Tracewise members.
+// SQL for the users of YOUR app (user_ref on traces) - not Tracewise members.
 // The grouping is done by the stored functions in migration 006.
 import { sql } from "../db.js";
 

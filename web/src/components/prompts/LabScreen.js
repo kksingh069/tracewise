@@ -72,7 +72,7 @@ function Working({ test, models }) {
         </span>
         <div>
           <CardTitle>Working on it…</CardTitle>
-          <CardDescription className="mt-1">{test ? "Testing takes 10–30 seconds." : "A few seconds."} {Math.floor(elapsed / 1000)}s so far.</CardDescription>
+          <CardDescription className="mt-1">{test ? "Testing takes 10-30 seconds." : "A few seconds."} {Math.floor(elapsed / 1000)}s so far.</CardDescription>
         </div>
       </div>
       <ol className="flex flex-col gap-2.5">

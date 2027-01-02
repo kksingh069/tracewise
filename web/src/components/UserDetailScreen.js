@@ -1,6 +1,6 @@
 "use client";
 
-// "/<project>/users/<userRef>": one user of your app — totals, their sessions, their latest calls.
+// "/<project>/users/<userRef>": one user of your app - totals, their sessions, their latest calls.
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -161,7 +161,7 @@ export default function UserDetailScreen() {
                   <span className="font-mono text-xs text-muted">{formatTime(t.started_at)}</span>
                   <span className="truncate font-mono font-medium">{t.name}</span>
                   <StatusBadge status={t.status} />
-                  <span className="hidden truncate font-mono text-muted sm:block">{t.final_model || "—"}</span>
+                  <span className="hidden truncate font-mono text-muted sm:block">{t.final_model || "-"}</span>
                   <span className="hidden text-right font-mono sm:block">{formatMs(t.latency_ms)}</span>
                 </Link>
               ))}

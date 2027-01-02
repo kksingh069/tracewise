@@ -1,7 +1,7 @@
 // Checks a project's alert rules and budget, and sends notifications.
 //
 // When does it run?
-//   • after your app sends traces (at most once a minute per project — see claim_due_alert_rules)
+//   • after your app sends traces (at most once a minute per project - see claim_due_alert_rules)
 //   • when someone clicks "Check now"
 //   • once a day from Vercel's scheduler (GET /cron/alerts), so budgets are checked even on quiet days
 //
@@ -26,7 +26,7 @@ export const METRICS = {
 };
 
 export function formatValue(metric, v) {
-  if (v == null) return "—";
+  if (v == null) return "-";
   if (metric === "error_rate" || metric === "fallback_rate") return `${Math.round(v * 10) / 10}%`;
   if (metric === "p95_ms") return v >= 1000 ? `${(v / 1000).toFixed(1)}s` : `${Math.round(v)}ms`;
   if (metric === "cost_usd") return `$${Number(v).toFixed(2)}`;

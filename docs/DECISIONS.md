@@ -8,7 +8,7 @@ Short records of the important choices: what was decided, and why. Newest at the
 ## 2. Plain SQL, no ORM
 **Decision:** queries are written by hand with Neon's `sql` tagged template, one model file per table.
 **Why:** every query is visible and easy to tune; no ORM to learn or fight. The tagged template sends values as parameters, so it's safe from SQL injection.
-**Trade-off:** no auto-generated types or migrations — migrations are hand-written numbered `.sql` files.
+**Trade-off:** no auto-generated types or migrations - migrations are hand-written numbered `.sql` files.
 
 ## 3. Separate backend and frontend
 **Decision:** `api/` (Express) and `web/` (Next.js) are two apps.
@@ -105,7 +105,7 @@ Short records of the important choices: what was decided, and why. Newest at the
 
 ## 27. The landing page says only what's true
 **Decision:** features that aren't built yet (evals) aren't on the landing page; the product picture is labelled "Example dashboard".
-**Why:** it's a portfolio piece read by recruiters — every claim should hold up when they click around.
+**Why:** it's a portfolio piece read by recruiters - every claim should hold up when they click around.
 
 ## 28. The Lab tests models instead of guessing
 **Decision:** "which model is best" is answered by running the prompt and scoring the answers, not by rules alone. Without testing, the suggestion is clearly labelled "not tested yet".

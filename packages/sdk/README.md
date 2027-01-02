@@ -1,6 +1,6 @@
 # tracewise-js
 
-Send every AI call — prompt, response, latency, tokens and **every fallback between models** — to [Tracewise](https://tracewise-web.vercel.app).
+Send every AI call - prompt, response, latency, tokens and **every fallback between models** - to [Tracewise](https://tracewise-web.vercel.app).
 
 - **Never slows your app:** traces are queued and sent in the background, in batches.
 - **Never breaks your app:** if Tracewise is down, traces are dropped. Your errors and results are unchanged.
@@ -59,7 +59,7 @@ return Response.json(result);
 
 | Option | Default | Meaning |
 |---|---|---|
-| `apiKey` | — | Your project's key (`tw_live_…`). Without it the SDK does nothing. |
+| `apiKey` | - | Your project's key (`tw_live_…`). Without it the SDK does nothing. |
 | `endpoint` | `https://tracewise-api-ten.vercel.app` | Where to send traces |
 | `flushIntervalMs` | `2000` | Send queued traces at least this often |
 | `maxBatch` | `50` | …or as soon as this many are queued |
@@ -74,7 +74,7 @@ return Response.json(result);
 
 ## Other languages
 
-No SDK for your language yet? Send traces with any HTTP client — see [the HTTP API](https://tracewise-web.vercel.app/docs#http).
+No SDK for your language yet? Send traces with any HTTP client - see [the HTTP API](https://tracewise-web.vercel.app/docs#http).
 
 ## License
 

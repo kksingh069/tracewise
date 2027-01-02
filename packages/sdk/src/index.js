@@ -1,4 +1,4 @@
-// tracewise-js — send every AI call to Tracewise.
+// tracewise-js - send every AI call to Tracewise.
 //
 //   import { createTracewise } from "tracewise-js";
 //   const tw = createTracewise({ apiKey: process.env.TRACEWISE_API_KEY });
@@ -55,7 +55,7 @@ export function createTracewise(options = {}) {
   const endpoint = String(cfg.endpoint).replace(/\/$/, "");
   const enabled = cfg.enabled && Boolean(cfg.apiKey);
   const log = (...args) => cfg.debug && console.warn("[tracewise]", ...args);
-  if (!enabled) log("disabled (no apiKey) — traces will not be sent");
+  if (!enabled) log("disabled (no apiKey) - traces will not be sent");
 
   let queue = [];
   let timer = null;
@@ -124,7 +124,7 @@ export function createTracewise(options = {}) {
   }
 
   // Sends everything queued now. Await it at the end of a serverless request
-  // (e.g. on Vercel) — the function may be frozen as soon as it responds.
+  // (e.g. on Vercel) - the function may be frozen as soon as it responds.
   function flush() {
     if (timer) {
       clearTimeout(timer);

@@ -245,7 +245,7 @@ function PeopleTable({ users, me }) {
                   <TableCell>
                     <span className="flex items-center gap-2">
                       <span className={cn("rounded-full px-2.5 py-1 text-[11px] font-medium", s.cls)}>{s.label}</span>
-                      <span className="text-xs text-muted">{u.last_seen_at ? ago(u.last_seen_at) : "—"}</span>
+                      <span className="text-xs text-muted">{u.last_seen_at ? ago(u.last_seen_at) : "-"}</span>
                     </span>
                   </TableCell>
                   <TableCell className="text-right font-mono">

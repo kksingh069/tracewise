@@ -54,7 +54,7 @@ export function loginFromEmail(email) {
 }
 
 // Google sign-in. Same order as GitHub. Only a VERIFIED Google email may link to an
-// existing account — otherwise someone could claim your email and get into your projects.
+// existing account - otherwise someone could claim your email and get into your projects.
 export async function upsertFromGoogle({ googleId, email, emailVerified, name, avatarUrl }) {
   const [known] = await sql`
     UPDATE users SET name = COALESCE(${name}, users.name), avatar_url = COALESCE(${avatarUrl}, users.avatar_url)

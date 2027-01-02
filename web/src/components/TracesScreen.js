@@ -225,20 +225,20 @@ export default function TracesScreen() {
                           {t.prompt_version && <span className="ml-2 rounded-md bg-card-2 px-1.5 py-0.5 font-mono text-[11px] text-muted">{t.prompt_version}</span>}
                         </TableCell>
                         <TableCell><StatusBadge status={t.status} /></TableCell>
-                        <TableCell className="font-mono text-xs">{t.final_model || <span className="text-muted">—</span>}</TableCell>
+                        <TableCell className="font-mono text-xs">{t.final_model || <span className="text-muted">-</span>}</TableCell>
                         <TableCell className="font-mono text-xs">
                           {t.user_ref ? (
                             <Link href={`/${project.slug}/users/${encodeURIComponent(t.user_ref)}`} className="text-muted hover:text-accent" onClick={(e) => e.stopPropagation()}>
                               {t.user_ref}
                             </Link>
                           ) : (
-                            <span className="text-muted">—</span>
+                            <span className="text-muted">-</span>
                           )}
                         </TableCell>
                         <TableCell><AttemptDots count={t.attempt_count} status={t.status} /></TableCell>
                         <TableCell className="text-right font-mono">{formatMs(t.latency_ms)}</TableCell>
                         <TableCell className="text-right font-mono text-muted">
-                          {t.tokens_in != null ? formatNumber((t.tokens_in || 0) + (t.tokens_out || 0)) : "—"}
+                          {t.tokens_in != null ? formatNumber((t.tokens_in || 0) + (t.tokens_out || 0)) : "-"}
                         </TableCell>
                         <TableCell className="w-8 pr-4 text-right">
                           <ChevronRight className="inline size-4 text-muted transition group-hover:translate-x-0.5 group-hover:text-text" aria-hidden="true" />

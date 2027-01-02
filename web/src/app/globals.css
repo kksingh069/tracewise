@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Tracewise theme — same colours as the design canvas.
+/* Tracewise theme - same colours as the design canvas.
    Dark is the default; add class "light" on <html> for the light theme. */
 :root {
   --bg: #070707;
@@ -126,7 +126,7 @@ body {
 /* ---- Edge highlight (from the Outcrowd reference) ----
    A thin light line on the top-left edge that fades out towards the right and bottom,
    as if lit from the top-left. It's a 1px gradient "border" drawn by ::before and cut
-   out with a mask, so only the edge shows — not a shadow. Sits on top of border-line. */
+   out with a mask, so only the edge shows - not a shadow. Sits on top of border-line. */
 /* In the "components" layer, so Tailwind's own classes (absolute, sticky, fixed) win:
    a floating chip or the sticky sidebar keeps its position and still gets the edge. */
 @layer components {
@@ -210,6 +210,43 @@ pre::-webkit-scrollbar-thumb, .tw-card ::-webkit-scrollbar-thumb { border-width:
 @media (prefers-reduced-motion: reduce) {
   .tw-word, .tw-float, .tw-marquee, .tw-reveal, .tw-line-fill { animation: none !important; }
 }
+
+/* Small stories inside the home page cards. InView.js writes data-motion on the card:
+   "wait" before you reach it, "play" once you do. --i puts the pieces in order. */
+@keyframes tw-grow-right { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes tw-grow-upward { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes tw-appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes tw-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.tw-grow-x { transform-origin: left; }
+.tw-grow-up { position: relative; transform-origin: bottom; }
+.tw-glide { transition: left 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), top 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s ease; }
+.tw-chart-fill, .tw-marker { animation: tw-fade 0.8s ease 2.2s both; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="wait"] :is(.tw-grow-x, .tw-grow-up, .tw-appear, .tw-type) { visibility: hidden; }
+  [data-motion="play"] .tw-grow-x { animation: tw-grow-right 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 0.07s) both; }
+  [data-motion="play"] .tw-grow-up { animation: tw-grow-upward 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 0.05s) both; }
+  [data-motion="play"] .tw-appear { animation: tw-appear 0.5s ease calc(var(--i, 0) * 0.07s) both; }
+  [data-motion="play"] .tw-type { animation: tw-type 1.1s steps(24) 0.2s both; }
+}
+@media (prefers-reduced-motion: reduce) { .tw-glide, .tw-chart-fill, .tw-marker { transition: none; animation: none; } }
+
+/* The crossed-out choice in the case study: the line draws itself when you reach it. */
+.tw-strike { text-decoration: none; background: linear-gradient(var(--accent), var(--accent)) 0 56% / 100% 1.5px no-repeat; }
+@keyframes tw-strike { from { background-size: 0 1.5px; } to { background-size: 100% 1.5px; } }
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="wait"] .tw-strike { background-size: 0 1.5px; }
+  [data-motion="play"] .tw-strike { animation: tw-strike 0.7s cubic-bezier(0.6, 0, 0.2, 1) 0.25s both; }
+}
+
+/* The limit slider: a thin line and one round handle. */
+.tw-range { appearance: none; height: 28px; background: transparent; cursor: grab; color: inherit; }
+.tw-range:active { cursor: grabbing; }
+.tw-range::-webkit-slider-runnable-track { height: 4px; border-radius: 99px; background: color-mix(in oklab, currentColor 20%, transparent); }
+.tw-range::-moz-range-track { height: 4px; border-radius: 99px; background: color-mix(in oklab, currentColor 20%, transparent); }
+.tw-range::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; margin-top: -10px; border-radius: 99px; background: var(--accent); border: 4px solid var(--pill); box-shadow: 0 0 0 1px color-mix(in oklab, currentColor 25%, transparent); transition: scale 0.2s ease; }
+.tw-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 99px; background: var(--accent); border: 4px solid var(--pill); }
+.tw-range:is(:hover, :focus-visible)::-webkit-slider-thumb { scale: 1.15; }
+.tw-range:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
 
 /* Click feedback ------------------------------------------------------------ */
 /* Top bar: grows to ~85% while busy, then fills and fades when done. */

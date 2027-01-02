@@ -49,7 +49,7 @@ before(async () => {
   const [{ id }] = (await pg.sql`SELECT id FROM projects`).rows;
 
   await traces.insertBatch(id, [
-    // usr_1: two sessions — three calls 5 min apart, then a 2-hour gap, then two more.
+    // usr_1: two sessions - three calls 5 min apart, then a 2-hour gap, then two more.
     t(300, { userRef: "usr_1" }),
     t(295, { userRef: "usr_1", status: "error", finalModel: null, tokensIn: null, tokensOut: null, error: "=HYPERLINK(\"x\")" }),
     t(290, { userRef: "usr_1", name: "task_split", promptVersion: "planner v2" }),
@@ -95,7 +95,7 @@ test("sessions: a gap of more than 30 minutes starts a new one", async () => {
   assert.equal((await call("/v1/projects/career-os/users/nobody")).status, 404);
 });
 
-test("filters: model, user, version, name, tag, slowness, dates — and they combine", async () => {
+test("filters: model, user, version, name, tag, slowness, dates - and they combine", async () => {
   const list = async (qs) => (await call(`/v1/projects/career-os/traces?${qs}`)).body;
   assert.equal((await list("model=gemini-3.7-flash")).traces.length, 1);
   assert.equal((await list("user=usr_1")).traces.length, 5);

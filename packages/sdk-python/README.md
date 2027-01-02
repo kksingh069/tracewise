@@ -71,7 +71,7 @@ Queued traces are sent at exit automatically. In a serverless function (AWS Lamb
 
 | Option | Default | What it does |
 |---|---|---|
-| `api_key` | — | Your project's key. Without it, nothing is sent (handy in tests). |
+| `api_key` | - | Your project's key. Without it, nothing is sent (handy in tests). |
 | `endpoint` | `https://tracewise-api-ten.vercel.app` | Where traces go. Change it if you run Tracewise yourself. |
 | `flush_interval` | `2.0` | Send queued traces at least this often (seconds). |
 | `max_batch` | `50` | …or as soon as this many are waiting. |

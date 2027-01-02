@@ -1,7 +1,7 @@
 import { H, LegalPage, List } from "@/components/LegalPage";
 
 export const metadata = {
-  title: "Privacy — Tracewise",
+  title: "Privacy - Tracewise",
   description: "What Tracewise stores, why, and how to delete it.",
 };
 

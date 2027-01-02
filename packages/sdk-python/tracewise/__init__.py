@@ -1,4 +1,4 @@
-"""tracewise — send every AI call to Tracewise. See README.md."""
+"""tracewise - send every AI call to Tracewise. See README.md."""
 from .client import Span, Tracewise, classify
 from .redact import redact, redact_text
 

@@ -7,7 +7,7 @@ import DocsNav from "@/components/DocsNav";
 // "/docs": the public documentation. Everything a new user needs to connect an app.
 
 export const metadata = {
-  title: "Docs — Tracewise",
+  title: "Docs - Tracewise",
   description: "How to connect your app to Tracewise, step by step, in simple words.",
 };
 
@@ -176,7 +176,7 @@ export default function DocsPage() {
             records are lost and your app carries on as normal.
           </P>
           <Code title="Terminal">npm install tracewise-js</Code>
-          <Code title="Wrap a call — and every model you try">{`import { createTracewise } from "tracewise-js";
+          <Code title="Wrap a call - and every model you try">{`import { createTracewise } from "tracewise-js";
 
 const tw = createTracewise({ apiKey: process.env.TRACEWISE_API_KEY });
 
@@ -191,7 +191,7 @@ const plan = await tw.trace("roadmap_draft", async (span) => {
         tokens: (res) => ({ input: res.usage?.input, output: res.usage?.output }),
       });
     } catch {
-      // this model failed — the loop tries the next one
+      // this model failed - the loop tries the next one
     }
   }
   throw new Error("All models failed");
@@ -203,7 +203,7 @@ const plan = await tw.trace("roadmap_draft", async (span) => {
           <Table
             head={["Option", "Default", "What it does"]}
             rows={[
-              ["apiKey", "—", "Your project's key. Without it, the SDK simply does nothing, which is useful in tests."],
+              ["apiKey", "-", "Your project's key. Without it, the SDK simply does nothing, which is useful in tests."],
               ["endpoint", API, "Where traces go. Change it if you run Tracewise yourself."],
               ["flushIntervalMs", "2000", "How often to send the waiting records (2000 = every 2 seconds)."],
               ["maxBatch", "50", "Send straight away once this many are waiting."],

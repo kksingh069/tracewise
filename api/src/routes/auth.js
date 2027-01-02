@@ -54,7 +54,7 @@ async function devLogin(req, res) {
   if (!LOOPBACK.has(req.socket.remoteAddress)) return backToWeb(res, "/?error=login_failed");
   const user = await users.findByLogin(config.devLoginAs);
   if (!user) {
-    console.error(`DEV_LOGIN_AS="${config.devLoginAs}" — no such user. Sign in once on the live site first.`);
+    console.error(`DEV_LOGIN_AS="${config.devLoginAs}" - no such user. Sign in once on the live site first.`);
     return backToWeb(res, "/?error=login_failed");
   }
   const sessionToken = await sessions.create(user.id, config.session.days);
@@ -103,7 +103,7 @@ authRouter.get("/github", (req, res, next) => {
     return backToWeb(res, "/?error=login_not_configured");
   }
   // `state` is a random value we also keep in a cookie. When GitHub sends the person
-  // back, both must match — proof the sign-in was started here, not by another site.
+  // back, both must match - proof the sign-in was started here, not by another site.
   const state = randomToken(16);
   res.cookie(STATE_COOKIE, state, cookieOptions(10 * 60 * 1000));
   res.redirect(302, github.authorizeUrl(state));

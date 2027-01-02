@@ -6,6 +6,10 @@ import SignInButton from "@/components/SignInButton";
 import SignInNotice from "@/components/SignInNotice";
 import ThemeToggle from "@/components/ThemeToggle";
 import ApiStatus from "@/components/ApiStatus";
+import CountUp from "@/components/home/CountUp";
+import InView from "@/components/home/InView";
+import LimitPicker from "@/components/home/LimitPicker";
+import LiveDashboard from "@/components/home/LiveDashboard";
 
 // The public home page, from the design ("Landing" screen).
 // Everything here describes what Tracewise really does today.
@@ -17,23 +21,23 @@ const WORKS_WITH = ["Gemini", "Groq", "OpenAI", "Anthropic", "Ollama", "LangChai
 // actually see at that point, not an icon.
 function KeyVisual() {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-card-2 p-4">
+    <InView className="flex flex-col gap-3 rounded-2xl border border-line bg-card-2 p-4">
       <div className="flex items-center justify-between text-xs text-muted">
         <span>Career OS · API key</span>
         <span className="rounded-full bg-accent/15 px-2 py-0.5 text-accent">shown once</span>
       </div>
       <div className="flex items-center gap-2 overflow-hidden rounded-xl border border-dashed border-accent/50 bg-card px-3 py-2.5 font-mono text-[13px]">
         <KeyRound className="size-4 flex-none text-accent" aria-hidden="true" />
-        <span className="truncate">tw_live_<span className="text-muted">••••••••••••••</span>8f2a</span>
+        <span className="tw-type truncate">tw_live_<span className="text-muted">••••••••••••••</span>8f2a</span>
       </div>
       <span className="font-mono text-[11px] text-muted">TRACEWISE_API_KEY=… → your app&apos;s .env</span>
-    </div>
+    </InView>
   );
 }
 
 function FallbackVisual() {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-card-2 p-4">
+    <InView className="flex flex-col gap-3 rounded-2xl border border-line bg-card-2 p-4">
       <div className="flex items-center justify-between text-xs">
         <span className="font-mono">roadmap_draft</span>
         <span className="rounded-full bg-accent/15 px-2 py-0.5 font-medium text-accent">fallback · 2.4s</span>
@@ -43,13 +47,13 @@ function FallbackVisual() {
         <div className="grid grid-cols-[4.5rem_1fr] sm:grid-cols-[5.5rem_1fr] items-center gap-3">
           <span className="text-muted">3.8 Flash</span>
           <span className="relative h-5 rounded-md bg-card">
-            <span className="tw-reveal absolute inset-y-0 left-0 flex w-[18%] min-w-9 items-center justify-center rounded-md bg-bad/80 text-[10px] text-white">429</span>
+            <span style={{ "--i": 0 }} className="tw-grow-x absolute inset-y-0 left-0 flex w-[18%] min-w-9 items-center justify-center rounded-md bg-bad/80 text-[10px] text-white">429</span>
           </span>
         </div>
         <div className="grid grid-cols-[4.5rem_1fr] sm:grid-cols-[5.5rem_1fr] items-center gap-3">
           <span className="text-muted">3.7 Flash</span>
           <span className="relative h-5 rounded-md bg-card">
-            <span className="tw-reveal absolute inset-y-0 left-[calc(18%+3px)] flex w-[calc(82%-3px)] items-center justify-end rounded-md bg-ok/80 pr-1.5 text-[10px] text-black">200 · 2.1s</span>
+            <span style={{ "--i": 7 }} className="tw-grow-x absolute inset-y-0 left-[calc(18%+3px)] flex w-[calc(82%-3px)] items-center justify-end rounded-md bg-ok/80 pr-1.5 text-[10px] text-black">200 · 2.1s</span>
           </span>
         </div>
         <div className="grid grid-cols-[4.5rem_1fr] sm:grid-cols-[5.5rem_1fr] gap-3 text-muted">
@@ -58,19 +62,19 @@ function FallbackVisual() {
         </div>
       </div>
       <span className="text-[11px] text-muted">Most logs just say &quot;success&quot; here. Tracewise also shows the first model that failed.</span>
-    </div>
+    </InView>
   );
 }
 
 function AlertVisual() {
   return (
-    <div className="flex flex-col gap-2 rounded-2xl border border-line bg-card-2 p-4">
+    <InView className="flex flex-col gap-2 rounded-2xl border border-line bg-card-2 p-4">
       <div className="flex items-center gap-2 text-xs text-muted">
         <span className="flex size-5 items-center justify-center rounded bg-[#4a154b] text-[10px] font-bold text-white">#</span>
         <span>ai-alerts · Slack</span>
         <span className="ml-auto">2:14 PM</span>
       </div>
-      <div className="flex gap-3 rounded-xl bg-card p-3">
+      <div className="tw-appear flex gap-3 rounded-xl bg-card p-3">
         <span className="flex size-8 flex-none items-center justify-center rounded-lg bg-accent text-accent-ink">
           <Bell className="size-4" aria-hidden="true" />
         </span>
@@ -82,7 +86,7 @@ function AlertVisual() {
             <span className="font-semibold">Many fallbacks · Career OS</span>
           </span>
           <span className="text-muted">Fallback rate is <strong className="text-text">22%</strong> over the last hour (limit 20%).</span>
-          <span className="mt-1 flex flex-wrap items-center gap-2 border-t border-line pt-2 text-[11px] text-muted">
+          <span style={{ "--i": 16 }} className="tw-appear mt-1 flex flex-wrap items-center gap-2 border-t border-line pt-2 text-[11px] text-muted">
             <span className="inline-flex items-center gap-1 rounded-md border border-ok/40 bg-ok/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-ok-text uppercase">
               <CircleCheck className="size-3" aria-hidden="true" /> Resolved
             </span>
@@ -91,22 +95,22 @@ function AlertVisual() {
         </div>
       </div>
       <span className="text-[11px] text-muted">One message when it breaks, one when it&apos;s fine again. That&apos;s all.</span>
-    </div>
+    </InView>
   );
 }
 
 function LabVisual() {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-card-2 p-4">
+    <InView className="flex flex-col gap-3 rounded-2xl border border-line bg-card-2 p-4">
       <div className="flex items-center justify-between text-xs text-muted">
         <span className="inline-flex items-center gap-1.5"><FlaskConical className="size-3.5 text-accent" aria-hidden="true" /> Prompt Lab</span>
         <span className="rounded-full bg-ok/15 px-2 py-0.5 font-mono text-ok-text">−53% tokens</span>
       </div>
       <div className="flex flex-col gap-1.5 font-mono text-[11px]">
-        <div className="flex items-center gap-2"><span className="w-10 text-muted">before</span><span className="h-2 flex-1 rounded-full bg-muted/30" /><span className="w-6 text-right">59</span></div>
-        <div className="flex items-center gap-2"><span className="w-10 text-muted">after</span><span className="h-2 w-[47%] rounded-full bg-accent" /><span className="flex-1" /><span className="w-6 text-right">28</span></div>
+        <div className="flex items-center gap-2"><span className="w-10 text-muted">before</span><span className="tw-grow-x h-2 flex-1 rounded-full bg-muted/30" /><span className="w-6 text-right">59</span></div>
+        <div className="flex items-center gap-2"><span className="w-10 text-muted">after</span><span style={{ "--i": 7 }} className="tw-grow-x h-2 w-[47%] rounded-full bg-accent" /><span className="flex-1" /><span className="w-6 text-right">28</span></div>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card p-3">
+      <div style={{ "--i": 14 }} className="tw-appear flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card p-3">
         <div className="flex flex-col">
           <span className="text-[11px] text-muted">Best value, tested</span>
           <span className="text-lg font-semibold tracking-tight whitespace-nowrap">3.5 Flash-Lite</span>
@@ -117,7 +121,7 @@ function LabVisual() {
         </div>
       </div>
       <span className="text-[11px] text-muted">Example result. Another AI marks the answers without knowing who wrote them. The cheapest good one wins.</span>
-    </div>
+    </InView>
   );
 }
 
@@ -127,7 +131,7 @@ const HOURS = [[6, 0], [7, 0], [5, 0], [8, 0], [7, 1], [9, 6], [10, 8], [8, 7], 
 
 function ReportVisual() {
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-line bg-card-2 p-5">
+    <InView className="flex flex-col gap-4 rounded-2xl border border-line bg-card-2 p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <span className="max-w-sm text-xl leading-tight font-semibold tracking-[-0.02em]">It started with a new prompt version: v4</span>
         <span className="inline-flex items-center gap-2 rounded-xl bg-accent/15 px-3 py-1.5 text-[13px] font-medium text-accent">
@@ -137,7 +141,7 @@ function ReportVisual() {
       <div className="flex flex-col gap-1.5">
         <div className="flex h-16 items-end gap-1" role="img" aria-label="Example: almost no failed calls, then most of them fail after version 4">
           {HOURS.map(([calls, bad], i) => (
-            <span key={i} className="flex h-full flex-1 flex-col justify-end overflow-hidden rounded-t">
+            <span key={i} style={{ "--i": i * 1.5 }} className="tw-grow-up flex h-full flex-1 flex-col justify-end overflow-hidden rounded-t">
               <span className="bg-muted/35" style={{ height: `${(calls - bad) * 10}%` }} />
               <span className="bg-bad" style={{ height: `${bad * 10}%` }} />
             </span>
@@ -148,8 +152,8 @@ function ReportVisual() {
           <span className="text-accent">v4</span>
         </div>
       </div>
-      <p className="border-l-2 border-line pl-3 text-[13px] text-muted">30 of 43 calls with this version failed. It wasn&apos;t used in the 7 days before.</p>
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card p-3 text-[13px]">
+      <p style={{ "--i": 16 }} className="tw-appear border-l-2 border-line pl-3 text-[13px] text-muted">30 of 43 calls with this version failed. It wasn&apos;t used in the 7 days before.</p>
+      <div style={{ "--i": 22 }} className="tw-appear flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card p-3 text-[13px]">
         <span className="inline-flex items-center gap-2"><CircleCheck className="size-4 text-ok-text" aria-hidden="true" /> Better prompt, tested on your real calls</span>
         <span className="flex gap-2 font-mono text-xs whitespace-nowrap">
           <span className="rounded-lg border border-line px-2 py-1 text-muted">old 1/4</span>
@@ -157,7 +161,7 @@ function ReportVisual() {
         </span>
       </div>
       <span className="text-[11px] text-muted">Example report.</span>
-    </div>
+    </InView>
   );
 }
 
@@ -169,9 +173,9 @@ const STEPS = [
 ];
 
 const NUMBERS = [
-  { n: "₹0", t: "What it costs you. Tracewise itself runs on free plans, and there is no card to add." },
-  { n: "5", t: "Minutes, roughly, from signing in to seeing your first call. Your AI keys stay with you." },
-  { n: "100%", t: "Open source. You can read all the code, or run it on your own server." },
+  { n: 0, from: 0, before: "₹", t: "What it costs you. Tracewise itself runs on free plans, and there is no card to add." },
+  { n: 5, from: 0, t: "Minutes, roughly, from signing in to seeing your first call. Your AI keys stay with you." },
+  { n: 100, from: 0, after: "%", t: "Open source. You can read all the code, or run it on your own server." },
 ];
 
 function Word({ children, delay, pill = false }) {
@@ -182,57 +186,13 @@ function Word({ children, delay, pill = false }) {
   );
 }
 
-// A static picture of the dashboard (made with HTML, not a screenshot), clearly labelled as an example.
+// A small dashboard to play with, clearly labelled as an example.
 function ProductShot() {
   return (
     <div className="tw-rise relative mx-auto mt-16 max-w-5xl" style={{ animationDelay: "0.9s" }}>
       <div className="tw-edge tw-sheen rounded-[36px] border border-line bg-card p-3 shadow-[0_60px_120px_-50px_rgba(0,0,0,0.7)] sm:p-3.5">
-        <div className="grid gap-3.5 md:grid-cols-[4fr_8fr]">
-          <div className="flex flex-col gap-3.5">
-            <div className="tw-edge flex flex-col gap-3.5 rounded-2xl border border-line bg-card-2 p-5">
-              <span className="flex justify-between text-sm text-muted">
-                AI calls · 7 days
-                <span className="flex items-center gap-1.5 text-ok-text">
-                  <span className="tw-live size-[7px] rounded-full bg-ok" /> Live
-                </span>
-              </span>
-              <span className="font-mono text-5xl font-medium tracking-[-0.024em]">1,284</span>
-              <span aria-hidden="true" className="flex gap-[3px]">
-                {Array.from({ length: 30 }, (_, i) => (
-                  <span key={i} className="tw-fade-in h-[18px] flex-1 rounded-sm" style={{ background: i < 28 ? "var(--yellow)" : "var(--line)", animationDelay: `${1.1 + i * 0.02}s` }} />
-                ))}
-              </span>
-            </div>
-            <div className="grid grid-cols-2 gap-3.5">
-              <div className="tw-edge flex flex-col gap-2 rounded-2xl border border-line bg-card-2 p-4">
-                <span className="text-[13px] text-muted">Slow calls</span>
-                <span className="font-mono text-[26px]">3.8s</span>
-              </div>
-              <div className="tw-edge flex flex-col gap-2 rounded-2xl border border-line bg-card-2 p-4">
-                <span className="text-[13px] text-muted">Errors</span>
-                <span className="font-mono text-[26px] text-ok-text">1.2%</span>
-              </div>
-            </div>
-          </div>
-          <div className="tw-edge tw-on-accent flex flex-col gap-2.5 rounded-2xl bg-accent p-5 text-accent-ink">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-medium">Calls over time</span>
-              <span className="rounded-full bg-accent-ink px-2.5 py-1 font-mono text-xs text-accent">↗ 18.2%</span>
-            </div>
-            <svg viewBox="0 0 700 220" width="100%" height="200" preserveAspectRatio="none" role="img" aria-label="Example line chart of AI calls rising over a week">
-              <defs>
-                <pattern id="lp" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                  <rect width="1.2" height="7" fill="#170800" opacity=".22" />
-                </pattern>
-              </defs>
-              <path className="tw-fade-in" style={{ animationDelay: "1.4s" }} d="M0 170 C60 160 90 150 140 155 S230 120 280 128 S360 70 410 60 S480 100 520 92 S610 40 700 30 L700 220 L0 220 Z" fill="url(#lp)" />
-              <path className="tw-draw" pathLength="1" style={{ animationDelay: "1.1s" }} d="M0 170 C60 160 90 150 140 155 S230 120 280 128 S360 70 410 60 S480 100 520 92 S610 40 700 30" fill="none" stroke="#170800" strokeWidth="2.4" vectorEffect="non-scaling-stroke" />
-              <rect x="400" y="0" width="22" height="220" rx="6" fill="#fff" opacity=".28" />
-              <circle cx="410" cy="60" r="7" fill="#fff" stroke="#170800" strokeWidth="3" />
-            </svg>
-          </div>
-        </div>
-        <span className="mt-3 block text-center font-mono text-[11px] text-muted">Example dashboard</span>
+        <LiveDashboard />
+        <span className="mt-3 block text-center font-mono text-[11px] text-muted">Example dashboard · move along the chart</span>
       </div>
       {/* Floating chips, like real events in the app */}
       <div className="tw-float tw-edge absolute -bottom-8 left-2 hidden -rotate-3 items-center gap-3 rounded-2xl border border-line bg-card p-3.5 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.6)] sm:flex md:-left-12">
@@ -253,16 +213,13 @@ function ProductShot() {
   );
 }
 
-const CODE = (
-  <>
-    <span className="text-accent">import</span> {"{ createTracewise }"} <span className="text-accent">from</span> &quot;tracewise-js&quot;;
-    {"\n"}
-    <span className="text-accent">const</span> tw = createTracewise({"{ apiKey }"});
-    {"\n\n"}
-    <span className="text-accent">await</span> tw.trace(&quot;roadmap_draft&quot;, (span) =&gt;
-    {"\n  "}span.attempt(&quot;gemini-3.8-flash&quot;, () =&gt; callModel(prompt)));
-  </>
-);
+const CODE = [
+  <><span className="text-accent">import</span> {"{ createTracewise }"} <span className="text-accent">from</span> &quot;tracewise-js&quot;;</>,
+  <><span className="text-accent">const</span> tw = createTracewise({"{ apiKey }"});</>,
+  " ",
+  <><span className="text-accent">await</span> tw.trace(&quot;roadmap_draft&quot;, (span) =&gt;</>,
+  <>{"  "}span.attempt(&quot;gemini-3.8-flash&quot;, () =&gt; callModel(prompt)));</>,
+];
 
 export default function Home() {
   return (
@@ -342,7 +299,7 @@ export default function Home() {
       <section id="features" className="mx-auto flex max-w-7xl scroll-mt-10 flex-col gap-12 px-5 pt-28 sm:px-10">
         <div className="tw-reveal flex flex-wrap items-end justify-between gap-10">
           <div className="flex flex-col gap-4">
-            <span className="font-mono text-[13px] tracking-[0.08em] text-muted uppercase">01 — Product</span>
+            <span className="font-mono text-[13px] tracking-[0.08em] text-muted uppercase">01 - Product</span>
             <h2 className="max-w-3xl text-[clamp(2.5rem,6vw,4.5rem)] leading-[0.98] font-semibold tracking-[-0.036em]">Stop guessing what the AI did.</h2>
           </div>
           <p className="max-w-sm text-[17px] leading-relaxed text-muted">Free AI models often say &quot;limit reached&quot;. Your app quietly asks another one, and your user just waits longer. Here you can see it.</p>
@@ -354,32 +311,29 @@ export default function Home() {
               <span className="font-mono text-[13px] tracking-[0.08em] text-accent uppercase">Backup models</span>
               <h3 className="text-[28px] font-semibold tracking-[-0.02em]">See every model it tried, not just the answer.</h3>
             </div>
-            <div className="mt-auto flex flex-col gap-3.5">
+            <InView className="mt-auto flex flex-col gap-3.5">
               {[
-                ["gemini-3.8", "0.3s", "bg-bad", { left: "0", width: "14%" }],
-                ["gemini-3.7", "2.1s", "bg-accent", { left: "14%", right: "0" }],
+                ["gemini-3.8", "0.3s", "bg-bad", { left: "0", width: "14%", "--i": 0 }],
+                ["gemini-3.7", "2.1s", "bg-accent", { left: "14%", right: "0", "--i": 7 }],
               ].map(([model, t, color, pos]) => (
                 <div key={model} className="grid grid-cols-[110px_minmax(0,1fr)_44px] items-center gap-3.5 sm:grid-cols-[150px_minmax(0,1fr)_50px]">
                   <span className="font-mono text-[13px]">{model}</span>
                   <div className="tw-hatch relative h-[30px] rounded-xl bg-card-2">
-                    <div className={`absolute inset-y-0 rounded-[10px] ${color}`} style={pos} />
+                    <div className={`tw-grow-x absolute inset-y-0 rounded-[10px] ${color}`} style={pos} />
                   </div>
                   <span className="text-right font-mono text-[13px]">{t}</span>
                 </div>
               ))}
               <div className="flex flex-wrap gap-2.5">
-                <span className="rounded-full bg-bad/15 px-3 py-1.5 font-mono text-xs text-bad-text">429 · free limit used up</span>
-                <span className="rounded-full bg-ok/15 px-3 py-1.5 font-mono text-xs text-ok-text">200 · answered</span>
+                <span style={{ "--i": 6 }} className="tw-appear rounded-full bg-bad/15 px-3 py-1.5 font-mono text-xs text-bad-text">429 · free limit used up</span>
+                <span style={{ "--i": 16 }} className="tw-appear rounded-full bg-ok/15 px-3 py-1.5 font-mono text-xs text-ok-text">200 · answered</span>
               </div>
-            </div>
+            </InView>
           </div>
 
           <div className="tw-reveal tw-edge flex flex-col gap-5 rounded-[28px] bg-pill p-7 text-pill-ink md:col-span-5 sm:p-8">
             <span className="font-mono text-[13px] tracking-[0.08em] uppercase opacity-60">Alerts</span>
-            <span className="text-[clamp(4rem,9vw,7.5rem)] leading-[0.9] font-medium tracking-[-0.04em]">
-              5<span className="text-[0.35em] opacity-50">%</span>
-            </span>
-            <span className="text-[15px] opacity-70">Pick a limit, like 5% failed calls. Go over it and you get one message on Slack, Discord or email. You get one more when it&apos;s fine again.</span>
+            <LimitPicker />
           </div>
 
           <div className="tw-reveal tw-edge tw-sheen grid gap-8 rounded-[28px] border border-line bg-card p-7 md:col-span-12 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] sm:p-8">
@@ -402,7 +356,13 @@ export default function Home() {
               <span className="font-mono text-[13px] tracking-[0.08em] text-accent uppercase">Setup</span>
               <h3 className="text-[28px] font-semibold tracking-[-0.02em]">A few lines of code. Any AI model.</h3>
             </div>
-            <pre className="tw-edge overflow-hidden rounded-2xl border border-line bg-card-2 p-5 font-mono text-[12.5px] leading-7 break-words whitespace-pre-wrap">{CODE}</pre>
+            <InView>
+              <pre className="tw-edge overflow-hidden rounded-2xl border border-line bg-card-2 p-5 font-mono text-[12.5px] leading-7 break-words whitespace-pre-wrap">
+                {CODE.map((line, i) => (
+                  <span key={i} className="tw-appear block" style={{ "--i": i * 4 }}>{line}</span>
+                ))}
+              </pre>
+            </InView>
             <Link href="/docs" className="group inline-flex w-fit items-center gap-1.5 text-sm text-accent">
               Read the docs <ArrowRight className="size-4 transition group-hover:translate-x-1" aria-hidden="true" />
             </Link>
@@ -429,7 +389,7 @@ export default function Home() {
       <section className="mx-auto max-w-7xl px-5 pt-28 sm:px-10">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
           <div className="lg:sticky lg:top-24 lg:self-start">
-            <span className="tw-reveal font-mono text-[13px] tracking-[0.08em] text-muted uppercase">02 — How it works</span>
+            <span className="tw-reveal font-mono text-[13px] tracking-[0.08em] text-muted uppercase">02 - How it works</span>
             <h2 className="tw-reveal mt-5 text-[clamp(2.4rem,5.5vw,4.25rem)] leading-[0.95] font-semibold tracking-[-0.036em]">
               Follow one call
               <br />
@@ -467,11 +427,11 @@ export default function Home() {
 
       {/* Numbers */}
       <section className="tw-reveal mx-auto max-w-7xl px-5 pt-28 sm:px-10">
-        <span className="font-mono text-[13px] tracking-[0.08em] text-muted uppercase">03 — Why it&apos;s different</span>
+        <span className="font-mono text-[13px] tracking-[0.08em] text-muted uppercase">03 - Why it&apos;s different</span>
         <div className="mt-8 grid border-t border-line md:grid-cols-3">
           {NUMBERS.map((x) => (
-            <div key={x.n} className="flex flex-col gap-3.5 border-line py-9 md:border-r md:px-8 md:first:pl-0 md:last:border-r-0">
-              <span className="font-mono text-7xl leading-none font-medium tracking-[-0.04em] sm:text-[88px]">{x.n}</span>
+            <div key={x.t} className="flex flex-col gap-3.5 border-line py-9 md:border-r md:px-8 md:first:pl-0 md:last:border-r-0">
+              <CountUp value={x.n} from={x.from} before={x.before} after={x.after} ms={1200} whenSeen className="font-mono text-7xl leading-none font-medium tracking-[-0.04em] tabular-nums sm:text-[88px]" />
               <span className="max-w-xs text-base leading-relaxed text-muted">{x.t}</span>
             </div>
           ))}
@@ -497,7 +457,7 @@ export default function Home() {
       </section>
 
       <footer className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 pt-6 pb-10 text-sm text-muted sm:px-10">
-        <span>Tracewise — built by Krishna Kant Singh</span>
+        <span>Tracewise - built by Krishna Kant Singh</span>
         <div className="flex flex-wrap items-center gap-5">
           <Link href="/docs" className="hover:text-text">Docs</Link>
           <a href={REPO} className="hover:text-text">GitHub</a>

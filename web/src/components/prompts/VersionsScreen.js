@@ -103,7 +103,7 @@ function Feature({ name, rows, delay }) {
               <Stat label="p95">{formatMs(r.p95Ms)}</Stat>
               <Stat label="Tokens in / out">{formatNumber(r.avgTokensIn)} / {formatNumber(r.avgTokensOut)}</Stat>
               <Stat label="Per 1,000 calls">{per1k(r.costPerCall)}</Stat>
-              <Stat label="Models">{r.models.map((m) => shortModel(m.model)).join(", ") || "—"}</Stat>
+              <Stat label="Models">{r.models.map((m) => shortModel(m.model)).join(", ") || "-"}</Stat>
             </dl>
           </li>
         ))}
@@ -144,7 +144,7 @@ function Feature({ name, rows, delay }) {
                 </td>
                 <td className="px-2 py-3 text-right font-mono tabular-nums">{per1k(r.costPerCall)}</td>
                 <td className="px-2 py-3 text-xs whitespace-nowrap text-muted">
-                  {formatDate(r.firstSeen)} – {formatDate(r.lastSeen)}
+                  {formatDate(r.firstSeen)} - {formatDate(r.lastSeen)}
                 </td>
               </tr>
             ))}

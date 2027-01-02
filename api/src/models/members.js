@@ -65,7 +65,7 @@ export async function revokeInvite(projectId, inviteId) {
   return row || null;
 }
 
-// What an invite link points to — for the "Join Career OS as viewer?" page.
+// What an invite link points to - for the "Join Career OS as viewer?" page.
 export async function findInvite(token) {
   const [row] = await sql`
     SELECT i.id, i.role, i.used_at, i.revoked_at, p.id AS project_id, p.slug, p.name AS project_name,

@@ -119,7 +119,7 @@ function RuleCard({ rule, canEdit, onToggle, onDelete, delay }) {
 
       <div className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between">
-          <span className="font-mono text-2xl font-medium">{value == null ? "—" : m.fmt(value)}</span>
+          <span className="font-mono text-2xl font-medium">{value == null ? "-" : m.fmt(value)}</span>
           <span className="text-xs text-muted">{ago(rule.last_checked_at)}</span>
         </div>
         {/* Bar: where the current value is compared with the limit (the white tick). */}

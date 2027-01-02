@@ -40,7 +40,7 @@
 
 ## Phase 2 checklist
 
-- [x] `POST /v1/ingest/traces`: API-key auth, 1–100 traces per batch, attempts saved in the same statement
+- [x] `POST /v1/ingest/traces`: API-key auth, 1-100 traces per batch, attempts saved in the same statement
 - [x] Safe retries (same trace id twice is stored once), 10,000 traces/month limit, prompts over 32,000 characters trimmed
 - [x] `packages/sdk` (`tracewise-js`): no dependencies, background batching, retries, never throws, masks emails/phones/keys
 - [x] 10 API tests + 9 SDK tests
@@ -57,8 +57,8 @@
 
 ## Phase 4 checklist
 
-- [x] Migration 003: five stored functions — `overview_summary`, `overview_timeline`, `overview_models`, `overview_failures`, `overview_endpoints`
-- [x] `GET /v1/projects/:id/overview?range=24h|7d|30d&tz=…` — one request for the whole dashboard, with "vs previous period"
+- [x] Migration 003: five stored functions - `overview_summary`, `overview_timeline`, `overview_models`, `overview_failures`, `overview_endpoints`
+- [x] `GET /v1/projects/:id/overview?range=24h|7d|30d&tz=…` - one request for the whole dashboard, with "vs previous period"
 - [x] Cost estimate from `api/src/lib/pricing.js` (example rates, easy to edit)
 - [x] 9 tests (37 in the API now)
 - [x] Overview page from the design: reliability, calls-over-time chart with hover, endpoints, model share, cost, insights, failure ring, recent traces
@@ -90,14 +90,14 @@
 ## Phase 7 checklist
 
 - [x] Migration 006: `project_users()`, `user_sessions()` (sessions split by 30-minute gaps), `filtered_traces()` (all filters in one place), index on user_ref
-- [x] Users page: calls, errors, fallbacks, p95, tokens, cost per user; search; 24h–90d
+- [x] Users page: calls, errors, fallbacks, p95, tokens, cost per user; search; 24h-90d
 - [x] User page: totals, sessions with the features used, latest calls
-- [x] Traces filters: model, prompt version, feature, user, tag, speed, dates — kept in the address so views can be shared
+- [x] Traces filters: model, prompt version, feature, user, tag, speed, dates - kept in the address so views can be shared
 - [x] CSV export with the same filters (10,000 rows max, Excel-safe, logged in Activity)
 - [x] 6 new tests (62 in the API)
 - [x] Run `npm run migrate` on Neon
 
-## Phase 8 checklist — open to everyone
+## Phase 8 checklist - open to everyone
 
 - [x] Migration 007: users can have GitHub, Google or both; linked by verified email
 - [x] Sign in with Google (OAuth + PKCE); button appears once it's configured
@@ -109,13 +109,13 @@
 - [ ] Run `npm run migrate` on Neon
 - [ ] Create the Google sign-in app and add `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` in Vercel
 
-## Phase 9 checklist — prompts
+## Phase 9 checklist - prompts
 
 - [x] Migration 008: `prompt_versions()`, `lab_runs`, `eval_sets`, `eval_runs`, `delete_expired_traces()`, `delete_expired_history()`
 - [x] Versions page: each feature's prompt versions with errors, fallbacks, p50/p95, tokens, cost per 1,000 calls, "Best" badge, newest-vs-previous changes
 - [x] Prompt Lab: exact token counts (Google's countTokens), a shorter prompt, instant tips while typing
-- [x] Lab testing: both prompts on up to 3 models, blind 1–10 scoring, cheapest answer within 1 point of the best is picked
-- [x] Evals: 1–2 prompt versions with `{{input}}`, up to 4 inputs, rules (JSON, contains, not contains, word limits, AI judge), scoreboard and every answer
+- [x] Lab testing: both prompts on up to 3 models, blind 1-10 scoring, cheapest answer within 1 point of the best is picked
+- [x] Evals: 1-2 prompt versions with `{{input}}`, up to 4 inputs, rules (JSON, contains, not contains, word limits, AI judge), scoreboard and every answer
 - [x] Retention: 7 / 30 / 90 days in Settings (owner); the daily job (`/cron/daily`) deletes older traces, Lab runs and eval runs
 - [x] Daily limits per project (20 Lab runs, 10 eval runs) so the shared key isn't used up
 - [x] 11 new tests with a stand-in for Google (80 in the API)

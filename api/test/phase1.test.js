@@ -1,5 +1,5 @@
 // Phase 1 tests: sessions, projects, API keys, and the security rules around them.
-// Uses PGlite — a real PostgreSQL running in memory — so no Neon database is needed.
+// Uses PGlite - a real PostgreSQL running in memory - so no Neon database is needed.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";

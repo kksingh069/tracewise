@@ -177,7 +177,7 @@ export default function OverviewScreen() {
                       />
                     ))}
                   </span>
-                  <span className="font-mono text-[13px] font-medium">{s.calls ? Math.round((1 - s.errorRate) * 100) : "—"}</span>
+                  <span className="font-mono text-[13px] font-medium">{s.calls ? Math.round((1 - s.errorRate) * 100) : "-"}</span>
                   <span className="text-xs text-muted">Health</span>
                 </span>
               </div>
@@ -190,7 +190,7 @@ export default function OverviewScreen() {
               </div>
               <div className="grid grid-cols-2 gap-2.5">
                 {[
-                  ["Success", s.calls ? pct(s.successes / s.calls) : "—", "var(--ok)"],
+                  ["Success", s.calls ? pct(s.successes / s.calls) : "-", "var(--ok)"],
                   ["Slow calls (p95)", formatMs(s.p95Ms), "var(--yellow)"],
                   ["Tokens", compact(s.tokensIn + s.tokensOut), "var(--accent)"],
                   ["Fallbacks", formatNumber(s.fallbacks), "var(--muted)"],
@@ -306,7 +306,7 @@ export default function OverviewScreen() {
                   <span className="flex items-center gap-1.5 text-xs text-muted">
                     <Timer className="size-3.5" aria-hidden="true" /> Slowest feature
                   </span>
-                  <span className="truncate font-mono text-sm">{[...o.endpoints].sort((a, b) => b.p95Ms - a.p95Ms)[0]?.name || "—"}</span>
+                  <span className="truncate font-mono text-sm">{[...o.endpoints].sort((a, b) => b.p95Ms - a.p95Ms)[0]?.name || "-"}</span>
                 </div>
                 <div className="tw-edge flex flex-col gap-1.5 rounded-2xl border border-line bg-card-2 px-3.5 py-3">
                   <span className="flex items-center gap-1.5 text-xs text-muted">
@@ -365,7 +365,7 @@ export default function OverviewScreen() {
                     </span>
                     <span className="truncate font-mono font-medium">{r.name}</span>
                     <StatusBadge status={r.status} />
-                    <span className="hidden truncate font-mono text-muted sm:block">{r.final_model || "—"}</span>
+                    <span className="hidden truncate font-mono text-muted sm:block">{r.final_model || "-"}</span>
                     <span className="hidden text-right font-mono sm:block">{formatMs(r.latency_ms)}</span>
                   </Link>
                 ))}

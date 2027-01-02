@@ -8,7 +8,7 @@ export function cn(...inputs) {
 }
 
 export function formatDate(value) {
-  return value ? new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "—";
+  return value ? new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "-";
 }
 
 export function formatTime(value) {
@@ -16,10 +16,10 @@ export function formatTime(value) {
 }
 
 export function formatMs(ms) {
-  if (ms == null) return "—";
+  if (ms == null) return "-";
   return ms >= 1000 ? `${(ms / 1000).toFixed(ms >= 10000 ? 0 : 1)}s` : `${ms}ms`;
 }
 
 export function formatNumber(n) {
-  return n == null ? "—" : Number(n).toLocaleString();
+  return n == null ? "-" : Number(n).toLocaleString();
 }

@@ -9,7 +9,7 @@ const hostGrotesk = Host_Grotesk({ variable: "--font-host-grotesk", subsets: ["l
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata = {
-  title: "Tracewise — every AI call, in plain sight",
+  title: "Tracewise - every AI call, in plain sight",
   description: "See what your app asked the AI, what came back, how long it took and what it cost. Free and open source.",
 };
 

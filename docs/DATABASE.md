@@ -1,6 +1,6 @@
 # Database
 
-PostgreSQL on Neon (free plan, AWS Singapore). Schema lives in `api/db/migrations/`. To change it, **add a new numbered file** (`002_...sql`) — never edit one that has already run.
+PostgreSQL on Neon (free plan, AWS Singapore). Schema lives in `api/db/migrations/`. To change it, **add a new numbered file** (`002_...sql`) - never edit one that has already run.
 
 ```
 users ──< projects ──< api_keys

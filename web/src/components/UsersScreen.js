@@ -1,6 +1,6 @@
 "use client";
 
-// "/<project>/users": the people using YOUR app — who calls the AI most, who hits errors, who costs most.
+// "/<project>/users": the people using YOUR app - who calls the AI most, who hits errors, who costs most.
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -131,10 +131,10 @@ export default function UsersScreen() {
               {formatNumber(data.totals.anonymous_calls)}
             </Tile>
             <Tile Icon={Coins} label="Costs the most" delay="0.22s" sub={topCost ? usd(topCost.costUsd) : "no priced calls"}>
-              {topCost?.userRef || "—"}
+              {topCost?.userRef || "-"}
             </Tile>
             <Tile Icon={TriangleAlert} label="Most errors" delay="0.26s" sub={mostErrors ? `${mostErrors.errors} errors · ${pct(mostErrors.errorRate)}` : "no errors"}>
-              {mostErrors?.userRef || "—"}
+              {mostErrors?.userRef || "-"}
             </Tile>
           </div>
 

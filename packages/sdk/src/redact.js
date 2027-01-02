@@ -13,7 +13,7 @@ const RULES = [
   [/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[email]"],
 ];
 
-// Phone numbers: 10–15 digits with optional spaces, dots, dashes or brackets.
+// Phone numbers: 10-15 digits with optional spaces, dots, dashes or brackets.
 // Dates like 2024-12-23 or 2024-12-23T10:00 have too few digits and are left alone.
 const PHONE = /(?<![\w-])\+?\(?\d[\d\s().-]{8,18}\d(?![\w-])/g;
 function maskPhones(text) {

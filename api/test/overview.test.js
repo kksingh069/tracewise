@@ -96,7 +96,7 @@ test("timeline has a row for every day, including quiet ones, and adds up", asyn
   const day = await buildOverview(projectId, { range: "24h", tz: "UTC" }, NOW);
   assert.equal(day.step, "hour");
   assert.equal(day.timeline.length, 24, "noon to noon = 24 hours");
-  assert.equal(day.timeline.reduce((s, h) => s + h.calls, 0), 5, "calls 1–5 hours ago");
+  assert.equal(day.timeline.reduce((s, h) => s + h.calls, 0), 5, "calls 1-5 hours ago");
 });
 
 test("days follow the viewer's time zone", async () => {

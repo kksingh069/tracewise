@@ -181,7 +181,7 @@ class Span:
 
 
 class _TraceContext:
-    """`with tw.trace(...) as span:` — records the block as one trace."""
+    """`with tw.trace(...) as span:` - records the block as one trace."""
 
     def __init__(self, client: "Tracewise", span: Span):
         self._client, self.span = client, span

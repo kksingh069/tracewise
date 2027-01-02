@@ -157,10 +157,10 @@ export default function TraceDetailScreen() {
         <Stat Icon={Cpu} label="Model used">{trace.final_model || "none"}</Stat>
         <Stat Icon={Clock} label="Time taken">{formatMs(trace.latency_ms)}</Stat>
         <Stat Icon={Hash} label="Tokens in / out">
-          {trace.tokens_in != null ? `${formatNumber(trace.tokens_in)} / ${formatNumber(trace.tokens_out)}` : "—"}
+          {trace.tokens_in != null ? `${formatNumber(trace.tokens_in)} / ${formatNumber(trace.tokens_out)}` : "-"}
         </Stat>
         <Stat Icon={Layers} label="Models tried">{trace.attempts.length || 1}</Stat>
-        <Stat Icon={User} label="User">{trace.user_ref || "—"}</Stat>
+        <Stat Icon={User} label="User">{trace.user_ref || "-"}</Stat>
       </div>
 
       {trace.error_message && <ErrorNote>{trace.error_message}</ErrorNote>}
@@ -210,13 +210,13 @@ export default function TraceDetailScreen() {
               ].map(([k, v]) => (
                 <div key={k} className="flex flex-col gap-1">
                   <dt className="text-muted">{k}</dt>
-                  <dd className="font-mono">{v || "—"}</dd>
+                  <dd className="font-mono">{v || "-"}</dd>
                 </div>
               ))}
               <div className="flex flex-col gap-2 sm:col-span-2">
                 <dt className="text-muted">Tags</dt>
                 <dd className="flex flex-wrap gap-2">
-                  {tags.length ? tags.map(([k, v]) => <Badge key={k} variant="outline" className="font-mono">{k}={String(v)}</Badge>) : "—"}
+                  {tags.length ? tags.map(([k, v]) => <Badge key={k} variant="outline" className="font-mono">{k}={String(v)}</Badge>) : "-"}
                 </dd>
               </div>
             </dl>

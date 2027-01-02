@@ -19,7 +19,7 @@ export default function ThemeToggle({ className }) {
     try {
       localStorage.setItem("tw-theme", next ? "light" : "dark");
     } catch {
-      // private mode etc. — the switch still works for this visit
+      // private mode etc. - the switch still works for this visit
     }
     window.dispatchEvent(new Event(EVENT));
   }

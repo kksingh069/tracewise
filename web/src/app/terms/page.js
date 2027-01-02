@@ -2,7 +2,7 @@ import Link from "next/link";
 import { H, LegalPage, List } from "@/components/LegalPage";
 
 export const metadata = {
-  title: "Terms — Tracewise",
+  title: "Terms - Tracewise",
   description: "The simple rules for using Tracewise.",
 };
 

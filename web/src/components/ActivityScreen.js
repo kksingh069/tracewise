@@ -1,6 +1,6 @@
 "use client";
 
-// "/<project>/activity": the audit log — who did what, newest first.
+// "/<project>/activity": the audit log - who did what, newest first.
 import { useEffect, useState } from "react";
 import { Ban, Bell, BellOff, Coins, Download, FolderPlus, History, KeyRound, Link2, LogIn, LogOut, Pencil, ShieldCheck, Sparkles, Trash2, UserMinus, WandSparkles, Webhook, X } from "lucide-react";
 import { api } from "@/lib/api";
